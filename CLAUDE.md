@@ -151,6 +151,13 @@ Branch 架構與 Vercel 對應見 [README.md](README.md)。
 
 常用指令見 [README.md](README.md)。
 
+## 程式品質門檻
+
+- 交件前跑 `npm run lint && npx tsc --noEmit && npm run test:ci`，三項都要通過。
+- 不准新增 `any`、`@ts-ignore`、沒附理由的 eslint-disable、沒連 issue 的 TODO。
+- 新檔最多 600 行，i18n locale 檔除外。
+- **失效的樣子**：CI 因警告、型別或測試失敗而停止，或審查時發現被略過的型別錯誤、追不到的待辦、超過行數上限的新檔。
+
 ## AI 開發協作規則
 
 - **寫限制的時候，連它失效時長什麼樣子一起寫**：人是靠症狀認出問題的，不是靠機制推導。「跨 server/client 不能 join」要補一句「症狀是查詢靜默回 0 筆」；「手寫段落可能在 refresh 時遺失」要補一句「失效的樣子不是檔案被清空，是某段在看似正常的文件重整裡被壓縮掉」。只寫機制，讀者下次撞到時不會認出那就是文件警告過的事。

@@ -68,7 +68,7 @@ export function AssetDetailClient({
   assetId, notes, assetSheetInitial, fuelType, primaryUser,
   brand, model, year, initialOdometer,
   monthAmount, totalAmount, avgEcon,
-  initialTxns, initialFuelLogs, pageSize, groups,
+  initialTxns, initialFuelLogs, pageSize,
   hasPlate, linkedInsurances, siblings,
 }: Props) {
   const router = useRouter()

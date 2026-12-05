@@ -6,7 +6,6 @@ import { listTripExpenses, countTripExpensesByCurrency } from '@/lib/db/queries/
 import { listRatesForGroup } from '@/lib/db/queries/currencyRates'
 import { parseTripCurrencySnapshot } from '@/lib/trip-currency'
 import { isUuid } from '@/lib/outing/validate'
-import type { CurrencyCode } from '@/lib/currency'
 import type { TripOption } from '@/app/(dashboard)/dashboard/_components/TripSelector'
 import type { RateEntry } from '@/app/(dashboard)/dashboard/_components/AddSheet'
 import { TripDetailClient, type TripDetailRecord } from './_components/TripDetailClient'
