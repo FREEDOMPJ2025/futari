@@ -101,6 +101,12 @@ function signJwt() {
   return `${input}.${Buffer.concat([readInteger(), readInteger()]).toString('base64url')}`
 }
 
+/**
+ * @typedef {(url: string, init: RequestInit) => Promise<Response>} AscFetch
+ * @typedef {() => string | Promise<string>} TokenProvider
+ */
+
+/** @param {{ apply?: boolean, fetchImpl?: AscFetch, tokenProvider?: TokenProvider }} [options] */
 export function createApi({ apply = false, fetchImpl = globalThis.fetch, tokenProvider = signJwt } = {}) {
   return async function api(method, path, body) {
     if (!apply && method !== 'GET') throw new ScriptError(3, 'dry-run 僅允許 GET。')
@@ -179,6 +185,10 @@ const versionPath = (id) =>
 const localizationPath = (id) =>
   `/v1/appStoreVersions/${encodeURIComponent(id)}/appStoreVersionLocalizations?limit=200&fields[appStoreVersionLocalizations]=locale,description,whatsNew`
 
+/**
+ * @param {string[]} args
+ * @param {{ fetchImpl?: AscFetch, tokenProvider?: TokenProvider, output?: (line: string) => void, error?: (line: string) => void }} [options]
+ */
 export async function run(args, { fetchImpl, tokenProvider, output = console.log, error = console.error } = {}) {
   const [flag] = args
   if (args.length > 1 || (args.length === 1 && !['--apply', '--self-check'].includes(flag))) {
