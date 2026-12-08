@@ -45,7 +45,7 @@ function wrapper(children: ReactNode) {
 }
 function renderWizard() {
   return render(wrapper(
-    <ImportContent viewer={{ id: 'a', displayName: 'A' }} partner={{ id: 'b', displayName: 'B' }} viewerIsMemberA history={[]} />,
+    <ImportContent viewer={{ id: 'a', displayName: 'A' }} partner={{ id: 'b', displayName: 'B' }} hasPartner viewerIsMemberA history={[]} />,
   ))
 }
 async function upload(container: HTMLElement) {

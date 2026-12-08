@@ -92,6 +92,11 @@ export function StepSource({ onFile, parseError, parsed, onNext, onReset }: Prop
         </div>
       </SectionCard>
 
+      <div className="space-y-1 text-xs text-ink-2">
+        <p>{tImport.invalidNote}</p>
+        <p>{tImport.rollbackNote}</p>
+      </div>
+
       <CsvFileUploadWidget
         inputRef={inputRef}
         onFile={handleFile}
@@ -120,11 +125,6 @@ export function StepSource({ onFile, parseError, parsed, onNext, onReset }: Prop
               .replace('{valid}', String(parsed.result.stats.valid))
               .replace('{invalid}', String(parsed.result.stats.invalid))}
           </div>
-          {parsed.result.stats.invalid > 0 && (
-            <div className="text-xs mt-2" style={{ color: 'var(--ink-3)' }}>
-              {tImport.invalidNote}
-            </div>
-          )}
           <div className="mt-4">
             <WizardNavButtons
               onBack={clear}

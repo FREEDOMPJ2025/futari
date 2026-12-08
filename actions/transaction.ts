@@ -226,7 +226,7 @@ export const editTransaction = action(async (input: EditTransactionInput): Promi
   // 1. Look up old row to (a) prove existence, (b) get its assetId for the
   //    "kept zombie" exemption check.
   const [oldRow] = await db
-    .select({ assetId: cashTransactions.assetId })
+    .select({ assetId: cashTransactions.assetId, importBatchId: cashTransactions.importBatchId })
     .from(cashTransactions)
     .where(and(
       eq(cashTransactions.id, input.oldId),
@@ -308,6 +308,7 @@ export const editTransaction = action(async (input: EditTransactionInput): Promi
         originalCurrency: editOriginalCurrency,
         originalAmount: editOriginalAmount,
         rateSnapshot: editRateSnapshot,
+        importBatchId: oldRow.importBatchId ?? null,
         tripId: input.tripId ?? null,
       })
       .returning({ id: cashTransactions.id })

@@ -83,6 +83,8 @@ export default async function MigrateSourcePage({ params }: { params: Params }) 
       title={t.primaryCta.title}
       body={t.primaryCta.body}
       button={t.primaryCta.button}
+      localNote={def.screenshotWorkflow ? t.primaryCta.localNoteScreenshot : t.primaryCta.localNote}
+      rollbackNote={t.rollbackNote}
       signInHref={signInHref}
       source={slug}
       storeBadges={<StoreBadgeRow locale={locale} campaign={`web-migrate-${slug}`} />}

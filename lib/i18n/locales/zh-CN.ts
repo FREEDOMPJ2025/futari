@@ -1167,14 +1167,16 @@ export const zhCN: Translations = {
     },
     import: {
       navLabel: '从其他 app 导入',
-      navSecondary: '把过去的记录带过来',
+      navSecondary: '旧记录搬家与导入历史',
       pageTitle: '从其他 app 导入',
       pageSubtitle: '把过往的记录一起带进来',
       back: '返回设置',
       stepLabel: '第 {current} / {total} 步',
+      historyLink: '查看导入历史',
       step1: {
-        title: '选择来源并上传文件',
-        subtitle: '文件会在这台设备上解析，原始数据不会上传',
+        title: '选择来源和文件',
+        subtitle: '原始文件在这台设备的浏览器里解析；确认前，不会写入账本。',
+        rollbackNote: '导入后 24 小时内，可从导入历史整批还原。',
         sourceLabel: '导出来源',
         sources: {
           honeydue: 'Honeydue',
@@ -1191,7 +1193,7 @@ export const zhCN: Translations = {
         fileSelected: '已选：{name}',
         summary: '共 {total} 笔 · 有效 {valid} 笔 · 失败 {invalid} 笔',
         sourceDetected: '检测到来源：{source}',
-        invalidNote: '跳过的行会留在错误记录里，之后可以再看。',
+        invalidNote: '有问题的行会跳过，不会导入。',
         retryCta: '换一个文件',
         parseError: '解析失败，请确认文件格式或换一个文件重试',
       },
@@ -1218,6 +1220,9 @@ export const zhCN: Translations = {
         soloHint: '单人状态下固定为「全部我的」',
       },
       step4: {
+        writeNotice: '确认后，整理好的数据才会发送并写入账本。',
+        rollbackNote: '这批导入后 24 小时内，可从导入历史整批还原。仅限当前章节。',
+        soloNote: '伴侣加入后会开启新章节，这批就不能还原了。',
         title: '预览并确认',
         subtitle: '先看一下前几笔，没问题就把它们留下来',
         tableHeader: {
@@ -1238,14 +1243,25 @@ export const zhCN: Translations = {
       result: {
         successHeading: '导入完成',
         successBody: { one: '已写入 {count} 笔记录', other: '已写入 {count} 笔记录' },
-        rollbackHint: '24 小时内可一键还原这次导入',
-        rollbackCta: '还原这次导入',
-        rollbackConfirm: '确定要还原吗？所有这次导入的记录会一起撤回',
+        rollbackHint: '{deadline} 前可整批还原',
+        rollbackCta: '整批还原',
+        returnHint: '之后要还原：设置 → 从其他 app 导入 → 导入历史',
         rollbacking: '还原中…',
         doneCta: '回到设置',
       },
+      rollbackSummary: {
+        title: '整批还原这次导入？',
+        fileName: '文件：{fileName}',
+        importedAt: '导入时间：{importedAt}',
+        importedCount: { one: '当时入账：{count} 笔', other: '当时入账：{count} 笔' },
+        dateRange: '交易日期：{start} 至 {end}',
+        dateSingle: '交易日期：{start}',
+        deadline: '还原期限：{deadline}',
+        impact: { one: '现在会移除：这批仍在账本里的 {remaining} 笔，余额会重新计算。', other: '现在会移除：这批仍在账本里的 {remaining} 笔，余额会重新计算。' },
+        done: '已整批还原',
+      },
       history: {
-        title: '最近的导入',
+        title: '导入历史',
         empty: '还没有导入过任何数据',
         rolledBack: '已还原',
         completed: '已完成',
@@ -2465,13 +2481,16 @@ export const zhCN: Translations = {
     cta: {
       button: '建账号，把这些搬过来',
       hint: '建完账号再把这份 CSV 导入，原本记过的不用再记一次。',
-      privacyNote: '预览只在你的浏览器跑，没有东西被传出去。',
+      privacyNote: '预览在你的浏览器里跑，CSV 内容不会上传。',
     },
     primaryCta: {
+      localNote: 'CSV 在你的浏览器里预览，这一步不会上传文件。',
+      localNoteScreenshot: '整理好的 CSV 交给 Futari 后，在浏览器里预览，这一步不会上传文件。',
       title: '不搬旧账，也可以先记今天',
       body: '旧记录想搬再搬，登录后在设置里随时可以导入。先记下今天这一笔，也是一个开头。',
       button: '创建 Futari 账号',
     },
+    rollbackNote: '导入后 24 小时内，可整批还原。',
     sources: {
       unknown: '其他',
     },
@@ -2564,6 +2583,10 @@ export const zhCN: Translations = {
         {
           title: '免费长期使用',
           body: '核心记账永远免费，不靠广告或拍卖数据生活。',
+        },
+        {
+          title: '导错了，可以整批还原',
+          body: '导入后 24 小时内，到「设置 → 从其他 app 导入 → 导入历史」操作。仅限当前章节（伴侣加入或离开会开启新章节）。',
         },
       ],
     },
@@ -2876,7 +2899,7 @@ export const zhCN: Translations = {
         faq: [
           {
             question: '搬过来之后，AndroMoney 还要留着吗？',
-            answer: '导入是复制，不会动 AndroMoney 里的数据。CSV 先留一份，等两个人都记顺手了，再决定要不要删掉原来的 App。导入后 24 小时内，也可以一键撤销整批。',
+            answer: '导入是复制，不会动 AndroMoney 里的数据。CSV 先留一份，等两个人都记顺手了，再决定要不要删掉原来的 App。导入后 24 小时内、仍在同一章节时，也可以整批还原。',
           },
           {
             question: '导入 AndroMoney 的 CSV 要付费吗？',
@@ -2930,7 +2953,7 @@ export const zhCN: Translations = {
           },
           {
             question: '导错了可以重来吗？',
-            answer: '可以。导入完成后 24 小时内能一键撤销整批，不会留下半份数据，也不会动 Mobills 里的原始记录。',
+            answer: '可以。导入后 24 小时内、仍在同一章节时，能整批还原。Mobills 里的原始记录不受影响。',
           },
           {
             question: 'Mobills 的进阶功能要订阅，搬过来也要吗？',
@@ -2980,7 +3003,7 @@ export const zhCN: Translations = {
           },
           {
             question: '导入后还能修改吗？',
-            answer: '可以。导入的记录和手动记的一样，能逐笔修改；整批撤销则只在 24 小时内可用，所以导入后建议先翻一遍。',
+            answer: '可以。导入的记录和手动记的一样，能逐笔修改。导入后 24 小时内、仍在同一章节时，也可以整批还原，改过的记录会一起移除。',
           },
           {
             question: 'Futari 这边的导入要付费吗？',
@@ -4220,6 +4243,8 @@ export const zhCN: Translations = {
       import_batch_id_invalid: '批次 ID 不正确',
       import_batch_not_found: '找不到导入记录',
       import_rollback_forbidden: '无权限还原这次导入',
+      import_rollback_expired: '超过 24 小时，这批不能还原了',
+      import_rollback_chapter_closed: '账本已进入新章节，这批不能还原了',
       import_already_rolled_back: '这次导入已经还原过',
       invoice_mof_code_invalid: '条码或验证码有误，请确认',
       invoice_mof_unavailable: '服务暂时无法使用，稍后再试',
