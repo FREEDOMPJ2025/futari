@@ -3,7 +3,7 @@
  *
  * leaveGroup leaves *frozen copies* of 愛物 (Assets.frozen_at IS NOT NULL) in
  * a record's own ledger. They are read-only, enforced server-side only (no DB
- * trigger, #1290): every asset statement in `actions/asset.ts` and
+ * trigger, #1290): every asset statement in the asset action modules and
  * `actions/fuelLog.ts` must filter through `writableAsset(…)`
  * (lib/auth/asset.ts), which excludes frozen rows. Read-only actions that may
  * see a frozen copy are an explicit allowlist below.
@@ -17,7 +17,16 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 
 const ROOT = join(__dirname, '..')
-const GUARDED_FILES = [join('actions', 'asset.ts'), join('actions', 'fuelLog.ts')]
+const GUARDED_FILES = [
+  join('actions', 'assetCar.ts'),
+  join('actions', 'assetChild.ts'),
+  join('actions', 'assetHouse.ts'),
+  join('actions', 'assetInsurance.ts'),
+  join('actions', 'assetLife.ts'),
+  join('actions', 'assetQueries.ts'),
+  join('actions', 'assetTemplate.ts'),
+  join('actions', 'fuelLog.ts'),
+]
 
 /** Read-only actions: they may resolve a frozen copy (name display, reveal → field_not_filled). */
 const READ_ONLY_ALLOWLIST = new Set([
@@ -84,7 +93,7 @@ function anchorSites(): { sites: Site[]; unparsed: string[] } {
   return { sites, unparsed }
 }
 
-describe('frozen-asset write guard (actions/asset.ts, actions/fuelLog.ts)', () => {
+describe('frozen-asset write guard (asset action modules and actions/fuelLog.ts)', () => {
   const { sites, unparsed } = anchorSites()
   const guarded = sites.filter((s) => !READ_ONLY_ALLOWLIST.has(s.fn))
   const allowed = sites.filter((s) => READ_ONLY_ALLOWLIST.has(s.fn))
@@ -94,10 +103,18 @@ describe('frozen-asset write guard (actions/asset.ts, actions/fuelLog.ts)', () =
   })
 
   it('finds the known sites (guard against the scan silently matching nothing)', () => {
-    // asset.ts: 12 edit/softDelete/renew/lapse + child link + vehicle link +
+    // Asset action modules: 12 edit/softDelete/renew/lapse + child link + vehicle link +
     // editInsurance stored-link read; fuelLog.ts: create, edit ×2, softDelete.
     expect(guarded.length).toBeGreaterThanOrEqual(19)
-    expect(new Set(guarded.map((s) => s.file))).toEqual(new Set(GUARDED_FILES))
+    expect(new Set(guarded.map((s) => s.file))).toEqual(new Set([
+      join('actions', 'assetCar.ts'),
+      join('actions', 'assetChild.ts'),
+      join('actions', 'assetHouse.ts'),
+      join('actions', 'assetInsurance.ts'),
+      join('actions', 'assetLife.ts'),
+      join('actions', 'assetTemplate.ts'),
+      join('actions', 'fuelLog.ts'),
+    ]))
     // reveal ×4 + getFuelLogById
     expect(allowed.length).toBeGreaterThanOrEqual(5)
   })
@@ -139,7 +156,7 @@ describe('frozen-asset write guard (actions/asset.ts, actions/fuelLog.ts)', () =
   })
 })
 
-describe('frozen-asset link checks outside asset.ts / fuelLog.ts', () => {
+describe('frozen-asset link checks outside the asset action modules and fuelLog.ts', () => {
   const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 
   it('assertAssetInGroup rejects a frozen asset with linked_asset_not_in_group', () => {
