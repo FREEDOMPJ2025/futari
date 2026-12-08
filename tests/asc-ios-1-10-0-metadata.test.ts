@@ -52,7 +52,7 @@ describe('approved copy', () => {
 })
 
 function mockAsc({ state = 'PREPARE_FOR_SUBMISSION', duplicate = false, missing = false, stale = false } = {}) {
-  const copy = checkCopy()
+  const copy = checkCopy() as Record<typeof locales[number], { description: string; whatsNew: string }>
   const version = { id: '2d01869a-test', attributes: { platform: 'IOS', versionString: '1.10.0', appStoreState: state } }
   const versionPath = `/v1/appStoreVersions/${version.id}`
   const versionDetails = { copyright: 'Old copyright' }

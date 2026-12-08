@@ -27,6 +27,8 @@ const eslintConfig = defineConfig([
       // case the React docs themselves cite as a legitimate use of useEffect.
       // We've reviewed every callsite; opting out project-wide.
       "react-hooks/set-state-in-effect": "off",
+      // Keep explicit any an error independently of the Next.js preset.
+      "@typescript-eslint/no-explicit-any": "error",
       // Allow underscore-prefix to mark intentionally-unused destructure / args / vars.
       "@typescript-eslint/no-unused-vars": [
         "warn",
