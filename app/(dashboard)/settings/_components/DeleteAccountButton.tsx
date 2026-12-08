@@ -5,6 +5,7 @@ import { requestAccountDeletion } from '@/actions/account'
 import { ConfirmModal } from '@/app/(dashboard)/_components/ConfirmModal'
 import { beginOfflineOff, createSequence, finishOfflineOff } from '@/lib/offline/swControl'
 import { useTranslations } from '@/lib/i18n/client'
+import { markNavigatingAway } from '@/lib/observability/navigatingAway'
 
 /**
  * Settings danger-zone entry to delete the account. Mirrors LogoutButton:
@@ -27,6 +28,7 @@ export function DeleteAccountButton() {
     // or a throw).
     const offSeq = createSequence()
     await beginOfflineOff({ reason: 'account-deletion', seq: offSeq })
+    markNavigatingAway()
     await requestAccountDeletion().catch(() => {})
     await finishOfflineOff({ seq: offSeq })
     window.location.replace('/')

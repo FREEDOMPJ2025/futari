@@ -6,7 +6,7 @@ import { globalErrorCopy, pickGlobalErrorLocale } from '@/lib/i18n/globalErrorCo
 import { reportClientError } from '@/lib/observability/reportClientError'
 import { sanitizeAnalyticsUrl } from '@/lib/analytics/urlSanitizer'
 import { isCancelledFetchError, isNavigatingAway } from '@/lib/observability/navigatingAway'
-import { canAutoReload, markAutoReload, networkReachable } from '@/lib/observability/autoReload'
+import { useCancelledFetchRecovery } from '@/lib/observability/useCancelledFetchRecovery'
 import './globals.css'
 // 根 layout 被整個取代，Fraunces 的 @font-face 與 `.font-fraunces`（定義 --font-fraunces）
 // 也要自己帶；少了它 `font-serif` 會靜默退回內文字體，不會報錯。
@@ -14,8 +14,9 @@ import './fonts/fraunces.css'
 
 /** How long a "navigating away" error page stays blank before it gives up and shows itself (#1768). */
 const LEAVING_GRACE_MS = 4000
-/** Network settle time before the #1948 probe + reload (iOS shell returning from the background). */
-const RECOVER_DELAY_MS = 1000
+function currentRoute() {
+  return sanitizeAnalyticsUrl(window.location.pathname) || undefined
+}
 
 export default function GlobalError({
   error,
@@ -46,41 +47,7 @@ export default function GlobalError({
     return () => clearTimeout(timer)
   }, [leaving])
 
-  // #1948 — the same cancelled fetch with nobody navigating away: an RSC stream
-  // that died mid-flight (iOS shell back from the background). Reset cannot
-  // recover it, a reload can, so stay blank, wait for the network to settle and
-  // reload once. If the network is still down, or a reload already happened in
-  // the last minute, fall through to the normal page. See lib/observability/autoReload.ts.
-  const [recovering, setRecovering] = useState(
-    () => !leaving && isCancelledFetchError(error) && canAutoReload(),
-  )
-
-  useEffect(() => {
-    if (!recovering) return
-    let cancelled = false
-    const timer = setTimeout(() => {
-      void networkReachable().then((ok) => {
-        if (cancelled) return
-        if (!ok || !canAutoReload()) {
-          setRecovering(false)
-          return
-        }
-        // Still reported (op tag): the Sentry count must not hide that this path ran.
-        reportClientError(error, {
-          area: 'global-error',
-          route: sanitizeAnalyticsUrl(window.location.pathname) || undefined,
-          digest: error.digest,
-          op: 'auto-reload',
-        })
-        markAutoReload()
-        window.location.reload()
-      })
-    }, RECOVER_DELAY_MS)
-    return () => {
-      cancelled = true
-      clearTimeout(timer)
-    }
-  }, [recovering, error])
+  const recovering = useCancelledFetchRecovery(error, 'global-error', currentRoute)
 
   useEffect(() => {
     if (leaving || recovering) return
@@ -97,7 +64,7 @@ export default function GlobalError({
     // token route, and the Sentry scrub does not rewrite a tag named `route`.
     reportClientError(error, {
       area: 'global-error',
-      route: sanitizeAnalyticsUrl(window.location.pathname) || undefined,
+      route: currentRoute(),
       digest: error.digest,
     })
     setLocale(pickGlobalErrorLocale())

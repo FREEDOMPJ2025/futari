@@ -49,7 +49,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - **從背景切回 App 時，連線中斷不再卡在錯誤頁（#1948）**
   使用者：iOS App 回到前景那一刻網路剛好中斷時，會自動重新載入一次，不再停在「出了點問題」；網路還沒恢復就照舊顯示錯誤頁。
-  技術：`global-error` 遇到被取消的 fetch（`TypeError: Load failed`）且頁面沒在離開時，先空白 1 秒，探測 `/favicon.ico` 成功才 `reload()`，60 秒內最多一次（`lib/observability/autoReload.ts`）；仍照常回報 Sentry，多帶 `op=auto-reload`。
+  技術：全域與帳本路由的錯誤邊界共用恢復流程，等 1 秒並確認 `/favicon.ico` 可達後才重載，60 秒內最多一次，回報帶 `op=auto-reload`。設定頁在送出登出或刪除帳號請求前標記正在離開，避免自動重載。
 
 - **月回顧還沒看過時，入口前加 accent 圓點（#1863）**
   使用者：首頁的月回顧入口會用圓點提示有新回顧，點進去後圓點就會消失。

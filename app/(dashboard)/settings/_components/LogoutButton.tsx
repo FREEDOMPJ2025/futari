@@ -6,6 +6,7 @@ import { clearStoredPushToken, readStoredPushToken } from '@/lib/pushTokenStorag
 import { ConfirmModal } from '@/app/(dashboard)/_components/ConfirmModal'
 import { beginOfflineOff, createSequence, finishOfflineOff } from '@/lib/offline/swControl'
 import { useTranslations } from '@/lib/i18n/client'
+import { markNavigatingAway } from '@/lib/observability/navigatingAway'
 
 export function LogoutButton() {
   const t = useTranslations()
@@ -36,6 +37,7 @@ export function LogoutButton() {
     // queue behind it and a slow delete would hold 登出 up. A failed sign-out
     // falls through to the hard navigation below. The stored token is
     // forgotten once the action has returned or failed, never before it.
+    markNavigatingAway()
     await signOut(readStoredPushToken() ?? undefined).catch(() => {})
     clearStoredPushToken()
     // Steps 3–5 after sign-out: broadcast (other tabs reload into a signed-out
