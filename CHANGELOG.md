@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 使用者可見變化
 
+- **匯入後調整紀錄，仍可整批復原（#1965）**
+  使用者：匯入歷史會列出所有仍可復原的批次，超過 24 小時或進入新章節時會顯示各自的提示。
+  技術：編輯時保留批次 ID，復原前查詢仍在帳本的筆數與日期，並區分逾期與章節關閉的錯誤碼。
+
 - **App 設定新增意見回饋與商店評分入口（#1956）**
   使用者：iOS 與 Android 使用者可在「設定 › 應用」寄送意見與許願、複製客服信箱，或前往對應商店評分。
   技術：新增原生殼限定的 `AppFeedbackRows`，移除 `TesterFeedbackRow`、`testerFeedback` 翻譯與 `tester_feedback_clicked` 事件。

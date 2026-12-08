@@ -39,6 +39,7 @@ export default async function ImportPage() {
           displayName: viewerProfile?.displayName ?? '?',
         }}
         partner={partnerProfile}
+        hasPartner={partnerId !== null}
         viewerIsMemberA={viewerIsMemberA}
         history={history}
       />

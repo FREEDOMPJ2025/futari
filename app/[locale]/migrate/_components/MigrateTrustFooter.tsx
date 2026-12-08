@@ -7,7 +7,7 @@ import { s } from '../../_components/brand-inner'
 type TrustItem = { title: string; body: string }
 
 /**
- * Closing trust block — narrative-free three-row list, mounted between
+ * Closing trust block — four-row list, mounted between
  * steps and the slim footer on every /migrate/<source> page (#578).
  * Companions, not duplicates, of `cta.privacyNote` inline above the upload.
  */

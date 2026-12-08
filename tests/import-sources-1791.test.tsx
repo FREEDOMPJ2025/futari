@@ -35,7 +35,7 @@ const FIXTURES = resolve(__dirname, '../lib/csvImport/__tests__/fixtures/1791')
 const fixture = (name: string) => new File([readFileSync(resolve(FIXTURES, name))], name, { type: 'text/csv' })
 
 beforeEach(() => {
-  importCsvBatch.mockReset().mockResolvedValue({ ok: true, data: { batchId: 'b', importedCount: 3, errorCount: 2 } })
+  importCsvBatch.mockReset().mockResolvedValue({ ok: true, data: { batchId: 'b', rollbackDeadline: 1796832000000, importedCount: 3, errorCount: 2 } })
 })
 afterEach(() => cleanup())
 
@@ -45,7 +45,7 @@ function wrapper(children: ReactNode) {
 
 function mount() {
   return render(wrapper(
-    <ImportContent viewer={{ id: 'a', displayName: 'A' }} partner={{ id: 'b', displayName: 'B' }} viewerIsMemberA history={[]} />,
+    <ImportContent viewer={{ id: 'a', displayName: 'A' }} partner={{ id: 'b', displayName: 'B' }} hasPartner viewerIsMemberA history={[]} />,
   ))
 }
 
@@ -150,7 +150,7 @@ describe('missing columns are named the way the file names them (#1799)', () => 
   function mountIn(t: typeof en | typeof ja | typeof zhTW, locale: 'en' | 'ja' | 'zh-TW') {
     return render(
       <TranslationsProvider value={t} locale={locale}>
-        <ImportContent viewer={{ id: 'a', displayName: 'A' }} partner={{ id: 'b', displayName: 'B' }} viewerIsMemberA history={[]} />
+        <ImportContent viewer={{ id: 'a', displayName: 'A' }} partner={{ id: 'b', displayName: 'B' }} hasPartner viewerIsMemberA history={[]} />
       </TranslationsProvider>,
     )
   }

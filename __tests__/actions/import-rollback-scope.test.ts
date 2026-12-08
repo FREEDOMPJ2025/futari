@@ -77,7 +77,7 @@ const {
   importBatches,
   importErrors,
 } = await import('@/lib/db/schema')
-const { importCsvBatch, rollbackImportBatch } = await import('@/actions/import')
+const { getImportHistory, getImportRollbackSummary, importCsvBatch, rollbackImportBatch } = await import('@/actions/import')
 const { and, eq, inArray, isNull, sql } = await import('drizzle-orm')
 const { unwrapAction } = await import('@/lib/action-errors')
 
@@ -227,6 +227,12 @@ describe('rollbackImportBatch — scoped to the viewer’s open chapter and grou
     await db.update(cashTransactions).set({ groupId: b.groupId }).where(eq(cashTransactions.id, movedCash.id))
     await db.update(incomeTransactions).set({ groupId: b.groupId }).where(eq(incomeTransactions.id, movedIncome.id))
 
+    expect(unwrapAction(await getImportRollbackSummary(batchId))).toMatchObject({
+      importedCount: 3,
+      remaining: 1,
+      start: '2026-05-02',
+      end: '2026-05-02',
+    })
     unwrapAction(await rollbackImportBatch(batchId))
 
     const cash = await cashRows(batchId)
@@ -251,7 +257,7 @@ describe('rollbackImportBatch — scoped to the viewer’s open chapter and grou
       .set({ createdAt: sql`now() - interval '25 hours'` })
       .where(eq(importBatches.id, batchId))
 
-    expect(await rollbackImportBatch(batchId)).toEqual({ ok: false, code: 'import_rollback_forbidden' })
+    expect(await rollbackImportBatch(batchId)).toEqual({ ok: false, code: 'import_rollback_expired' })
     await expectAllRowsLive(batchId)
   })
 
@@ -273,6 +279,18 @@ describe('rollbackImportBatch — scoped to the viewer’s open chapter and grou
         .set({ currentEpochStartedAt: sql`clock_timestamp()` })
         .where(eq(oikosGroups.id, a.groupId))
     })
+
+    expect(unwrapAction(await getImportHistory())).toEqual([])
+    expect(await rollbackImportBatch(batchId)).toEqual({ ok: false, code: 'import_rollback_chapter_closed' })
+    await expectAllRowsLive(batchId)
+  })
+
+  it('rejects a batch owned by a different group', async () => {
+    const a = await seedSoloGroup(refs, 'foreign_owner')
+    const b = await seedSoloGroup(refs, 'foreign_viewer')
+    mockUserId = a.userId
+    const batchId = await importThree(refs)
+    mockUserId = b.userId
 
     expect(await rollbackImportBatch(batchId)).toEqual({ ok: false, code: 'import_rollback_forbidden' })
     await expectAllRowsLive(batchId)

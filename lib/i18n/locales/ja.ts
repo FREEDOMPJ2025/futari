@@ -1170,14 +1170,16 @@ export const ja: Translations = {
     },
     import: {
       navLabel: '他のアプリから取り込む',
-      navSecondary: '過去の記録を持ってくる',
+      navSecondary: '過去の記録と取り込み履歴',
       pageTitle: '他のアプリから取り込む',
       pageSubtitle: 'これまでの記録もここにまとめましょう',
       back: '設定に戻る',
       stepLabel: '{current} / {total} ステップ',
+      historyLink: '取り込み履歴を見る',
       step1: {
-        title: '取り込み元を選び、ファイルをアップロード',
-        subtitle: 'ファイルはこの端末で解析され、内容は送信されません',
+        title: '取り込み元とファイルを選ぶ',
+        subtitle: 'ファイルはこの端末のブラウザで読み取ります。取り込みを実行するまで、家計簿には書き込みません。',
+        rollbackNote: '取り込みから 24 時間以内なら、取り込み履歴で一括取り消しできます。',
         sourceLabel: '取り込み元',
         sources: {
           honeydue: 'Honeydue',
@@ -1194,7 +1196,7 @@ export const ja: Translations = {
         fileSelected: '選択中：{name}',
         summary: '合計 {total} 件 · 有効 {valid} 件 · 失敗 {invalid} 件',
         sourceDetected: '検出された取り込み元：{source}',
-        invalidNote: 'スキップした行はエラーログに残るので、あとで確認できます。',
+        invalidNote: '問題のある行はスキップし、取り込みません。',
         retryCta: '別のファイルを選ぶ',
         parseError: '解析できませんでした。ファイル形式を確認してください。',
       },
@@ -1221,6 +1223,9 @@ export const ja: Translations = {
         soloHint: 'ソロ中は「すべて自分」に固定されます',
       },
       step4: {
+        writeNotice: '取り込みボタンを押すと、整えたデータを送信して家計簿に書き込みます。',
+        rollbackNote: '24 時間以内なら取り込み履歴で一括取り消し。現在の章のみ。',
+        soloNote: 'パートナーが参加すると新しい章になり、この分は取り消せなくなります。',
         title: 'プレビューと確認',
         subtitle: '最初の数件を確認してから取り込みます',
         tableHeader: {
@@ -1241,14 +1246,25 @@ export const ja: Translations = {
       result: {
         successHeading: '取り込み完了',
         successBody: { one: '{count} 件を保存しました', other: '{count} 件を保存しました' },
-        rollbackHint: '24 時間以内なら一括で取り消せます',
-        rollbackCta: 'この取り込みを取り消す',
-        rollbackConfirm: '取り消しますか？この取り込みで追加された記録はすべて戻されます',
+        rollbackHint: '{deadline} まで一括で取り消せます',
+        rollbackCta: '一括で取り消す',
+        returnHint: 'あとで取り消すには：設定 → 他のアプリから取り込む → 取り込み履歴',
         rollbacking: '取り消し中…',
         doneCta: '設定に戻る',
       },
+      rollbackSummary: {
+        title: 'この取り込みを一括で取り消しますか？',
+        fileName: 'ファイル：{fileName}',
+        importedAt: '取り込み日時：{importedAt}',
+        importedCount: { one: '取り込んだ件数：{count} 件', other: '取り込んだ件数：{count} 件' },
+        dateRange: '取引日：{start}〜{end}',
+        dateSingle: '取引日：{start}',
+        deadline: '取り消し期限：{deadline}',
+        impact: { one: '削除対象：この取り込みで残っている {remaining} 件。残高は再計算されます。', other: '削除対象：この取り込みで残っている {remaining} 件。残高は再計算されます。' },
+        done: '一括で取り消しました',
+      },
       history: {
-        title: '最近の取り込み',
+        title: '取り込み履歴',
         empty: 'まだ取り込みはありません',
         rolledBack: '取り消し済み',
         completed: '完了',
@@ -2470,13 +2486,16 @@ export const ja: Translations = {
     cta: {
       button: 'アカウントを作って取り込む',
       hint: 'アカウントを作ってから CSV を取り込めば、もう一度入力し直す必要はありません。',
-      privacyNote: 'プレビューはブラウザ内だけで動きます。データは外に出ません。',
+      privacyNote: 'プレビューはブラウザ内で動きます。CSV の中身は送信しません。',
     },
     primaryCta: {
+      localNote: 'CSV はブラウザ内でプレビュー。この段階ではファイルを送信しません。',
+      localNoteScreenshot: '整えた CSV を Futari で開くと、ブラウザ内でプレビュー。この段階ではファイルを送信しません。',
       title: '移さなくても、今日から始められます',
       body: 'これまでの記録は、あとからでも大丈夫です。サインインすれば、設定からいつでも取り込めます。まずは今日の一件から。',
       button: 'Futari のアカウントを作る',
     },
+    rollbackNote: '取り込みから 24 時間以内なら、一括で取り消せます。',
     sources: {
       unknown: 'その他',
     },
@@ -2570,6 +2589,10 @@ export const ja: Translations = {
         {
           title: 'ずっと無料で使える',
           body: '基本の家計簿機能はずっと無料。広告もデータの売買もしません。',
+        },
+        {
+          title: '間違えても、一括で取り消せる',
+          body: '取り込みから 24 時間以内に「設定 → 他のアプリから取り込む → 取り込み履歴」で操作できます。対象は現在の章のみ（パートナーの参加・退出で新しい章になります）。',
         },
       ],
     },
@@ -2891,8 +2914,7 @@ I will upload the screenshots once you confirm.`,
         faq: [
           {
             question: '移ったあとも AndroMoney は残しておくべきですか？',
-            answer:
-              '取り込みはコピーなので、AndroMoney の中のデータには触れません。CSV はひとまず取っておき、ふたりとも慣れてから古いアプリをどうするか決めれば十分です。取り込みから 24 時間以内なら、一括で取り消すこともできます。',
+            answer: '取り込みはコピーなので、AndroMoney の中のデータには触れません。CSV はひとまず取っておき、ふたりとも慣れてから古いアプリをどうするか決めれば十分です。取り込みから 24 時間以内で同じ章のままなら、一括取り消しもできます。',
           },
           {
             question: 'AndroMoney の CSV を取り込むのに費用はかかりますか？',
@@ -2949,8 +2971,7 @@ I will upload the screenshots once you confirm.`,
           },
           {
             question: '違うファイルを取り込んでしまったら？',
-            answer:
-              '取り込みから 24 時間以内なら、一括で取り消せます。中途半端な状態で残ることはなく、Mobills 側の元の記録にも触れません。',
+            answer: 'できます。取り込みから 24 時間以内で同じ章のままなら、一括で取り消せます。Mobills 側の元の記録には触れません。',
           },
           {
             question: 'Mobills の上位機能は有料です。移っても課金が必要ですか？',
@@ -3003,8 +3024,7 @@ I will upload the screenshots once you confirm.`,
           },
           {
             question: '取り込んだあとも修正できますか？',
-            answer:
-              'できます。取り込んだ記録も、手で入れた記録と同じように一件ずつ修正できます。一括で取り消せるのは 24 時間以内だけなので、取り込んだらなるべく早く見返しておくと安心です。',
+            answer: 'できます。取り込んだ記録は、手で入れた記録と同じように一件ずつ修正できます。取り込みから 24 時間以内で同じ章のままなら、一括取り消しもできます。',
           },
           {
             question: 'Futari 側の取り込みに費用はかかりますか？',
@@ -4273,6 +4293,8 @@ I will upload the screenshots once you confirm.`,
       import_batch_id_invalid: 'バッチ ID が正しくありません',
       import_batch_not_found: '取り込み記録が見つかりません',
       import_rollback_forbidden: 'この取り込みを取り消す権限がありません',
+      import_rollback_expired: '24 時間を過ぎたため、取り消せません',
+      import_rollback_chapter_closed: '新しい章が始まったため、取り消せません',
       import_already_rolled_back: 'この取り込みはすでに取り消されています',
       invoice_mof_code_invalid: 'バーコードまたは認証コードが正しくありません。ご確認ください',
       invoice_mof_unavailable: 'サービスが一時的に利用できません。しばらくしてからお試しください',

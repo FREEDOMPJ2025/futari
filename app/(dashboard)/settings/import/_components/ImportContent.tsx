@@ -8,7 +8,6 @@ import { SubpageHeader } from '@/app/(dashboard)/_components/SubpageHeader'
 import { processFile, type DetectedSource, type ImportRow, type ProcessResult } from '@/lib/csvImport'
 import {
   importCsvBatch,
-  rollbackImportBatch,
   type ImportBatchInput,
   type ImportBatchSummary,
   type ImportPayerMember,
@@ -32,6 +31,7 @@ interface Member {
 interface Props {
   viewer: Member
   partner: Member | null
+  hasPartner: boolean
   viewerIsMemberA: boolean
   history: ImportBatchSummary[]
 }
@@ -54,14 +54,12 @@ export interface ResultState {
   batchId: string
   importedCount: number
   errorCount: number
-  /** Timestamp the batch was written — used to show the 24h rollback window. */
-  importedAt: number
+  rollbackDeadline: number
 }
 
-export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Props) {
+export function ImportContent({ viewer, partner, hasPartner, viewerIsMemberA, history }: Props) {
   const t = useTranslations()
   const router = useRouter()
-  const hasPartner = partner !== null
 
   const wizard = useWizardSteps<WizardStep>(WIZARD_STEPS)
   const [parsed, setParsed] = useState<ParsedFileState | null>(null)
@@ -74,7 +72,8 @@ export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Pro
   const [submitting, startSubmit] = useTransition()
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [result, setResult] = useState<ResultState | null>(null)
-  const [localHistory, setLocalHistory] = useState(history)
+  const [rolledBack, setRolledBack] = useState<Record<string, Date>>({})
+  const [rollbackDone, setRollbackDone] = useState(false)
 
   // #1182 — moving between steps swaps the whole step body, so the button the
   // user just pressed unmounts and focus falls to <body>: a screen reader hears
@@ -182,6 +181,7 @@ export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Pro
 
   function handleSubmit() {
     setSubmitError(null)
+    setRollbackDone(false)
     const input = buildBatchInput()
     if (!input) return
 
@@ -192,7 +192,7 @@ export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Pro
           batchId: res.batchId,
           importedCount: res.importedCount,
           errorCount: res.errorCount,
-          importedAt: Date.now(),
+          rollbackDeadline: res.rollbackDeadline,
         })
         // Refresh the page so the history list re-renders with the new batch.
         router.refresh()
@@ -205,33 +205,16 @@ export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Pro
     })
   }
 
-  function handleRollback(batchId: string) {
-    setSubmitError(null)
-    startSubmit(async () => {
-      try {
-        unwrapAction(await rollbackImportBatch(batchId))
-        // Optimistically mark the local entry rolled-back so the UI updates
-        // without waiting for the server refresh.
-        setLocalHistory((rows) =>
-          rows.map((r) =>
-            r.id === batchId
-              ? { ...r, status: 'rolled_back', rolledBackAt: new Date(), rollbackable: false }
-              : r,
-          ),
-        )
-        if (result?.batchId === batchId) {
-          setResult(null)
-          wizard.reset()
-          setParsed(null)
-          setCategoryMap({})
-        }
-        router.refresh()
-      } catch (err) {
-        console.error('rollback failed', err)
-        if (!toActionFailure(err)) reportClientError(err, { area: 'import', op: 'rollback' })
-        setSubmitError(t.settings.import.errors.rollbackFailed)
-      }
-    })
+  function handleRollbackDone(batchId: string) {
+    setRolledBack((previous) => ({ ...previous, [batchId]: new Date() }))
+    setRollbackDone(true)
+    if (result?.batchId === batchId) {
+      setResult(null)
+      wizard.reset()
+      setParsed(null)
+      setCategoryMap({})
+    }
+    router.refresh()
   }
 
   function reset() {
@@ -241,6 +224,7 @@ export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Pro
     setResult(null)
     setSubmitError(null)
     setParseError(null)
+    setRollbackDone(false)
   }
 
   return (
@@ -263,8 +247,14 @@ export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Pro
         </p>
       </div>
 
-      {/* Rendered above both branches: a rollback started from the result
-          screen fails *while* `result` is still set, and used to be silent. */}
+      <a href="#import-history" className="mx-5 inline-flex min-h-11 items-center text-sm text-ink-2 underline">
+        {t.settings.import.historyLink}
+      </a>
+
+      {rollbackDone && !submitError && (
+        <p role="status" className="px-5 text-sm text-ink-2">{t.settings.import.rollbackSummary.done}</p>
+      )}
+
       {submitError && (
         <div className="px-4 pt-4">
           <div
@@ -284,10 +274,10 @@ export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Pro
       {result ? (
         <ImportResult
           result={result}
-          onRollback={() => handleRollback(result.batchId)}
+          onRollbackDone={() => handleRollbackDone(result.batchId)}
           onDone={() => router.push('/settings')}
           onAnother={reset}
-          rollbacking={submitting}
+          disabled={submitting}
         />
       ) : (
         <div ref={stepRootRef} className="px-4 pt-4 pb-6">
@@ -332,14 +322,21 @@ export function ImportContent({ viewer, partner, viewerIsMemberA, history }: Pro
               onBack={wizard.goBack}
               onConfirm={handleSubmit}
               submitting={submitting}
+              hasPartner={hasPartner}
             />
           )}
         </div>
       )}
 
-      <div className="px-4 pb-12">
-        <ImportHistory history={localHistory} onRollback={handleRollback} rollbacking={submitting} />
-      </div>
+      <section id="import-history" aria-labelledby="import-history-heading" className="px-4 pb-12">
+        <ImportHistory
+          history={history.map((batch) => rolledBack[batch.id]
+            ? { ...batch, status: 'rolled_back', rolledBackAt: rolledBack[batch.id], rollbackable: false }
+            : batch)}
+          onRollbackDone={handleRollbackDone}
+          disabled={submitting}
+        />
+      </section>
     </>
   )
 }

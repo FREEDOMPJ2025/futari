@@ -20,6 +20,8 @@ export function MigratePrimaryCta({
   title,
   body,
   button,
+  localNote,
+  rollbackNote,
   signInHref,
   source,
   storeBadges,
@@ -27,6 +29,8 @@ export function MigratePrimaryCta({
   title: string
   body: string
   button: string
+  localNote: string
+  rollbackNote: string
   /** Locale-aware /sign-in href; `LandingCtaLink` appends `?from=<source>`. */
   signInHref: string
   source: string
@@ -52,6 +56,10 @@ export function MigratePrimaryCta({
               >
                 {button}
               </LandingCtaLink>
+            </div>
+            <div className="mt-3 space-y-1 text-sm text-ink-2">
+              <p>{localNote}</p>
+              <p>{rollbackNote}</p>
             </div>
             {storeBadges && <div className="mt-5">{storeBadges}</div>}
           </div>

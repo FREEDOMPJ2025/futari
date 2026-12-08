@@ -1,25 +1,25 @@
 'use client'
 
-import { useEffect, useId, useRef, useState } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useLocale, useTranslations } from '@/lib/i18n/client'
 import { pickPlural } from '@/lib/i18n/plural'
 import type { ResultState } from './ImportContent'
+import { formatImportDateTime, ImportRollbackControl } from './ImportRollbackControl'
 import { SectionCard } from './SectionCard'
 import { WizardNavButtons } from './WizardNavButtons'
 
 interface Props {
   result: ResultState
-  onRollback: () => void
+  onRollbackDone: () => void
   onDone: () => void
   onAnother: () => void
-  rollbacking: boolean
+  disabled: boolean
 }
 
-export function ImportResult({ result, onRollback, onDone, onAnother, rollbacking }: Props) {
+export function ImportResult({ result, onRollbackDone, onDone, onAnother, disabled }: Props) {
   const t = useTranslations()
   const locale = useLocale()
   const tImport = t.settings.import.result
-  const [confirming, setConfirming] = useState(false)
   const headingRef = useRef<HTMLHeadingElement>(null)
   const bodyId = useId()
 
@@ -50,48 +50,19 @@ export function ImportResult({ result, onRollback, onDone, onAnother, rollbackin
           <div className="text-sm" style={{ color: 'var(--ink-2)' }}>
             {pickPlural(locale, result.importedCount, tImport.successBody).replace('{count}', String(result.importedCount))}
           </div>
-          <div className="text-xs mt-3" style={{ color: 'var(--ink-3)' }}>
-            {tImport.rollbackHint}
-          </div>
+          <p className="text-xs mt-3 text-ink-3">
+            {tImport.rollbackHint.replace('{deadline}', formatImportDateTime(result.rollbackDeadline, locale))}
+          </p>
+          <p className="text-xs mt-1 text-ink-3">{tImport.returnHint}</p>
         </div>
       </SectionCard>
 
-      {confirming ? (
-        <SectionCard>
-          <div className="text-sm mb-3" style={{ color: 'var(--ink)' }}>
-            {tImport.rollbackConfirm}
-          </div>
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={() => setConfirming(false)}
-              disabled={rollbacking}
-              className="flex-1 h-11 rounded-xl text-sm cursor-pointer disabled:opacity-50"
-              style={{ background: 'var(--surface)', border: '1px solid var(--hairline)', color: 'var(--ink-2)' }}
-            >
-              {t.common.cancel}
-            </button>
-            <button
-              type="button"
-              onClick={onRollback}
-              disabled={rollbacking}
-              className="flex-1 h-11 rounded-xl text-sm cursor-pointer disabled:opacity-50"
-              style={{ background: 'var(--surface)', border: '1px solid var(--debit)', color: 'var(--debit-text)' }}
-            >
-              {rollbacking ? tImport.rollbacking : tImport.rollbackCta}
-            </button>
-          </div>
-        </SectionCard>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setConfirming(true)}
-          className="w-full h-11 rounded-xl text-sm cursor-pointer"
-          style={{ background: 'var(--surface)', border: '1px solid var(--hairline)', color: 'var(--ink-2)' }}
-        >
-          {tImport.rollbackCta}
-        </button>
-      )}
+      <ImportRollbackControl
+        batchId={result.batchId}
+        onRollbackDone={onRollbackDone}
+        disabled={disabled}
+        className="w-full min-h-11 rounded-xl border border-hairline bg-surface text-sm text-ink-2 cursor-pointer disabled:opacity-50"
+      />
 
       <WizardNavButtons
         onBack={onAnother}
