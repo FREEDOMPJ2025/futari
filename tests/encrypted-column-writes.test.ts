@@ -151,7 +151,7 @@ describe('encrypted-column writes in actions/', () => {
   // covered by __tests__/reencrypt-pii.test.ts. It imports `./crypto.ts` with
   // the extension (Node type stripping), which the old pattern did not see —
   // failure looked like a new importer passing this guard silently.
-  it('only actions/asset.ts, actions/invoice.ts, lib/reencryptCore.ts and lib/outing/tokens.ts import lib/crypto (outside tests)', () => {
+  it('only the registered asset modules, asset encryption helper, invoice, re-encryption core and outing tokens import lib/crypto (outside tests)', () => {
     const importers = ['actions', 'app', 'lib', 'components']
       .flatMap((d) => sourceFiles(d))
       .filter((f) => f !== join('lib', 'crypto.ts'))
@@ -159,8 +159,11 @@ describe('encrypted-column writes in actions/', () => {
         /from '@\/lib\/crypto(?:\.ts)?'|from '\.\.?\/(?:[^']*\/)?crypto(?:\.ts)?'/.test(readFileSync(join(ROOT, f), 'utf8')),
       )
     expect(importers.sort()).toEqual([
-      join('actions', 'asset.ts'),
+      join('actions', 'assetCar.ts'),
+      join('actions', 'assetChild.ts'),
+      join('actions', 'assetHouse.ts'),
       join('actions', 'invoice.ts'),
+      join('lib', 'assetEncrypt.ts'),
       join('lib', 'outing', 'tokens.ts'),
       join('lib', 'reencryptCore.ts'),
     ])
