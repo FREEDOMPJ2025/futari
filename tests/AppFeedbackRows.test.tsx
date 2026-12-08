@@ -116,6 +116,60 @@ describe('AppFeedbackRows (#1956)', () => {
     expect(writeText).toHaveBeenCalledExactlyOnceWith(EMAIL)
   })
 
+  it('clears the pending fallback timer and removes its listeners on unmount', () => {
+    vi.useFakeTimers()
+    setNative('ios')
+    const { unmount } = render(<AppFeedbackRows {...props} />)
+    const addDocumentListener = vi.spyOn(document, 'addEventListener')
+    const addWindowListener = vi.spyOn(window, 'addEventListener')
+    const removeDocumentListener = vi.spyOn(document, 'removeEventListener')
+    const removeWindowListener = vi.spyOn(window, 'removeEventListener')
+    const timerCount = vi.getTimerCount()
+
+    clickFeedback()
+    expect(vi.getTimerCount()).toBe(timerCount + 1)
+    const visibilityChange = addDocumentListener.mock.calls.find(([event]) => event === 'visibilitychange')
+    const pageHide = addWindowListener.mock.calls.find(([event]) => event === 'pagehide')
+    const blur = addWindowListener.mock.calls.find(([event]) => event === 'blur')
+    expect(visibilityChange).toBeDefined()
+    expect(pageHide).toBeDefined()
+    expect(blur).toBeDefined()
+
+    unmount()
+
+    expect(vi.getTimerCount()).toBe(timerCount)
+    expect(removeDocumentListener).toHaveBeenCalledWith('visibilitychange', visibilityChange?.[1])
+    expect(removeWindowListener).toHaveBeenCalledWith('pagehide', pageHide?.[1])
+    expect(removeWindowListener).toHaveBeenCalledWith('blur', blur?.[1])
+  })
+
+  it('restarts the fallback timer when feedback is clicked again', () => {
+    vi.useFakeTimers()
+    vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    setNative('ios')
+    render(<AppFeedbackRows {...props} />)
+
+    clickFeedback()
+    act(() => vi.advanceTimersByTime(1000))
+    clickFeedback()
+    act(() => vi.advanceTimersByTime(500))
+    expect(screen.queryByText(HINT)).toBeNull()
+    act(() => vi.advanceTimersByTime(1000))
+    expect(screen.getByText(HINT)).toBeTruthy()
+  })
+
+  it('does not show the fallback if the page becomes hidden without a visibility event', () => {
+    vi.useFakeTimers()
+    const visibilityState = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
+    setNative('ios')
+    render(<AppFeedbackRows {...props} />)
+
+    clickFeedback()
+    visibilityState.mockReturnValue('hidden')
+    act(() => vi.advanceTimersByTime(1500))
+    expect(screen.queryByText(HINT)).toBeNull()
+  })
+
   it.each(['visibilitychange', 'pagehide', 'blur'])('cancels the fallback on %s', event => {
     vi.useFakeTimers()
     const visibilityState = vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible')
