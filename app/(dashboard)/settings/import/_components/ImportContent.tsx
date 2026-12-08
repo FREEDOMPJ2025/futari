@@ -17,6 +17,7 @@ import { StepSource } from './StepSource'
 import { StepMapping } from './StepMapping'
 import { StepRules } from './StepRules'
 import { StepConfirm } from './StepConfirm'
+import type { RollbackRefusalCode } from './ImportRollbackControl'
 import { ImportResult } from './ImportResult'
 import { ImportHistory } from './ImportHistory'
 import { toActionFailure, unwrapAction } from '@/lib/action-errors'
@@ -57,6 +58,11 @@ export interface ResultState {
   rollbackDeadline: number
 }
 
+export interface RollbackRefusal {
+  code: RollbackRefusalCode
+  fromHistory: boolean
+}
+
 export function ImportContent({ viewer, partner, hasPartner, viewerIsMemberA, history }: Props) {
   const t = useTranslations()
   const router = useRouter()
@@ -73,6 +79,7 @@ export function ImportContent({ viewer, partner, hasPartner, viewerIsMemberA, hi
   const [submitError, setSubmitError] = useState<string | null>(null)
   const [result, setResult] = useState<ResultState | null>(null)
   const [rolledBack, setRolledBack] = useState<Record<string, Date>>({})
+  const [rollbackRefusals, setRollbackRefusals] = useState<Record<string, RollbackRefusal>>({})
   const [rollbackDone, setRollbackDone] = useState(false)
 
   // #1182 — moving between steps swaps the whole step body, so the button the
@@ -217,6 +224,13 @@ export function ImportContent({ viewer, partner, hasPartner, viewerIsMemberA, hi
     router.refresh()
   }
 
+  function handleRollbackRefused(batchId: string, code: RollbackRefusalCode, fromHistory: boolean) {
+    if (code === 'import_already_rolled_back') {
+      setRolledBack((previous) => ({ ...previous, [batchId]: new Date() }))
+    }
+    setRollbackRefusals((previous) => ({ ...previous, [batchId]: { code, fromHistory } }))
+  }
+
   function reset() {
     wizard.reset()
     setParsed(null)
@@ -275,6 +289,8 @@ export function ImportContent({ viewer, partner, hasPartner, viewerIsMemberA, hi
         <ImportResult
           result={result}
           onRollbackDone={() => handleRollbackDone(result.batchId)}
+          onRollbackRefused={(code) => handleRollbackRefused(result.batchId, code, false)}
+          rollbackRefusal={rollbackRefusals[result.batchId]?.code}
           onDone={() => router.push('/settings')}
           onAnother={reset}
           disabled={submitting}
@@ -332,8 +348,10 @@ export function ImportContent({ viewer, partner, hasPartner, viewerIsMemberA, hi
         <ImportHistory
           history={history.map((batch) => rolledBack[batch.id]
             ? { ...batch, status: 'rolled_back', rolledBackAt: rolledBack[batch.id], rollbackable: false }
-            : batch)}
+            : rollbackRefusals[batch.id] ? { ...batch, rollbackable: false } : batch)}
+          rollbackRefusals={rollbackRefusals}
           onRollbackDone={handleRollbackDone}
+          onRollbackRefused={(batchId, code) => handleRollbackRefused(batchId, code, true)}
           disabled={submitting}
         />
       </section>

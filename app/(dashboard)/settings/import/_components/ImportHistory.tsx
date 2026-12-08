@@ -2,18 +2,27 @@
 
 import { useTranslations } from '@/lib/i18n/client'
 import type { ImportBatchSummary } from '@/actions/import'
-import { ImportRollbackControl } from './ImportRollbackControl'
+import type { RollbackRefusal } from './ImportContent'
+import { ImportRollbackControl, type RollbackRefusalCode } from './ImportRollbackControl'
 import { sourceLabel } from './StepSource'
 
 interface Props {
   history: ImportBatchSummary[]
   onRollbackDone: (batchId: string) => void
+  onRollbackRefused?: (batchId: string, code: RollbackRefusalCode) => void
+  rollbackRefusals?: Record<string, RollbackRefusal>
   disabled: boolean
 }
 
-export function ImportHistory({ history, onRollbackDone, disabled }: Props) {
+export function ImportHistory({ history, onRollbackDone, onRollbackRefused, rollbackRefusals = {}, disabled }: Props) {
   const t = useTranslations()
   const tImport = t.settings.import.history
+
+  const missingBatchAlerts = Object.entries(rollbackRefusals)
+    .filter(([id, refusal]) => refusal.fromHistory && !history.some((batch) => batch.id === id))
+    .map(([id, refusal]) => (
+      <p key={id} role="alert" className="mt-2 text-sm text-ink-2">{t.errors.actions[refusal.code]}</p>
+    ))
 
   if (history.length === 0) {
     return (
@@ -27,6 +36,7 @@ export function ImportHistory({ history, onRollbackDone, disabled }: Props) {
         >
           {tImport.empty}
         </div>
+        {missingBatchAlerts}
       </div>
     )
   }
@@ -38,6 +48,7 @@ export function ImportHistory({ history, onRollbackDone, disabled }: Props) {
       </h2>
       <div className="space-y-2">
         {history.map((batch) => {
+          const refusal = rollbackRefusals[batch.id]
           const isRolledBack = batch.status === 'rolled_back' || batch.rolledBackAt !== null
           return (
             <div
@@ -71,10 +82,14 @@ export function ImportHistory({ history, onRollbackDone, disabled }: Props) {
                 </div>
               )}
 
+              {refusal?.fromHistory && (
+                <p role="alert" className="mt-2 text-sm text-ink-2">{t.errors.actions[refusal.code]}</p>
+              )}
               {!isRolledBack && batch.rollbackable && (
                 <ImportRollbackControl
                   batchId={batch.id}
                   onRollbackDone={() => onRollbackDone(batch.id)}
+                  onRollbackRefused={onRollbackRefused && ((code) => onRollbackRefused(batch.id, code))}
                   disabled={disabled}
                   className="mt-1 min-h-11 inline-flex items-center text-xs text-ink-2 underline cursor-pointer disabled:opacity-50"
                 />
@@ -83,6 +98,7 @@ export function ImportHistory({ history, onRollbackDone, disabled }: Props) {
           )
         })}
       </div>
+      {missingBatchAlerts}
     </div>
   )
 }

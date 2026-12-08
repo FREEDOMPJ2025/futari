@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { TranslationsProvider } from '@/lib/i18n/client'
 import { en } from '@/lib/i18n/locales/en'
+import { zhTW } from '@/lib/i18n/locales/zh-TW'
 import type { ImportBatchSummary } from '@/actions/import'
 import type { ImportRow, ProcessResult } from '@/lib/csvImport'
 
@@ -144,9 +145,9 @@ const PROCESSED: ProcessResult = {
   stats: { total: 3, valid: 3, invalid: 0 },
 } as unknown as ProcessResult
 
-function renderWizard(history: ImportBatchSummary[] = [], hasPartner = true) {
+function renderWizard(history: ImportBatchSummary[] = [], hasPartner = true, locale: 'en' | 'zh-TW' = 'en') {
   return render(
-    <EnWrapper>
+    <TranslationsProvider value={locale === 'en' ? en : zhTW} locale={locale}>
       <ImportContent
         viewer={{ id: 'u-a', displayName: 'A' }}
         partner={hasPartner ? { id: 'u-b', displayName: 'B' } : null}
@@ -154,7 +155,7 @@ function renderWizard(history: ImportBatchSummary[] = [], hasPartner = true) {
         viewerIsMemberA
         history={history}
       />
-    </EnWrapper>,
+    </TranslationsProvider>,
   )
 }
 
@@ -171,6 +172,7 @@ describe('import wizard — focus and announcements', () => {
     importCsvBatch.mockReset()
     rollbackImportBatch.mockReset()
     getImportRollbackSummary.mockReset()
+    refresh.mockClear()
   })
 
   it('does not steal focus on first render', () => {
@@ -237,6 +239,16 @@ describe('import wizard — focus and announcements', () => {
     expect(screen.queryByText(/^Transaction dates?:/)).toBeNull()
     expect(rollbackImportBatch).not.toHaveBeenCalled()
 
+    refresh.mockClear()
+    rollbackImportBatch.mockResolvedValue({ ok: false, code: 'import_already_rolled_back' })
+    fireEvent.click(screen.getByRole('button', { name: en.settings.import.result.rollbackCta }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(en.errors.actions.import_already_rolled_back)
+    expect(heading).toBeVisible()
+    expect(screen.queryByRole('button', { name: en.settings.import.result.rollbackCta })).toBeNull()
+    expect(screen.queryByText(en.settings.import.rollbackSummary.title)).toBeNull()
+    expect(screen.queryByText(en.settings.import.rollbackSummary.done)).toBeNull()
+    expect(refresh).toHaveBeenCalledTimes(1)
+
   })
 
   it('shows the solo note before confirm for a viewer without a partner', async () => {
@@ -247,6 +259,42 @@ describe('import wizard — focus and announcements', () => {
     const note = screen.getByText(en.settings.import.step4.soloNote)
     expect(note).toBeVisible()
     expect(note.closest('table')).toBeNull()
+  })
+
+  it.each([
+    ['en', en, 'summary'],
+    ['en', en, 'execution'],
+    ['zh-TW', zhTW, 'summary'],
+    ['zh-TW', zhTW, 'execution'],
+  ] as const)('shows the already-rolled-back message in %s (%#)', async (locale, dictionary, stage) => {
+    const batch = {
+      id: 'b1', source: 'honeydue', fileName: 'history.csv', totalRows: 3, importedCount: 3,
+      errorCount: 0, status: 'completed', createdAt: new Date(1796745600000),
+      rolledBackAt: null, rollbackable: true,
+    }
+    const refusal = { ok: false, code: 'import_already_rolled_back' }
+    getImportRollbackSummary.mockResolvedValue(stage === 'summary' ? refusal : {
+      ok: true,
+      data: { ...batch, remaining: 1, start: null, end: null, deadline: 1796832000000 },
+    })
+    rollbackImportBatch.mockResolvedValue(refusal)
+    renderWizard([batch], true, locale)
+
+    const { result, history, rollbackSummary } = dictionary.settings.import
+    fireEvent.click(screen.getByRole('button', { name: result.rollbackCta }))
+    if (stage === 'execution') {
+      expect(await screen.findByText(rollbackSummary.title)).toBeVisible()
+      fireEvent.click(screen.getByRole('button', { name: result.rollbackCta }))
+    }
+
+    expect((await screen.findByRole('alert')).textContent).toBe(dictionary.errors.actions.import_already_rolled_back)
+    expect(screen.queryByText(rollbackSummary.title)).toBeNull()
+    expect(screen.queryByText(rollbackSummary.impact.other.replace('{remaining}', '0'))).toBeNull()
+    expect(screen.queryByRole('button', { name: result.rollbackCta })).toBeNull()
+    expect(screen.getByText(history.rolledBack)).toBeVisible()
+    expect(screen.queryByText(rollbackSummary.done)).toBeNull()
+    expect(rollbackImportBatch).toHaveBeenCalledTimes(stage === 'execution' ? 1 : 0)
+    expect(refresh).toHaveBeenCalledTimes(1)
   })
 
   it.each(['import_rollback_expired', 'import_rollback_chapter_closed'] as const)(
@@ -275,6 +323,12 @@ describe('import wizard — focus and announcements', () => {
       expect(screen.getByText(en.settings.import.rollbackSummary.impact.one.replace('{remaining}', '1'))).toBeVisible()
       fireEvent.click(screen.getByRole('button', { name: rollbackCta }))
       expect(await screen.findByRole('alert')).toHaveTextContent(en.errors.actions[code])
+      expect(screen.queryByText(en.settings.import.rollbackSummary.title)).toBeNull()
+      expect(screen.queryByRole('button', { name: rollbackCta })).toBeNull()
+      expect(screen.getByText(en.settings.import.history.expiredTag)).toBeVisible()
+      expect(screen.getByText(en.settings.import.history.completed)).toBeVisible()
+      expect(screen.queryByText(en.settings.import.rollbackSummary.done)).toBeNull()
+      expect(refresh).toHaveBeenCalledTimes(1)
     },
   )
 

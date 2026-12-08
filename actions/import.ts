@@ -492,16 +492,21 @@ export const getImportRollbackSummary = action(async (batchId: string): Promise<
     fileName: importBatches.fileName,
     createdAt: importBatches.createdAt,
     importedCount: importBatches.importedCount,
+    status: importBatches.status,
+    rolledBackAt: importBatches.rolledBackAt,
+    withinWindow: sql<boolean>`"ImportBatches"."created_at" > now() - make_interval(secs => ${ROLLBACK_WINDOW_MS / 1000})`,
     inOpenChapter: sql<boolean>`coalesce(${openChapterCreatedClause('"ImportBatches"."created_at"', group.id)}, false)`,
   })
     .from(importBatches)
     .where(and(eq(importBatches.id, batchId), eq(importBatches.groupId, group.id)))
     .limit(1)
   if (!batch) throw actionError('import_batch_not_found')
+  if (batch.status === 'rolled_back' || batch.rolledBackAt !== null) {
+    throw actionError('import_already_rolled_back')
+  }
   if (!batch.inOpenChapter) throw actionError('import_rollback_chapter_closed')
 
-  const deadline = batch.createdAt.getTime() + ROLLBACK_WINDOW_MS
-  if (Date.now() >= deadline) throw actionError('import_rollback_expired')
+  if (!batch.withinWindow) throw actionError('import_rollback_expired')
 
   // Cash dates are stored at UTC noon, while income dates are already SQL dates.
   const [impact] = await db.execute<Pick<ImportRollbackSummary, 'remaining' | 'start' | 'end'>>(sql`
@@ -520,7 +525,7 @@ export const getImportRollbackSummary = action(async (batchId: string): Promise<
     fileName: batch.fileName,
     createdAt: batch.createdAt,
     importedCount: batch.importedCount,
-    deadline,
+    deadline: batch.createdAt.getTime() + ROLLBACK_WINDOW_MS,
     ...impact,
   }
 })

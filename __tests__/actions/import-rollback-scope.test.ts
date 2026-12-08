@@ -211,6 +211,7 @@ describe('rollbackImportBatch — scoped to the viewer’s open chapter and grou
     expect((await cashRows(batchId)).every((r) => r.deletedAt !== null)).toBe(true)
     expect((await incomeRows(batchId)).every((r) => r.deletedAt !== null)).toBe(true)
     expect((await batchRow(batchId)).status).toBe('rolled_back')
+    expect(await getImportRollbackSummary(batchId)).toEqual({ ok: false, code: 'import_already_rolled_back' })
   })
 
   it('(a) rows moved to another group keep deleted_at NULL after rollback', async () => {
@@ -257,6 +258,7 @@ describe('rollbackImportBatch — scoped to the viewer’s open chapter and grou
       .set({ createdAt: sql`now() - interval '25 hours'` })
       .where(eq(importBatches.id, batchId))
 
+    expect(await getImportRollbackSummary(batchId)).toEqual({ ok: false, code: 'import_rollback_expired' })
     expect(await rollbackImportBatch(batchId)).toEqual({ ok: false, code: 'import_rollback_expired' })
     await expectAllRowsLive(batchId)
   })
@@ -281,8 +283,38 @@ describe('rollbackImportBatch — scoped to the viewer’s open chapter and grou
     })
 
     expect(unwrapAction(await getImportHistory())).toEqual([])
+    expect(await getImportRollbackSummary(batchId)).toEqual({ ok: false, code: 'import_rollback_chapter_closed' })
     expect(await rollbackImportBatch(batchId)).toEqual({ ok: false, code: 'import_rollback_chapter_closed' })
     await expectAllRowsLive(batchId)
+  })
+
+  it('prioritizes an already rolled-back batch, then a closed chapter, then expiry', async () => {
+    const a = await seedSoloGroup(refs, 'refusal_priority')
+    mockUserId = a.userId
+    const batchId = await importThree(refs)
+    const rolledBackBatchId = await importThree(refs)
+    expect(await rollbackImportBatch(rolledBackBatchId)).toEqual({ ok: true, data: undefined })
+
+    await db.transaction(async (tx) => {
+      await tx
+        .update(groupEpochs)
+        .set({ endedAt: sql`clock_timestamp()` })
+        .where(and(eq(groupEpochs.groupId, a.groupId), isNull(groupEpochs.endedAt)))
+      await tx.insert(groupEpochs).values({ groupId: a.groupId, startedAt: sql`clock_timestamp()`, memberAId: a.userId })
+      await tx
+        .update(oikosGroups)
+        .set({ currentEpochStartedAt: sql`clock_timestamp()` })
+        .where(eq(oikosGroups.id, a.groupId))
+      await tx
+        .update(importBatches)
+        .set({ createdAt: sql`now() - interval '25 hours'` })
+        .where(inArray(importBatches.id, [batchId, rolledBackBatchId]))
+    })
+
+    for (const check of [getImportRollbackSummary, rollbackImportBatch]) {
+      expect(await check(rolledBackBatchId)).toEqual({ ok: false, code: 'import_already_rolled_back' })
+      expect(await check(batchId)).toEqual({ ok: false, code: 'import_rollback_chapter_closed' })
+    }
   })
 
   it('rejects a batch owned by a different group', async () => {
@@ -292,6 +324,7 @@ describe('rollbackImportBatch — scoped to the viewer’s open chapter and grou
     const batchId = await importThree(refs)
     mockUserId = b.userId
 
+    expect(await getImportRollbackSummary(batchId)).toEqual({ ok: false, code: 'import_batch_not_found' })
     expect(await rollbackImportBatch(batchId)).toEqual({ ok: false, code: 'import_rollback_forbidden' })
     await expectAllRowsLive(batchId)
   })

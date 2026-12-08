@@ -4,19 +4,21 @@ import { useEffect, useId, useRef } from 'react'
 import { useLocale, useTranslations } from '@/lib/i18n/client'
 import { pickPlural } from '@/lib/i18n/plural'
 import type { ResultState } from './ImportContent'
-import { formatImportDateTime, ImportRollbackControl } from './ImportRollbackControl'
+import { formatImportDateTime, ImportRollbackControl, type RollbackRefusalCode } from './ImportRollbackControl'
 import { SectionCard } from './SectionCard'
 import { WizardNavButtons } from './WizardNavButtons'
 
 interface Props {
   result: ResultState
   onRollbackDone: () => void
+  onRollbackRefused: (code: RollbackRefusalCode) => void
+  rollbackRefusal?: RollbackRefusalCode
   onDone: () => void
   onAnother: () => void
   disabled: boolean
 }
 
-export function ImportResult({ result, onRollbackDone, onDone, onAnother, disabled }: Props) {
+export function ImportResult({ result, onRollbackDone, onRollbackRefused, rollbackRefusal, onDone, onAnother, disabled }: Props) {
   const t = useTranslations()
   const locale = useLocale()
   const tImport = t.settings.import.result
@@ -51,18 +53,27 @@ export function ImportResult({ result, onRollbackDone, onDone, onAnother, disabl
             {pickPlural(locale, result.importedCount, tImport.successBody).replace('{count}', String(result.importedCount))}
           </div>
           <p className="text-xs mt-3 text-ink-3">
-            {tImport.rollbackHint.replace('{deadline}', formatImportDateTime(result.rollbackDeadline, locale))}
+            {rollbackRefusal
+              ? (rollbackRefusal === 'import_already_rolled_back'
+                ? t.settings.import.history.rolledBack
+                : t.settings.import.history.expiredTag)
+              : tImport.rollbackHint.replace('{deadline}', formatImportDateTime(result.rollbackDeadline, locale))}
           </p>
           <p className="text-xs mt-1 text-ink-3">{tImport.returnHint}</p>
         </div>
       </SectionCard>
 
-      <ImportRollbackControl
-        batchId={result.batchId}
-        onRollbackDone={onRollbackDone}
-        disabled={disabled}
-        className="w-full min-h-11 rounded-xl border border-hairline bg-surface text-sm text-ink-2 cursor-pointer disabled:opacity-50"
-      />
+      {rollbackRefusal ? (
+        <p role="alert" className="mt-2 text-sm text-ink-2">{t.errors.actions[rollbackRefusal]}</p>
+      ) : (
+        <ImportRollbackControl
+          batchId={result.batchId}
+          onRollbackDone={onRollbackDone}
+          onRollbackRefused={onRollbackRefused}
+          disabled={disabled}
+          className="w-full min-h-11 rounded-xl border border-hairline bg-surface text-sm text-ink-2 cursor-pointer disabled:opacity-50"
+        />
+      )}
 
       <WizardNavButtons
         onBack={onAnother}
