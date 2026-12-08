@@ -12,13 +12,19 @@
  */
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { act, cleanup, render } from '@testing-library/react'
-import { readFileSync } from 'node:fs'
+import { StrictMode } from 'react'
+import { renderToString } from 'react-dom/server'
 
 const capture = vi.hoisted(() => vi.fn())
 vi.mock('@/lib/observability/sentryClient', () => ({ captureException: capture }))
 
 import GlobalError from '@/app/global-error'
+import AssetsError from '@/app/(dashboard)/assets/error'
 import DashboardError from '@/app/(dashboard)/dashboard/error'
+import RecordsError from '@/app/(dashboard)/records/error'
+import ReviewError from '@/app/(dashboard)/review/[month]/error'
+import SettingsError from '@/app/(dashboard)/settings/error'
+import TripsError from '@/app/(dashboard)/trips/error'
 import { TranslationsProvider } from '@/lib/i18n/client'
 import { zhTW } from '@/lib/i18n/locales/zh-TW'
 import { markNavigatingAway } from '@/lib/observability/navigatingAway'
@@ -45,7 +51,8 @@ async function settle(ms: number) {
 }
 async function flushReport() {
   vi.useRealTimers()
-  await vi.waitFor(() => expect(capture).toHaveBeenCalledTimes(1))
+  await vi.dynamicImportSettled()
+  expect(capture).toHaveBeenCalledTimes(1)
 }
 
 beforeEach(() => {
@@ -129,15 +136,84 @@ describe('dashboard route error auto-reload (#1948)', () => {
     expect(reload).not.toHaveBeenCalled()
   })
 
-  it.each(['assets', 'records', 'review', 'settings', 'trips'])('%s calls the shared recovery hook', (route) => {
-    const segment = route === 'review' ? 'review/[month]' : route
-    const source = readFileSync(`app/(dashboard)/${segment}/error.tsx`, 'utf8')
-    expect(source).toContain("from '@/lib/observability/useCancelledFetchRecovery'")
-    expect(source).toContain(`useCancelledFetchRecovery(error, 'route-error', '${route}')`)
+  it.each([
+    ['dashboard', DashboardError],
+    ['assets', AssetsError],
+    ['records', RecordsError],
+    ['review', ReviewError],
+    ['settings', SettingsError],
+    ['trips', TripsError],
+  ] as const)('%s stays blank and reports once through a rerender after reload', async (route, Boundary) => {
+    probeOk()
+    const error = new TypeError('Load failed')
+    const boundary = () => (
+      <StrictMode>
+        <TranslationsProvider value={zhTW} locale="zh-TW">
+          <Boundary error={error} reset={reset} />
+        </TranslationsProvider>
+      </StrictMode>
+    )
+    const view = render(boundary())
+    expect(view.queryByRole('button')).toBeNull()
+    await settle(1100)
+    expect(view.queryByRole('button')).toBeNull()
+    expect(reload).toHaveBeenCalledTimes(1)
+
+    view.rerender(boundary())
+    expect(view.queryByRole('button')).toBeNull()
+    await settle(1100)
+    expect(fetchMock).toHaveBeenCalledTimes(1)
+    expect(reload).toHaveBeenCalledTimes(1)
+    await flushReport()
+    expect(capture).toHaveBeenCalledWith(error, {
+      tags: { area: 'route-error', route, op: 'auto-reload' },
+    })
+  })
+
+  it.each(['getItem', 'setItem', 'getter'] as const)('shows the fallback when sessionStorage %s throws', async (operation) => {
+    const descriptor = Object.getOwnPropertyDescriptor(window, 'sessionStorage')
+    const storageError = operation === 'setItem'
+      ? new DOMException('Storage quota exceeded', 'QuotaExceededError')
+      : new DOMException('Storage access denied', 'SecurityError')
+    const spy = operation === 'getter' ? undefined : vi.spyOn(Storage.prototype, operation).mockImplementation(() => {
+      throw storageError
+    })
+    try {
+      if (operation === 'getter') {
+        Object.defineProperty(window, 'sessionStorage', {
+          configurable: true,
+          get() { throw storageError },
+        })
+      }
+      probeOk()
+      const error = new TypeError('Load failed')
+      const view = renderDashboard(error)
+      await settle(1100)
+      expect(reload).not.toHaveBeenCalled()
+      expect(view.getByRole('button')).toBeVisible()
+      if (operation === 'setItem') {
+        expect(fetchMock).toHaveBeenCalledTimes(1)
+        expect(spy).toHaveBeenCalledTimes(1)
+      }
+      await flushReport()
+      expect(capture).toHaveBeenCalledWith(error, {
+        tags: { area: 'route-error', route: 'dashboard' },
+      })
+    } finally {
+      spy?.mockRestore()
+      if (descriptor) Object.defineProperty(window, 'sessionStorage', descriptor)
+      else Reflect.deleteProperty(window, 'sessionStorage')
+    }
   })
 })
 
 describe('global-error auto-reload for a cancelled fetch (#1948)', () => {
+  it('renders an empty body on the server without window', () => {
+    vi.stubGlobal('window', undefined)
+    const html = renderToString(<GlobalError error={new TypeError('Load failed')} reset={reset} />)
+    expect(html).toMatch(/<body[^>]*><\/body>/)
+  })
+
   it('stays blank, probes a static asset, then reloads once and reports with op=auto-reload', async () => {
     probeOk()
     const { container } = render(<GlobalError error={new TypeError('Load failed')} reset={reset} />)
@@ -153,6 +229,23 @@ describe('global-error auto-reload for a cancelled fetch (#1948)', () => {
     expect(canAutoReload()).toBe(false)
     await flushReport()
     expect(capture.mock.calls[0][1]).toEqual({
+      tags: { area: 'global-error', route: '/dashboard', op: 'auto-reload' },
+    })
+  })
+
+  it('stays blank and reports once through a rerender after reload', async () => {
+    probeOk()
+    const error = new TypeError('Load failed')
+    const view = render(<GlobalError error={error} reset={reset} />)
+    await settle(1100)
+    expect(reload).toHaveBeenCalledTimes(1)
+
+    view.rerender(<GlobalError error={error} reset={reset} />)
+    expect(view.container.querySelector('h1')).toBeNull()
+    await settle(1100)
+    expect(reload).toHaveBeenCalledTimes(1)
+    await flushReport()
+    expect(capture).toHaveBeenCalledWith(error, {
       tags: { area: 'global-error', route: '/dashboard', op: 'auto-reload' },
     })
   })

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { canAutoReload, markAutoReload, networkReachable } from './autoReload'
 import { isCancelledFetchError, isNavigatingAway } from './navigatingAway'
 import { reportClientError, type ClientErrorTags } from './reportClientError'
@@ -14,30 +14,37 @@ export function useCancelledFetchRecovery(
   route: string | (() => string | undefined),
 ): boolean {
   const [failedError, setFailedError] = useState<Error | null>(null)
-  const recovering = failedError !== error &&
-    isCancelledFetchError(error) && !isNavigatingAway() && canAutoReload()
+  const reloadingError = useRef<Error | null>(null)
+  // Read the latch on rerender because recording the reload closes the storage guard immediately.
+  // eslint-disable-next-line react-hooks/refs
+  const latchedError = reloadingError.current
+  const recovering = latchedError ? latchedError === error : (
+    failedError !== error && isCancelledFetchError(error) &&
+    !isNavigatingAway() && canAutoReload()
+  )
 
   useEffect(() => {
-    if (!recovering) return
+    if (!recovering || reloadingError.current) return
     let cancelled = false
     const timer = setTimeout(() => {
+      if (reloadingError.current) return
       if (isNavigatingAway() || !canAutoReload()) {
         setFailedError(error)
         return
       }
       void networkReachable().then((ok) => {
-        if (cancelled) return
-        if (!ok || isNavigatingAway() || !canAutoReload()) {
+        if (cancelled || reloadingError.current) return
+        if (!ok || isNavigatingAway() || !canAutoReload() || !markAutoReload()) {
           setFailedError(error)
           return
         }
+        reloadingError.current = error
         reportClientError(error, {
           area,
           route: typeof route === 'function' ? route() : route,
           digest: error.digest,
           op: 'auto-reload',
         })
-        markAutoReload()
         window.location.reload()
       })
     }, RECOVER_DELAY_MS)

@@ -19,6 +19,8 @@
  * Safety rails, so a reload can never trap anyone:
  * - once per RELOAD_GUARD_MS (sessionStorage survives the reload, so a page that
  *   fails again right after is shown, not reloaded in a loop);
+ * - browsers without usable sessionStorage skip the reload. SSR has no window
+ *   and renders the blank recovery state;
  * - only when a same-origin static asset answers (a reload with no network ends
  *   on the WebView's own failure page, worse than ours);
  * - the caller falls back to the normal error page when either check says no.
@@ -38,19 +40,26 @@ function store(): Storage | null {
 }
 
 export function canAutoReload(now = Date.now()): boolean {
+  if (typeof window === 'undefined') return true
   try {
-    const at = Number(store()?.getItem(GUARD_KEY) ?? '0')
+    const storage = store()
+    if (!storage) return false
+    const at = Number(storage.getItem(GUARD_KEY) ?? '0')
     return !(Number.isFinite(at) && at > 0 && now >= at && now - at < RELOAD_GUARD_MS)
   } catch {
-    return true
+    return false
   }
 }
 
-export function markAutoReload(now = Date.now()): void {
+export function markAutoReload(now = Date.now()): boolean {
   try {
-    store()?.setItem(GUARD_KEY, String(now))
+    const storage = store()
+    if (!storage) return false
+    storage.setItem(GUARD_KEY, String(now))
+    return true
   } catch {
-    // no sessionStorage: the reload still happens, just without the loop guard
+    // Skip the reload if the loop guard cannot be recorded.
+    return false
   }
 }
 
