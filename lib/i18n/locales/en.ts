@@ -2973,7 +2973,7 @@ I will upload the screenshots once you confirm.`,
           },
           {
             question: 'What if I import the wrong file?',
-            answer: "Yes. Within 24 hours, in the same chapter, you can roll back the batch. Your original Mobills records aren't touched.",
+            answer: "Within 24 hours of importing, in the same chapter, you can roll back the batch. Your original Mobills records aren't touched.",
           },
           {
             question: "Mobills' advanced features need a subscription. Does moving?",
@@ -3026,7 +3026,7 @@ I will upload the screenshots once you confirm.`,
           },
           {
             question: 'Can I still edit records after importing?',
-            answer: 'Yes. Imported records can be edited one by one, like ones you logged by hand. Within 24 hours, in the same chapter, you can also roll the batch back.',
+            answer: "Yes. Imported records can be edited one by one, like ones you logged by hand. Within 24 hours of importing, in the same chapter, you can also roll the batch back, including entries you've edited.",
           },
           {
             question: 'Does the Futari side of the import cost anything?',
