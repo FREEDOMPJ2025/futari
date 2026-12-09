@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 使用者可見變化
 
+- **新手引導第 1–4 張卡片加「直接開始使用」鈕（#1829）**
+  使用者：卡片底部多一顆次要按鈕，一按直達設定；右上角舊的小字「跳過」移除，320px 寬四語都單行顯示。
+  技術：`onboarding.skip` 四語改字；控制列移出滑動區，卡片內容改為可捲動且短螢幕縮小插圖；新增 client 事件 `onboarding_cards_exited`（`entry`、`card`）。
+
 - **匯入後調整紀錄，仍可整批復原（#1965）**
   使用者：匯入歷史會列出所有仍可復原的批次，超過 24 小時或進入新章節時會顯示各自的提示。
   技術：編輯時保留批次 ID，復原前查詢仍在帳本的筆數與日期，並區分逾期與章節關閉的錯誤碼。
@@ -66,6 +70,9 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - **簡單記帳搬遷頁的搜尋標題與說明直接回答永久 VIP（#1926）**
   使用者：搜尋結果會直接看到永久 VIP 帶不走、記帳記錄帶得走。
   技術：換 zh-TW `seo.migrate` 的 title／description 與 `llms.txt`、`llms-full.txt` 的頁面標題；`ogDescription` 不變。
+
+- **搬遷總覽的 Manebo 描述更正（#1676）**
+  使用者：四語不再寫「台灣熱門」；zh-TW、zh-CN、en 改標日本，ja 改寫為夫妻與情侶的共享家計簿。
 
 ### 技術變更
 

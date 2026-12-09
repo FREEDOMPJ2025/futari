@@ -241,10 +241,9 @@ const GRAPHICAL_MIN = 3
 describe('design-contrast — PhilosophyCards text opacity', () => {
   const source = readFileSync(join(REPO_ROOT, 'app/onboarding/PhilosophyCards.tsx'), 'utf8')
 
-  it('keeps the eyebrow, skip button and payday mark free of opacity utilities', () => {
+  it('keeps the eyebrow and payday mark free of opacity utilities', () => {
     const elements = [
       source.match(/<p\b[^>]*>\s*\{pad\(index \+ 1\)\}[^<]*\{card\.eyebrow\}/)?.[0],
-      source.match(/<button\b[^>]*>\s*\{copy\.skip\}/)?.[0],
       source.match(/<div\b[^>]*>\s*\{props\.copy\.paydayMark\}/)?.[0],
     ]
     for (const [index, element] of elements.entries()) {

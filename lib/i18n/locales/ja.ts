@@ -1550,7 +1550,7 @@ export const ja: Translations = {
   // TODO: unconfirmed translation — needs native review. (#1163)
   onboarding: {
     heading: 'Futari の5つの考え方',
-    skip: 'スキップ',
+    skip: 'すぐに使い始める',
     next: '次へ',
     start: '最初の1件を記録',
     progress: '{total} 枚中 {current} 枚目',
@@ -2629,7 +2629,7 @@ export const ja: Translations = {
         },
         manebo: {
           name: 'Manebo',
-          description: '台湾で人気のカップル向け家計簿アプリ。CSV を書き出して持ち込めます。',
+          description: '夫婦・カップル向けの共有家計簿アプリ。CSV を書き出して持ち込めます。',
         },
         'simple-daily-money': {
           name: '簡単家計簿',
