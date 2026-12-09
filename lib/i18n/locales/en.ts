@@ -1550,7 +1550,7 @@ export const en: Translations = {
   // TODO: unconfirmed translation — needs native review. (#1163)
   onboarding: {
     heading: 'Five ideas behind Futari',
-    skip: 'Skip',
+    skip: 'Skip to setup',
     next: 'Continue',
     start: 'Record the first entry',
     progress: 'Card {current} of {total}',
