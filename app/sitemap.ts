@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { SUPPORTED_LOCALES, DEFAULT_LOCALE } from '@/lib/i18n/locales-meta'
 import { localizedHref } from '@/lib/i18n/path'
+import { isMigrateNoindex } from '@/lib/migrate/indexing'
 import { MIGRATE_SOURCES } from '@/lib/migrate/sources'
 import { USE_CASES } from '@/lib/use-case/cases'
 
@@ -54,13 +55,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = []
 
   for (const { path, changeFrequency, priority, lastModified } of PATHS) {
+    const locales = SUPPORTED_LOCALES.filter((locale) => !isMigrateNoindex(path, locale))
     const languages: Record<string, string> = {}
-    for (const locale of SUPPORTED_LOCALES) {
+    for (const locale of locales) {
       languages[locale] = `${APP_URL}${localizedHref(path, locale)}`
     }
     languages['x-default'] = `${APP_URL}${localizedHref(path, DEFAULT_LOCALE)}`
 
-    for (const locale of SUPPORTED_LOCALES) {
+    for (const locale of locales) {
       entries.push({
         url: `${APP_URL}${localizedHref(path, locale)}`,
         lastModified,

@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import sitemap from '@/app/sitemap'
 import robots from '@/app/robots'
+import { localizedHref, stripLocaleFromPath } from '@/lib/i18n/path'
+import { isMigrateNoindex } from '@/lib/migrate/indexing'
 import { SUPPORTED_LOCALES } from '@/lib/i18n/locales-meta'
 import { MIGRATE_SOURCES } from '@/lib/migrate/sources'
 
@@ -8,19 +10,15 @@ describe('sitemap.xml', () => {
   const entries = sitemap()
   const urls = entries.map((e) => e.url)
 
-  // Registry-derived, not a hardcoded list: adding a source to
-  // MIGRATE_SOURCES must put 4 URLs in the sitemap without touching anything
-  // else (#1060).
-  it('includes every /migrate/* landing page in MIGRATE_SOURCES per locale', () => {
+  it('includes every indexable /migrate/* landing page per locale', () => {
     const sources = Object.keys(MIGRATE_SOURCES)
     expect(sources).toContain('splitwise')
     for (const source of sources) {
       for (const locale of SUPPORTED_LOCALES) {
-        const expected =
-          locale === 'zh-TW'
-            ? `/migrate/${source}`
-            : `/${locale}/migrate/${source}`
-        expect(urls.some((u) => u.endsWith(expected))).toBe(true)
+        const path = `/migrate/${source}`
+        const localizedPath = localizedHref(path, locale)
+        expect(urls.some((url) => new URL(url).pathname === localizedPath))
+          .toBe(!isMigrateNoindex(path, locale))
       }
     }
   })
@@ -29,14 +27,12 @@ describe('sitemap.xml', () => {
     expect(urls.some((u) => u.endsWith('/sign-in'))).toBe(false)
   })
 
-  it('attaches hreflang alternates with all supported locales + x-default', () => {
+  it('attaches hreflang alternates for all indexable locales plus x-default', () => {
     for (const entry of entries) {
-      expect(entry.alternates?.languages).toBeDefined()
-      const langs = Object.keys(entry.alternates!.languages!)
-      for (const locale of SUPPORTED_LOCALES) {
-        expect(langs).toContain(locale)
-      }
-      expect(langs).toContain('x-default')
+      const path = stripLocaleFromPath(new URL(entry.url).pathname)
+      const locales = SUPPORTED_LOCALES.filter((locale) => !isMigrateNoindex(path, locale))
+      expect(Object.keys(entry.alternates?.languages ?? {}).sort())
+        .toEqual([...locales, 'x-default'].sort())
     }
   })
 })
