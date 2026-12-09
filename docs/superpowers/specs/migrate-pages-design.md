@@ -97,3 +97,12 @@ A static index page at `app/[locale]/migrate/page.tsx` that lists **every** sour
 - Landing `MigrateLinksSection` keeps its 3 featured cards and gains a "see all" link to the hub.
 - The landing footer's legal-links row (already there for inbound link equity from a high-authority crawlable page) gains a hub link.
 - Each per-source page already cross-links the others via `MigrateOtherSources`.
+
+## en／ja noindex 清單（#1676）
+
+清單在 `lib/migrate/indexing.ts`，noindex、sitemap、hreflang 都從它推導；移除一行就回復該來源。
+
+- 決定：主要使用者在台灣的 App，其 en／ja 搬遷頁做 `noindex, follow` 並移出 sitemap；zh-TW、zh-CN 不變。有疑問的先保留索引。
+- 原因：2026-12-09 收錄數 en 12/31、ja 8/31，部分 ja 搬遷頁改寫後重送仍不收。
+- 不採用：刪頁或轉址（站內仍要能用）、`robots.txt` disallow（爬蟲讀不到 noindex）。
+- noindex 頁保留自我 canonical、不輸出 hreflang；其他語系版本的 hreflang 也不指向它。
