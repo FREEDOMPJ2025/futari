@@ -1550,7 +1550,7 @@ export const ja: Translations = {
   // TODO: unconfirmed translation — needs native review. (#1163)
   onboarding: {
     heading: 'Futari の5つの考え方',
-    skip: 'スキップ',
+    skip: 'すぐに使い始める',
     next: '次へ',
     start: '最初の1件を記録',
     progress: '{total} 枚中 {current} 枚目',

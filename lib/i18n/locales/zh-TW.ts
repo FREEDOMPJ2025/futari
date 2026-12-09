@@ -5209,7 +5209,7 @@ export const zhTW: Translations = {
 
   onboarding: {
     heading: 'Futari 的五個想法',
-    skip: '跳過',
+    skip: '直接開始使用',
     next: '繼續',
     start: '開始記第一筆',
     progress: '第 {current} 張，共 {total} 張',

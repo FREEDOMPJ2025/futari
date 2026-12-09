@@ -171,6 +171,7 @@ migrate 流程 → `app/[locale]/migrate/_components/MigrateTool.tsx` + `Migrate
 | event | 觸發時機 | 關鍵屬性 |
 |---|---|---|
 | `setup_completed` | base / group 設定完成 | `base_currency`、`solo` |
+| `onboarding_cards_exited` | 從哲學卡片進 `/setup`（#1829；client） | `entry`（`skip` = 第 1–4 張「直接開始使用」\| `start` = 第 5 張主按鈕）、`card`（1–5） |
 | `import_completed` | CSV 匯入完成 | `migrate_source`、`imported_rows` |
 | `first_record_created` | 第一筆 `CashTransaction` | `via`（`manual` \| `import`） |
 
