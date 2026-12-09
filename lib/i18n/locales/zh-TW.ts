@@ -6989,8 +6989,8 @@ export const zhTW: Translations = {
 
   seo: {
     landing: {
-      title: '伴侶共享記帳 App｜Futari · 兩個人，一本帳',
-      description: 'Futari 是為夫妻、情侶設計的共同記帳 App，iPhone、Android 和網頁版都能用。兩個人一起記帳、自動分攤花費、AA 結算，從日常開銷到旅行、愛車與資產，看見兩個人的生活全貌。',
+      title: '情侶記帳，共享帳本與自動分攤｜Futari 伴侶記帳 App',
+      description: '情侶記帳用 Futari：兩個人一本共享帳本，花費自動分攤、AA 結算。伴侶、夫妻的雙人記帳都適用，iPhone、Android 和網頁版都能用。',
       ogDescription: 'Futari 是為夫妻、伴侶設計的共同帳本——一起記帳、自動分攤、AA 結算，看見兩個人的生活全貌。',
     },
     signIn: {
