@@ -44,7 +44,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### 使用者可見變化
 
 - **台灣限定 App 的英日文搬遷頁不再送搜尋引擎索引（#1676）**
-  使用者：CWMoney、記帳城市、麻布記帳、簡單記帳的 en／ja 搬遷頁仍可開啟，但不再要求搜尋引擎收錄。
+  使用者：CWMoney、麻布記帳、簡單記帳的 en／ja 搬遷頁仍可開啟，但不再要求搜尋引擎收錄。
   技術：`lib/migrate/indexing.ts` 單一清單推導 noindex、sitemap 與 hreflang；移除一行即回復。
 
 - **匯入後調整紀錄，仍可整批復原（#1965）**

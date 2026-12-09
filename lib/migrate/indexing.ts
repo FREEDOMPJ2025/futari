@@ -6,7 +6,6 @@ import type { Locale } from '@/lib/i18n/locales-meta'
 // Remove a source's entry to restore its indexing, sitemap entries, and hreflang.
 const NOINDEX_LOCALES = new Map<string, readonly Locale[]>([
   ['/migrate/cwmoney', ['en', 'ja']],
-  ['/migrate/fortune-city', ['en', 'ja']],
   ['/migrate/moneybook', ['en', 'ja']],
   ['/migrate/simple-daily-money', ['en', 'ja']],
 ])
