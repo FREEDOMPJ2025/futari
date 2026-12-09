@@ -1546,7 +1546,7 @@ export const zhCN: Translations = {
 
   onboarding: {
     heading: 'Futari 的五个想法',
-    skip: '跳过',
+    skip: '直接开始使用',
     next: '继续',
     start: '开始记第一笔',
     progress: '第 {current} 张，共 {total} 张',
