@@ -2629,7 +2629,7 @@ export const ja: Translations = {
         },
         manebo: {
           name: 'Manebo',
-          description: '台湾で人気のカップル向け家計簿アプリ。CSV を書き出して持ち込めます。',
+          description: '夫婦・カップル向けの共有家計簿アプリ。CSV を書き出して持ち込めます。',
         },
         'simple-daily-money': {
           name: '簡単家計簿',

@@ -2630,7 +2630,7 @@ export const en: Translations = {
         },
         manebo: {
           name: 'Manebo',
-          description: 'A popular couple-budgeting app in Taiwan; export CSV and bring it over.',
+          description: 'A Japanese budgeting app for couples; export CSV and bring it over.',
         },
         'simple-daily-money': {
           name: 'Simple Daily Money',
