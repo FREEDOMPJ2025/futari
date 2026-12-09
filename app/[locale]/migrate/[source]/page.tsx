@@ -4,6 +4,7 @@ import { SUPPORTED_LOCALES, isLocale, type Locale } from '@/lib/i18n/locales-met
 import { dictionaries } from '@/lib/i18n/t'
 import { buildAlternates, ogLocale, alternateOgLocales, ogImage } from '@/lib/i18n/seo'
 import { localizedHref } from '@/lib/i18n/path'
+import { isMigrateNoindex } from '@/lib/migrate/indexing'
 import { MIGRATE_SOURCES, resolveComparisonRows, type MigrateSlug, type SourceDef } from '@/lib/migrate/sources'
 import { MigrateTool } from '../_components/MigrateTool'
 import { MigrateHero, MigrateSteps } from '../_components/MigrateSteps'
@@ -45,6 +46,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     title: t.title,
     description: t.description,
     alternates: buildAlternates(path, locale),
+    ...(isMigrateNoindex(path, locale) && { robots: { index: false, follow: true } }),
     openGraph: {
       title: t.title,
       description: t.ogDescription,
