@@ -59,7 +59,7 @@ Futari belongs to the "Freedom Project" family — a brand built on the metaphor
 - [從 AndroMoney 搬家到 Futari｜CSV 匯入](https://futari.southern-light.dev/migrate/andromoney?utm_source=llms_txt&utm_medium=ai_agent): AndroMoney 用戶的雙人記帳新選擇：匯出 CSV，搬進 Futari。
 - [從 Mobills 搬家到 Futari｜截圖匯入](https://futari.southern-light.dev/migrate/mobills?utm_source=llms_txt&utm_medium=ai_agent): Mobills 用戶的雙人記帳新選擇：截圖整理成 CSV，搬進 Futari。
 - [從 Manebo 搬家到 Futari｜情侶共同記帳](https://futari.southern-light.dev/migrate/manebo?utm_source=llms_txt&utm_medium=ai_agent): Manebo 用戶的下一站：匯出 CSV，搬進 Futari 情侶共同記帳。
-- [簡單記帳買了永久 VIP，搬家會浪費嗎？｜Futari 免費雙人記帳](https://futari.southern-light.dev/migrate/simple-daily-money?utm_source=llms_txt&utm_medium=ai_agent): 簡單記帳用戶搬家指南：截圖→ChatGPT→CSV，搬進 Futari 雙人記帳。
+- [簡單記帳永久 VIP 換 App 帶不走，記錄帶得走｜Futari](https://futari.southern-light.dev/migrate/simple-daily-money?utm_source=llms_txt&utm_medium=ai_agent): 簡單記帳用戶搬家指南：截圖→ChatGPT→CSV，搬進 Futari 雙人記帳。
 - [從記帳城市搬家到 Futari｜不用訂閱也能把記錄搬出來](https://futari.southern-light.dev/migrate/fortune-city?utm_source=llms_txt&utm_medium=ai_agent): 記帳城市要訂閱才能匯出？截圖→ChatGPT→CSV，免費搬進 Futari 雙人記帳。
 - [從 CashMan 搬家到 Futari｜截圖轉 CSV](https://futari.southern-light.dev/migrate/cashman?utm_source=llms_txt&utm_medium=ai_agent): CashMan 用戶搬家指南：截圖→ChatGPT→CSV，搬進 Futari 雙人記帳。
 - [從 1Money 搬家到 Futari｜截圖轉 CSV](https://futari.southern-light.dev/migrate/1money?utm_source=llms_txt&utm_medium=ai_agent): 1Money 用戶搬家指南：截圖→ChatGPT→CSV，搬進 Futari 雙人記帳。

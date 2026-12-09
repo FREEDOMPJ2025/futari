@@ -7049,8 +7049,8 @@ export const zhTW: Translations = {
         ogDescription: 'Manebo 用戶的下一站：匯出 CSV，搬進 Futari 情侶共同記帳。',
       },
       'simple-daily-money': {
-        title: '簡單記帳買了永久 VIP，搬家會浪費嗎？｜Futari 免費雙人記帳',
-        description: '買過的 VIP 留在簡單記帳，記錄可以帶走：截圖請 ChatGPT 整理成 CSV，免費搬進 Futari。記帳、雙人分攤、同步、匯出都不用另外解鎖，兩個人都能記、都能改。',
+        title: '簡單記帳永久 VIP 換 App 帶不走，記錄帶得走｜Futari',
+        description: '永久 VIP 不能轉到其他 App，記帳記錄可以帶走。不必先買 VIP 匯出，截圖請 ChatGPT 整理成 CSV，就能搬進目前完全免費的 Futari。',
         ogDescription: '簡單記帳用戶搬家指南：截圖→ChatGPT→CSV，搬進 Futari 雙人記帳。',
       },
       'fortune-city': {
