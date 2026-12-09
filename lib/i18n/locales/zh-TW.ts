@@ -6283,7 +6283,7 @@ export const zhTW: Translations = {
         },
         manebo: {
           name: 'Manebo',
-          description: '台灣熱門的情侶記帳 App，匯出 CSV 帶過來。',
+          description: '日本開發的情侶記帳 App，匯出 CSV 帶過來。',
         },
         'simple-daily-money': {
           name: '簡單記帳',

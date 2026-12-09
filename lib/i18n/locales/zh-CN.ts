@@ -2621,7 +2621,7 @@ export const zhCN: Translations = {
         },
         manebo: {
           name: 'Manebo',
-          description: '台湾热门的情侣记账 App，导出 CSV 带过来。',
+          description: '日本开发的情侣记账 App，导出 CSV 带过来。',
         },
         'simple-daily-money': {
           name: '简单记账',
