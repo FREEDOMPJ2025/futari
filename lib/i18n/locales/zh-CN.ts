@@ -1546,7 +1546,7 @@ export const zhCN: Translations = {
 
   onboarding: {
     heading: 'Futari 的五个想法',
-    skip: '跳过',
+    skip: '直接开始使用',
     next: '继续',
     start: '开始记第一笔',
     progress: '第 {current} 张，共 {total} 张',
@@ -2621,7 +2621,7 @@ export const zhCN: Translations = {
         },
         manebo: {
           name: 'Manebo',
-          description: '台湾热门的情侣记账 App，导出 CSV 带过来。',
+          description: '日本开发的情侣记账 App，导出 CSV 带过来。',
         },
         'simple-daily-money': {
           name: '简单记账',
