@@ -200,7 +200,7 @@ export const MIGRATE_SOURCES = {
   andromoney: {
     slug: 'andromoney',
     name: 'AndroMoney',
-    contentUpdatedAt: '2026-10-18',
+    contentUpdatedAt: '2026-12-08',
     comparison: {
       rows: [
         { feature: { i18n: 'featSharedLedger' }, futari: { label: { i18n: 'verdictDefaultMode' }, tone: 'yes'     }, other: { label: { i18n: 'verdictSingleUser' },       tone: 'no'      } },
@@ -214,7 +214,7 @@ export const MIGRATE_SOURCES = {
   mobills: {
     slug: 'mobills',
     name: 'Mobills',
-    contentUpdatedAt: '2026-10-26',
+    contentUpdatedAt: '2026-12-08',
     screenshotWorkflow: true,
     comparison: {
       rows: [
@@ -229,7 +229,7 @@ export const MIGRATE_SOURCES = {
   manebo: {
     slug: 'manebo',
     name: 'Manebo',
-    contentUpdatedAt: '2026-10-18',
+    contentUpdatedAt: '2026-12-08',
     comparison: {
       rows: [
         { feature: { i18n: 'featSharedLedger' },   futari: { label: { i18n: 'verdictDefaultMode' }, tone: 'yes'     }, other: { label: { i18n: 'sharingSetupRequired' },      tone: 'partial' } },

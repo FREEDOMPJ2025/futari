@@ -78,7 +78,7 @@ related_issues: ["#51", "#552", "#553", "#554", "#555", "#556", "#557", "#585", 
 | 重複偵測 | **Hash-based dedup**，碰撞時 user 選擇（跳過 / 雙寫 / 取代既有） | 重要：每次匯入都比對既有 row，避免再次匯入造成雙重紀錄 |
 | Dry-run | **預覽 = dry-run**，confirm 才寫入 DB；中途錯誤整批 rollback | atomic transaction，符合「不留半成品」 |
 | 匯入規模上限 | **單檔 ≤ 5000 列**（超過要拆檔） | UI preview 與 dedup 比對的可預期上界；保護 DB |
-| 回滾 | **MVP 提供 import_batch undo**（限同次匯入 24 小時內，未被後續編輯動到的 row） | 給「按錯」的安全網；不做長期歷史回滾 |
+| 回滾 | **MVP 提供 import_batch undo**（限同次匯入 24 小時內；編輯保留 `importBatchId`，整批復原連改過的列一起移除） | 給「按錯」的安全網；不做長期歷史回滾 |
 
 > **不要把 `transacted_at` 當成章節邊界。** 這份 spec 曾有三處這樣寫（章節歸屬、早於建立日的
 > row、與 epoch-readonly 的互指），而 `actions/import.ts` 從來沒有實作過依日期挑 epoch 的邏輯——
@@ -247,7 +247,7 @@ sha256(
 ### Undo 規則
 
 - 「整批還原」= soft delete 該 `import_batch_id` 底下所有 row
-- 限制：`imported_at` < 24 小時，且 batch 內無 row 被後續編輯過（soft delete + insert 鏈會打斷 batch 連結）
+- 限制：`imported_at` < 24 小時。編輯（soft delete + insert）保留同一 `import_batch_id`，整批復原會連同改過的列一起移除
 - 24 小時後 undo 按鈕消失；`import_batch_id` metadata 永久保留供未來 audit
 
 ---

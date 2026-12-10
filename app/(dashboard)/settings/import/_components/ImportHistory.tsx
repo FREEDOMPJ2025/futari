@@ -1,46 +1,55 @@
 'use client'
 
-import { useState } from 'react'
 import { useTranslations } from '@/lib/i18n/client'
 import type { ImportBatchSummary } from '@/actions/import'
+import type { RollbackRefusal } from './ImportContent'
+import { ImportRollbackControl, type RollbackRefusalCode } from './ImportRollbackControl'
 import { sourceLabel } from './StepSource'
 
 interface Props {
   history: ImportBatchSummary[]
-  onRollback: (batchId: string) => void
-  rollbacking: boolean
+  onRollbackDone: (batchId: string) => void
+  onRollbackRefused?: (batchId: string, code: RollbackRefusalCode) => void
+  rollbackRefusals?: Record<string, RollbackRefusal>
+  disabled: boolean
 }
 
-export function ImportHistory({ history, onRollback, rollbacking }: Props) {
+export function ImportHistory({ history, onRollbackDone, onRollbackRefused, rollbackRefusals = {}, disabled }: Props) {
   const t = useTranslations()
   const tImport = t.settings.import.history
-  const [confirmId, setConfirmId] = useState<string | null>(null)
+
+  const missingBatchAlerts = Object.entries(rollbackRefusals)
+    .filter(([id, refusal]) => refusal.fromHistory && !history.some((batch) => batch.id === id))
+    .map(([id, refusal]) => (
+      <p key={id} role="alert" className="mt-2 text-sm text-ink-2">{t.errors.actions[refusal.code]}</p>
+    ))
 
   if (history.length === 0) {
     return (
       <div className="mt-2">
-        <div className="text-xs font-medium px-1 mb-2" style={{ color: 'var(--ink-3)' }}>
+        <h2 id="import-history-heading" className="text-xs font-medium px-1 mb-2 text-ink-3">
           {tImport.title}
-        </div>
+        </h2>
         <div
           className="rounded-2xl px-5 py-6 text-center text-xs"
           style={{ background: 'var(--surface)', border: '1px solid var(--hairline)', color: 'var(--ink-3)' }}
         >
           {tImport.empty}
         </div>
+        {missingBatchAlerts}
       </div>
     )
   }
 
   return (
     <div className="mt-2">
-      <div className="text-xs font-medium px-1 mb-2" style={{ color: 'var(--ink-3)' }}>
+      <h2 id="import-history-heading" className="text-xs font-medium px-1 mb-2 text-ink-3">
         {tImport.title}
-      </div>
+      </h2>
       <div className="space-y-2">
         {history.map((batch) => {
-          const isRolledBack = batch.status === 'rolled_back'
-          const isConfirming = confirmId === batch.id
+          const refusal = rollbackRefusals[batch.id]
+          const isRolledBack = batch.status === 'rolled_back' || batch.rolledBackAt !== null
           return (
             <div
               key={batch.id}
@@ -73,43 +82,23 @@ export function ImportHistory({ history, onRollback, rollbacking }: Props) {
                 </div>
               )}
 
+              {refusal?.fromHistory && (
+                <p role="alert" className="mt-2 text-sm text-ink-2">{t.errors.actions[refusal.code]}</p>
+              )}
               {!isRolledBack && batch.rollbackable && (
-                isConfirming ? (
-                  <div className="flex gap-2 mt-3">
-                    <button
-                      type="button"
-                      onClick={() => setConfirmId(null)}
-                      disabled={rollbacking}
-                      className="flex-1 h-11 rounded-lg text-xs cursor-pointer disabled:opacity-50"
-                      style={{ background: 'var(--surface)', border: '1px solid var(--hairline)', color: 'var(--ink-2)' }}
-                    >
-                      {t.common.cancel}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => onRollback(batch.id)}
-                      disabled={rollbacking}
-                      className="flex-1 h-11 rounded-lg text-xs cursor-pointer disabled:opacity-50"
-                      style={{ background: 'var(--surface)', border: '1px solid var(--debit)', color: 'var(--debit-text)' }}
-                    >
-                      {rollbacking ? t.settings.import.result.rollbacking : t.settings.import.result.rollbackCta}
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => setConfirmId(batch.id)}
-                    className="mt-1 min-h-11 inline-flex items-center text-xs underline cursor-pointer"
-                    style={{ color: 'var(--ink-2)' }}
-                  >
-                    {t.settings.import.result.rollbackCta}
-                  </button>
-                )
+                <ImportRollbackControl
+                  batchId={batch.id}
+                  onRollbackDone={() => onRollbackDone(batch.id)}
+                  onRollbackRefused={onRollbackRefused && ((code) => onRollbackRefused(batch.id, code))}
+                  disabled={disabled}
+                  className="mt-1 min-h-11 inline-flex items-center text-xs text-ink-2 underline cursor-pointer disabled:opacity-50"
+                />
               )}
             </div>
           )
         })}
       </div>
+      {missingBatchAlerts}
     </div>
   )
 }

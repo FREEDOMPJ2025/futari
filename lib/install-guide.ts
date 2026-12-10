@@ -18,8 +18,7 @@ export function isStandalone(): boolean {
   if (typeof window === 'undefined') return false
   if (window.matchMedia('(display-mode: standalone)').matches) return true
   // iOS-specific legacy flag — predates display-mode media queries.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const navStandalone = (window.navigator as any).standalone
+  const navStandalone = (window.navigator as Navigator & { standalone?: boolean }).standalone
   return navStandalone === true
 }
 

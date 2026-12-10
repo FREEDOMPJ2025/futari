@@ -359,6 +359,7 @@ export const en: Translations = {
       reviewReturn: 'Past reviews',
       reviewEmpty: 'After your first month',
       reviewAriaLatest: 'Monthly review: open the {month} review',
+      reviewAriaLatestNew: 'Monthly review: new review available, open the {month} review',
       reviewAriaIndex: 'Monthly review: open all reviews',
       tripTitle: 'Trips',
       tripEmpty: 'Start a trip',
@@ -1169,14 +1170,16 @@ export const en: Translations = {
     },
     import: {
       navLabel: 'Import from another app',
-      navSecondary: 'Bring your past records over',
+      navSecondary: 'Past records and import history',
       pageTitle: 'Import from another app',
       pageSubtitle: 'Bring your past records into this ledger',
       back: 'Back to settings',
       stepLabel: 'Step {current} of {total}',
+      historyLink: 'View import history',
       step1: {
-        title: 'Pick a source and upload your file',
-        subtitle: 'Your file is parsed on this device; the contents stay with you',
+        title: 'Pick a source and a file',
+        subtitle: 'Your file is read in this browser. Nothing is added to your ledger until you confirm.',
+        rollbackNote: 'You can roll back the batch from Import history within 24 hours.',
         sourceLabel: 'Export source',
         sources: {
           honeydue: 'Honeydue',
@@ -1193,7 +1196,7 @@ export const en: Translations = {
         fileSelected: 'Selected: {name}',
         summary: '{total} row(s) · {valid} valid · {invalid} failed',
         sourceDetected: 'Detected source: {source}',
-        invalidNote: 'Skipped rows stay in the error log, so you can look at them later.',
+        invalidNote: 'Rows with problems are skipped and not imported.',
         retryCta: 'Choose another file',
         parseError: "Couldn't parse that file. Check the format or try another one.",
       },
@@ -1220,6 +1223,9 @@ export const en: Translations = {
         soloHint: 'Solo mode; locked to "All mine"',
       },
       step4: {
+        writeNotice: 'Your records are sent and added to the ledger only after you confirm.',
+        rollbackNote: 'Roll back this batch from Import history within 24 hours. Current chapter only.',
+        soloNote: "Once your partner joins, a new chapter starts and this batch can't be rolled back.",
         title: 'Preview and confirm',
         subtitle: 'A quick look at the first few rows before we write them in',
         tableHeader: {
@@ -1240,14 +1246,25 @@ export const en: Translations = {
       result: {
         successHeading: 'Import complete',
         successBody: { one: 'Added {count} record', other: 'Added {count} records' },
-        rollbackHint: 'You can roll this back within 24 hours',
-        rollbackCta: 'Roll back this import',
-        rollbackConfirm: 'Roll this batch back? Every record from this import will be removed.',
+        rollbackHint: 'You can roll back this batch until {deadline}',
+        rollbackCta: 'Roll back batch',
+        returnHint: 'To undo later: Settings → Import from another app → Import history',
         rollbacking: 'Rolling back…',
         doneCta: 'Back to settings',
       },
+      rollbackSummary: {
+        title: 'Roll back this whole batch?',
+        fileName: 'File: {fileName}',
+        importedAt: 'Imported: {importedAt}',
+        importedCount: { one: 'Added then: {count} entry', other: 'Added then: {count} entries' },
+        dateRange: 'Transaction dates: {start} – {end}',
+        dateSingle: 'Transaction date: {start}',
+        deadline: 'Roll back by: {deadline}',
+        impact: { one: 'Will remove {remaining} entry from this batch still in your ledger. The balance is recalculated.', other: 'Will remove {remaining} entries from this batch still in your ledger. The balance is recalculated.' },
+        done: 'Batch rolled back',
+      },
       history: {
-        title: 'Recent imports',
+        title: 'Import history',
         empty: 'No imports yet',
         rolledBack: 'Rolled back',
         completed: 'Completed',
@@ -1533,7 +1550,7 @@ export const en: Translations = {
   // TODO: unconfirmed translation — needs native review. (#1163)
   onboarding: {
     heading: 'Five ideas behind Futari',
-    skip: 'Skip',
+    skip: 'Skip to setup',
     next: 'Continue',
     start: 'Record the first entry',
     progress: 'Card {current} of {total}',
@@ -1611,10 +1628,12 @@ export const en: Translations = {
     copied: 'Link copied',
   },
 
-  /** Settings row for Android-shell testers (#1648). Removed with #1553. */
-  testerFeedback: {
-    title: 'Send us feedback',
-    hint: 'Leave feedback on Google Play that only we can see',
+  appFeedback: {
+    feedbackTitle: 'Send feedback and wishes',
+    rateAppStore: 'Rate on the App Store',
+    ratePlay: 'Rate on Google Play',
+    copy: 'Copy',
+    noMailHint: 'No mail app is set up. Copy this address, then send the message yourself.',
   },
 
   currencyPage: {
@@ -2468,13 +2487,16 @@ export const en: Translations = {
     cta: {
       button: 'Create an account and bring it in',
       hint: "Sign up, then import this CSV; you won't have to log it again.",
-      privacyNote: 'Preview runs in your browser. Nothing leaves your device.',
+      privacyNote: "The preview runs in your browser. Your CSV's contents aren't uploaded.",
     },
     primaryCta: {
+      localNote: "Your CSV is previewed in your browser. The file isn't uploaded at this step.",
+      localNoteScreenshot: "Once your CSV is ready, Futari previews it in your browser. The file isn't uploaded at this step.",
       title: 'You can start without moving anything',
       body: 'Bring the old records over whenever you feel like it — the importer waits in settings once you sign in. Today’s first entry is a fine place to begin.',
       button: 'Create a Futari account',
     },
+    rollbackNote: 'Roll back the whole batch within 24 hours of importing.',
     sources: {
       unknown: 'Other',
     },
@@ -2569,6 +2591,10 @@ export const en: Translations = {
           title: 'Free for the long haul',
           body: 'The core ledger stays free. We do not run ads or sell data.',
         },
+        {
+          title: 'Wrong import? Roll it back',
+          body: 'Within 24 hours, go to Settings → Import from another app → Import history. Current chapter only (a partner joining or leaving starts a new one).',
+        },
       ],
     },
     footerTrust: 'Open only to you two · this ledger belongs to the two of you',
@@ -2604,7 +2630,7 @@ export const en: Translations = {
         },
         manebo: {
           name: 'Manebo',
-          description: 'A popular couple-budgeting app in Taiwan; export CSV and bring it over.',
+          description: 'A Japanese budgeting app for couples; export CSV and bring it over.',
         },
         'simple-daily-money': {
           name: 'Simple Daily Money',
@@ -2890,8 +2916,7 @@ I will upload the screenshots once you confirm.`,
         faq: [
           {
             question: 'Should I keep AndroMoney after moving?',
-            answer:
-              "Importing copies; it doesn't touch what's in AndroMoney. Keep the CSV for now and decide about the old app once you've both settled in. For 24 hours after an import you can also roll the whole batch back.",
+            answer: "Importing copies; it doesn't touch what's in AndroMoney. Keep the CSV for now and decide about the old app once you've both settled in. Within 24 hours, in the same chapter, you can also roll the batch back.",
           },
           {
             question: 'Does importing an AndroMoney CSV cost anything?',
@@ -2948,8 +2973,7 @@ I will upload the screenshots once you confirm.`,
           },
           {
             question: 'What if I import the wrong file?',
-            answer:
-              "You can roll the whole batch back within 24 hours of the import. It never leaves a half-finished import behind, and it doesn't touch your original Mobills records.",
+            answer: "Within 24 hours of importing, in the same chapter, you can roll back the batch. Your original Mobills records aren't touched.",
           },
           {
             question: "Mobills' advanced features need a subscription. Does moving?",
@@ -3002,8 +3026,7 @@ I will upload the screenshots once you confirm.`,
           },
           {
             question: 'Can I still edit records after importing?',
-            answer:
-              "Yes. Imported records can be edited one by one, just like ones you logged by hand. Rolling back the whole batch is only possible for 24 hours, so it's worth scrolling through it soon after importing.",
+            answer: "Yes. Imported records can be edited one by one, like ones you logged by hand. Within 24 hours of importing, in the same chapter, you can also roll the batch back, including entries you've edited.",
           },
           {
             question: 'Does the Futari side of the import cost anything?',
@@ -4273,6 +4296,8 @@ I will upload the screenshots once you confirm.`,
       import_batch_id_invalid: 'Invalid batch ID',
       import_batch_not_found: 'Import record not found',
       import_rollback_forbidden: 'You can\'t roll back this import',
+      import_rollback_expired: "The 24-hour window has passed, so this batch can't be rolled back",
+      import_rollback_chapter_closed: "A new chapter has started, so this batch can't be rolled back",
       import_already_rolled_back: 'This import has already been rolled back',
       invoice_mof_code_invalid: 'The barcode or verification code is incorrect. Please check it',
       invoice_mof_unavailable: 'The service is temporarily unavailable. Try again later',

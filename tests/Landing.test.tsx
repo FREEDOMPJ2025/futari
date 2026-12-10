@@ -26,13 +26,13 @@ import { zhCN } from '@/lib/i18n/locales/zh-CN'
 import { en } from '@/lib/i18n/locales/en'
 import { ja } from '@/lib/i18n/locales/ja'
 
-const renderLanding = () =>
+const renderLanding = (locale: 'zh-TW' | 'zh-CN' | 'en' | 'ja' = 'zh-TW', messages = zhTW) =>
   render(
     <Landing
-      t={zhTW.landing}
+      t={messages.landing}
       signInHref="/zh-TW/sign-in"
       dashboardHref="/dashboard"
-      locale="zh-TW"
+      locale={locale}
       showLaunchBanner
       checkingLabel={zhTW.signIn.signingIn}
       useCaseHrefs={{
@@ -56,6 +56,21 @@ const renderLanding = () =>
       }}
     />,
   )
+
+describe('Landing — hero heading', () => {
+  it.each([
+    ['zh-TW', zhTW],
+    ['zh-CN', zhCN],
+    ['en', en],
+    ['ja', ja],
+  ] as const)('renders the %s tagline once in the only h1', (locale, messages) => {
+    getSession.mockResolvedValue({ data: { session: null } })
+    const { container } = renderLanding(locale, messages)
+    const headings = container.querySelectorAll('h1')
+    expect(headings).toHaveLength(1)
+    expect(headings[0].textContent).toBe(messages.landing.taglineHtml.replace(/<[^>]*>/g, ''))
+  })
+})
 
 describe('Landing — ctaHint copy + mobile sign-in entry (#1277)', () => {
   beforeEach(() => {

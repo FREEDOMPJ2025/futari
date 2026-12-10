@@ -15,11 +15,12 @@ interface Props {
   onBack: () => void
   onConfirm: () => void
   submitting: boolean
+  hasPartner: boolean
 }
 
 const PREVIEW_LIMIT = 20
 
-export function StepConfirm({ rows, invalidCount, onBack, onConfirm, submitting }: Props) {
+export function StepConfirm({ rows, invalidCount, onBack, onConfirm, submitting, hasPartner }: Props) {
   const t = useTranslations()
   const locale = useLocale()
   const tImport = t.settings.import.step4
@@ -91,6 +92,12 @@ export function StepConfirm({ rows, invalidCount, onBack, onConfirm, submitting 
           </div>
         )}
       </SectionCard>
+
+      <div className="space-y-1 text-xs text-ink-2">
+        <p>{tImport.writeNotice}</p>
+        <p>{tImport.rollbackNote}</p>
+        {!hasPartner && <p>{tImport.soloNote}</p>}
+      </div>
 
       <WizardNavButtons
         onBack={onBack}

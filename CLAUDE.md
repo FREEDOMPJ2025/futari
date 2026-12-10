@@ -16,7 +16,7 @@ This is **Next.js 16** with breaking changes. APIs, conventions, and file struct
 
 ## 目前狀態
 
-**Latest released: v1.10.0** — 版本歷史見 [CHANGELOG.md](CHANGELOG.md)（1.0.0 起算；v0.x 只在 git tag）
+**Latest released: v1.10.1** — 版本歷史見 [CHANGELOG.md](CHANGELOG.md)（1.0.0 起算；v0.x 只在 git tag）
 
 ## Backlog / 未釋出版本
 
@@ -150,6 +150,13 @@ Branch 架構與 Vercel 對應見 [README.md](README.md)。
 ## 常用指令
 
 常用指令見 [README.md](README.md)。
+
+## 程式品質門檻
+
+- 交件前跑 `npm run lint && npx tsc --noEmit && npm run test:ci`，三項都要通過。
+- 不准新增 `any`、`@ts-ignore`、沒附理由的 eslint-disable、沒連 issue 的 TODO。
+- 新檔最多 600 行，i18n locale 檔除外。
+- **失效的樣子**：CI 因警告、型別或測試失敗而停止，或審查時發現被略過的型別錯誤、追不到的待辦、超過行數上限的新檔。
 
 ## AI 開發協作規則
 

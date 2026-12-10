@@ -3,6 +3,8 @@ import type { ReactNode } from 'react'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { TranslationsProvider } from '@/lib/i18n/client'
 import { en } from '@/lib/i18n/locales/en'
+import { zhTW } from '@/lib/i18n/locales/zh-TW'
+import type { ImportBatchSummary } from '@/actions/import'
 import type { ImportRow, ProcessResult } from '@/lib/csvImport'
 
 // #1182 — the import wizard is the one surface a migrating user sees first,
@@ -20,9 +22,11 @@ vi.mock('next/navigation', () => ({
 
 const importCsvBatch = vi.fn()
 const rollbackImportBatch = vi.fn()
+const getImportRollbackSummary = vi.fn()
 vi.mock('@/actions/import', () => ({
   importCsvBatch: (...a: unknown[]) => importCsvBatch(...a),
   rollbackImportBatch: (...a: unknown[]) => rollbackImportBatch(...a),
+  getImportRollbackSummary: (...a: unknown[]) => getImportRollbackSummary(...a),
 }))
 
 const processFile = vi.fn()
@@ -92,7 +96,7 @@ describe('import wizard — category names follow the locale (en)', () => {
   it('StepConfirm: preview chips are English for expense and income rows', () => {
     render(
       <EnWrapper>
-        <StepConfirm rows={ROWS} invalidCount={0} onBack={vi.fn()} onConfirm={vi.fn()} submitting={false} />
+        <StepConfirm rows={ROWS} invalidCount={0} onBack={vi.fn()} onConfirm={vi.fn()} submitting={false} hasPartner />
       </EnWrapper>,
     )
     expect(screen.getByText('Dining')).toBeTruthy()
@@ -100,6 +104,8 @@ describe('import wizard — category names follow the locale (en)', () => {
     expect(screen.getByText('Salary')).toBeTruthy()
     expect(screen.queryByText('飲食')).toBeNull()
     expect(screen.queryByText('薪水')).toBeNull()
+    expect(screen.getByText(en.settings.import.step4.writeNotice)).toBeVisible()
+    expect(screen.queryByText(en.settings.import.step4.soloNote)).toBeNull()
   })
 
   it('ImportHistory: source is the product name, not the stored enum', () => {
@@ -120,8 +126,8 @@ describe('import wizard — category names follow the locale (en)', () => {
             { ...base, id: '1', source: 'honeydue' },
             { ...base, id: '2', source: 'futari_generic' },
           ]}
-          onRollback={vi.fn()}
-          rollbacking={false}
+          onRollbackDone={vi.fn()}
+          disabled={false}
         />
       </EnWrapper>,
     )
@@ -139,16 +145,17 @@ const PROCESSED: ProcessResult = {
   stats: { total: 3, valid: 3, invalid: 0 },
 } as unknown as ProcessResult
 
-function renderWizard() {
+function renderWizard(history: ImportBatchSummary[] = [], hasPartner = true, locale: 'en' | 'zh-TW' = 'en') {
   return render(
-    <EnWrapper>
+    <TranslationsProvider value={locale === 'en' ? en : zhTW} locale={locale}>
       <ImportContent
         viewer={{ id: 'u-a', displayName: 'A' }}
-        partner={{ id: 'u-b', displayName: 'B' }}
+        partner={hasPartner ? { id: 'u-b', displayName: 'B' } : null}
+        hasPartner={hasPartner}
         viewerIsMemberA
-        history={[]}
+        history={history}
       />
-    </EnWrapper>,
+    </TranslationsProvider>,
   )
 }
 
@@ -164,11 +171,16 @@ describe('import wizard — focus and announcements', () => {
     processFile.mockReset().mockResolvedValue(PROCESSED)
     importCsvBatch.mockReset()
     rollbackImportBatch.mockReset()
+    getImportRollbackSummary.mockReset()
+    refresh.mockClear()
   })
 
   it('does not steal focus on first render', () => {
     renderWizard()
     expect(document.activeElement).toBe(document.body)
+    expect(screen.getByRole('link', { name: en.settings.import.historyLink })).toHaveAttribute('href', '#import-history')
+    expect(document.getElementById('import-history')).toContainElement(screen.getByText(en.settings.import.history.title))
+    expect(screen.getByText(en.settings.import.step1.rollbackNote)).toBeVisible()
   })
 
   it('moves focus to the new step heading on every step change', async () => {
@@ -203,7 +215,7 @@ describe('import wizard — focus and announcements', () => {
   })
 
   it('focuses the result heading, described by the imported count', async () => {
-    importCsvBatch.mockResolvedValue({ ok: true, data: { batchId: 'b1', importedCount: 3, errorCount: 0 } })
+    importCsvBatch.mockResolvedValue({ ok: true, data: { batchId: 'b1', rollbackDeadline: 1796832000000, importedCount: 3, errorCount: 0 } })
     const { container } = renderWizard()
     await uploadAndReachMapping(container)
     fireEvent.click(screen.getByRole('button', { name: en.common.navigation.next }))
@@ -215,7 +227,110 @@ describe('import wizard — focus and announcements', () => {
     await waitFor(() => expect(document.activeElement).toBe(heading))
     const desc = document.getElementById(heading.getAttribute('aria-describedby')!)
     expect(desc?.textContent).toContain(en.settings.import.result.successBody.other.replace('{count}', '3'))
+    getImportRollbackSummary.mockResolvedValue({
+      ok: true,
+      data: {
+        fileName: 'a.csv', createdAt: new Date(1796745600000), importedCount: 3,
+        deadline: 1796832000000, remaining: 0, start: null, end: null,
+      },
+    })
+    fireEvent.click(screen.getByRole('button', { name: en.settings.import.result.rollbackCta }))
+    expect(await screen.findByText(en.settings.import.rollbackSummary.title)).toBeVisible()
+    expect(screen.queryByText(/^Transaction dates?:/)).toBeNull()
+    expect(rollbackImportBatch).not.toHaveBeenCalled()
+
+    refresh.mockClear()
+    rollbackImportBatch.mockResolvedValue({ ok: false, code: 'import_already_rolled_back' })
+    fireEvent.click(screen.getByRole('button', { name: en.settings.import.result.rollbackCta }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(en.errors.actions.import_already_rolled_back)
+    expect(heading).toBeVisible()
+    expect(screen.queryByRole('button', { name: en.settings.import.result.rollbackCta })).toBeNull()
+    expect(screen.queryByText(en.settings.import.rollbackSummary.title)).toBeNull()
+    expect(screen.queryByText(en.settings.import.rollbackSummary.done)).toBeNull()
+    expect(refresh).toHaveBeenCalledTimes(1)
+
   })
+
+  it('shows the solo note before confirm for a viewer without a partner', async () => {
+    const { container } = renderWizard([], false)
+    await uploadAndReachMapping(container)
+    fireEvent.click(screen.getByRole('button', { name: en.common.navigation.next }))
+    fireEvent.click(screen.getByRole('button', { name: en.common.navigation.next }))
+    const note = screen.getByText(en.settings.import.step4.soloNote)
+    expect(note).toBeVisible()
+    expect(note.closest('table')).toBeNull()
+  })
+
+  it.each([
+    ['en', en, 'summary'],
+    ['en', en, 'execution'],
+    ['zh-TW', zhTW, 'summary'],
+    ['zh-TW', zhTW, 'execution'],
+  ] as const)('shows the already-rolled-back message in %s (%#)', async (locale, dictionary, stage) => {
+    const batch = {
+      id: 'b1', source: 'honeydue', fileName: 'history.csv', totalRows: 3, importedCount: 3,
+      errorCount: 0, status: 'completed', createdAt: new Date(1796745600000),
+      rolledBackAt: null, rollbackable: true,
+    }
+    const refusal = { ok: false, code: 'import_already_rolled_back' }
+    getImportRollbackSummary.mockResolvedValue(stage === 'summary' ? refusal : {
+      ok: true,
+      data: { ...batch, remaining: 1, start: null, end: null, deadline: 1796832000000 },
+    })
+    rollbackImportBatch.mockResolvedValue(refusal)
+    renderWizard([batch], true, locale)
+
+    const { result, history, rollbackSummary } = dictionary.settings.import
+    fireEvent.click(screen.getByRole('button', { name: result.rollbackCta }))
+    if (stage === 'execution') {
+      expect(await screen.findByText(rollbackSummary.title)).toBeVisible()
+      fireEvent.click(screen.getByRole('button', { name: result.rollbackCta }))
+    }
+
+    expect((await screen.findByRole('alert')).textContent).toBe(dictionary.errors.actions.import_already_rolled_back)
+    expect(screen.queryByText(rollbackSummary.title)).toBeNull()
+    expect(screen.queryByText(rollbackSummary.impact.other.replace('{remaining}', '0'))).toBeNull()
+    expect(screen.queryByRole('button', { name: result.rollbackCta })).toBeNull()
+    expect(screen.getByText(history.rolledBack)).toBeVisible()
+    expect(screen.queryByText(rollbackSummary.done)).toBeNull()
+    expect(rollbackImportBatch).toHaveBeenCalledTimes(stage === 'execution' ? 1 : 0)
+    expect(refresh).toHaveBeenCalledTimes(1)
+  })
+
+  it.each(['import_rollback_expired', 'import_rollback_chapter_closed'] as const)(
+    'renders the shared confirmation and announces %s from history',
+    async (code) => {
+      const batch = {
+        id: 'b1', source: 'honeydue', fileName: 'history.csv', totalRows: 3, importedCount: 3,
+        errorCount: 0, status: 'completed', createdAt: new Date(1796745600000),
+        rolledBackAt: null, rollbackable: true,
+      }
+      getImportRollbackSummary.mockResolvedValue({
+        ok: true,
+        data: { ...batch, remaining: 1, start: '2026-12-08', end: '2026-12-08', deadline: 1796832000000 },
+      })
+      rollbackImportBatch.mockResolvedValue({ ok: false, code })
+      renderWizard([batch])
+
+      const { rollbackCta } = en.settings.import.result
+      fireEvent.click(screen.getByRole('button', { name: rollbackCta }))
+      expect(await screen.findByText(en.settings.import.rollbackSummary.title)).toBeVisible()
+      expect(getImportRollbackSummary).toHaveBeenCalledWith(batch.id)
+      expect(rollbackImportBatch).not.toHaveBeenCalled()
+      expect(screen.getByText('File: history.csv')).toBeVisible()
+      expect(screen.getByText('Added then: 3 entries')).toBeVisible()
+      expect(screen.getByText('Transaction date: 2026-12-08')).toBeVisible()
+      expect(screen.getByText(en.settings.import.rollbackSummary.impact.one.replace('{remaining}', '1'))).toBeVisible()
+      fireEvent.click(screen.getByRole('button', { name: rollbackCta }))
+      expect(await screen.findByRole('alert')).toHaveTextContent(en.errors.actions[code])
+      expect(screen.queryByText(en.settings.import.rollbackSummary.title)).toBeNull()
+      expect(screen.queryByRole('button', { name: rollbackCta })).toBeNull()
+      expect(screen.getByText(en.settings.import.history.expiredTag)).toBeVisible()
+      expect(screen.getByText(en.settings.import.history.completed)).toBeVisible()
+      expect(screen.queryByText(en.settings.import.rollbackSummary.done)).toBeNull()
+      expect(refresh).toHaveBeenCalledTimes(1)
+    },
+  )
 
   it('announces a parse failure from the upload widget with role="alert"', async () => {
     processFile.mockRejectedValue(new Error('bad file'))

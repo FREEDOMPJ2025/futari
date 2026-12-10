@@ -1,7 +1,7 @@
 name: CI
 
-# Web 檢查：每個開往 main 的 PR 都跑 lint + test + production build。
-# 三個 step 都不需要任何 secret：
+# Web 檢查：每個開往 main 的 PR 都跑 lint + typecheck + test + production build。
+# 這些檢查都不需要任何 secret：
 #   - `npm run test:ci` 排掉要連 dev Postgres 的 integration test（見 vitest.config.ci.ts）
 #   - `next build --webpack` 在完全空的環境下實測可通過（env 只影響 runtime 與
 #     Sentry source map 上傳；沒有 SENTRY_AUTH_TOKEN 時 withSentryConfig 靜默跳過上傳）
@@ -38,8 +38,19 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Typecheck
+        run: npx tsc --noEmit
+
       - name: Test
         run: npm run test:ci
+
+      # 只在原始碼與靜態資源目錄遞迴取雜湊，避免掃過 node_modules 或 .next。
+      - name: Cache Next.js build
+        uses: actions/cache@v6
+        with:
+          path: .next/cache
+          key: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'actions/**', 'components/**', 'lib/**', 'db/**', 'public/**', 'scripts/build-web-offline-basic.ts', 'scripts/build-native-offline-page.ts', 'scripts/sw-basic-worker.ts', '*.ts', '*.mjs', 'tsconfig.json', 'package.json') }}
+          restore-keys: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
 
       - name: Build
         run: npm run build
