@@ -41,6 +41,13 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+_Nothing unreleased yet._
+
+## [1.10.1] - 2026-12-10
+
+主題：**搜尋找得到、新手少卡關**——首頁與搬遷頁搜尋標題改版、台灣限定 App 搬遷頁不收錄、新手引導直接開始、匯入後可調整並整批復原、設定頁意見回饋入口、連線中斷自動恢復。
+完整 diff：[v1.10.0...v1.10.1](https://github.com/FREEDOMPJ2025/futari/compare/v1.10.0...v1.10.1)
+
 ### 使用者可見變化
 
 - **台灣限定 App 的英日文搬遷頁不再送搜尋引擎索引（#1676）**
@@ -2247,7 +2254,8 @@ _本版無使用者可見變化（純後端分析事件接入）。_
 - **每頁 `generateMetadata` 接 OG image（#487）**：`public/og-image.png` 從 #282 ship 但未 wire 進 metadata，造成 prod HTML 缺 `og:image` / `twitter:image`；本版 4 個 public page 各加 `openGraph.images` + `twitter.images`，`alt` 用 `t.title` locale-aware，無需新增 i18n key。
 - **`settings.local.json` 列入 gitignore（#478）**：避免本地 hook / 權限設定外洩。
 
-[Unreleased]: https://github.com/FREEDOMPJ2025/futari/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/FREEDOMPJ2025/futari/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/FREEDOMPJ2025/futari/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/FREEDOMPJ2025/futari/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/FREEDOMPJ2025/futari/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/FREEDOMPJ2025/futari/compare/v1.9.0...v1.9.1
