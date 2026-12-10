@@ -71,6 +71,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   使用者：首頁的月回顧入口會用圓點提示有新回顧，點進去後圓點就會消失。
   技術：沿用月回顧橫幅的關閉動作記錄已讀，並用本地狀態立即隱藏圓點及更新無障礙標籤。
 
+- **簡單記帳搬遷頁的搜尋標題與說明直接回答永久 VIP（#1926）**
+  使用者：搜尋結果會直接看到永久 VIP 帶不走、記帳記錄帶得走。
+  技術：換 zh-TW `seo.migrate` 的 title／description 與 `llms.txt`、`llms-full.txt` 的頁面標題；`ogDescription` 不變。
+
 - **首頁繁中搜尋標題與描述改以「情侶記帳」開頭（#1932）**
   使用者：搜尋結果與分享連結的首頁繁中標題改為新版，搜尋描述同步更新。
 
