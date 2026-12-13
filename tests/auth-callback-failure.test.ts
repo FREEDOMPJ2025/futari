@@ -129,17 +129,63 @@ describe('/auth/callback — exchange failure', () => {
     expect(res.headers.get('location')).toContain('/sign-in?error=auth_failed')
   })
 
-  it('reports to Sentry', async () => {
-    await call('?code=abc123')
+  it.each([
+    ['web_oauth', ''],
+    ['web_oauth', '&p=ios_native'],
+    ['ios_browser', '&p=ios_browser'],
+    ['android_native', '&p=android_native'],
+  ])('reports entry %s with callback hint %s', async (entry, hint) => {
+    const sentinels = {
+      code: 'fake-oauth-code',
+      code_verifier: 'fake-verifier',
+      cookie: 'fake-cookie',
+      email: 'fake@example.test',
+      token: 'fake-token',
+      aid: 'fake-user-id',
+    }
+    const query = new URLSearchParams(sentinels)
+    const failure = {
+      name: 'AuthApiError',
+      status: 400,
+      code: 'flow_state_not_found',
+      message: Object.values(sentinels).join(' '),
+    }
+    state.exchange = { error: failure, data: { user: null } }
 
-    expect(captureException).toHaveBeenCalledOnce()
-  })
+    const withNext = await call(`?${query}${hint}&next=/records`)
+    const withoutNext = await call(`?${query}${hint}`)
 
-  it('never leaks the one-time auth code into the Sentry payload', async () => {
-    await call('?code=super-secret-code')
+    expect(withNext.headers.get('location')).toContain('/sign-in?error=auth_failed')
+    expect(withNext.headers.get('location')).toBe(withoutNext.headers.get('location'))
+    expect(h.exchangeCodeForSession.mock.calls).toEqual([[sentinels.code], [sentinels.code]])
+    expect(propsOf()).toMatchObject({ reason: 'exchange_error', path: entry })
+    expect(captureException).toHaveBeenCalledTimes(2)
+    for (const [exception, context] of captureException.mock.calls) {
+      expect(exception).toBeInstanceOf(Error)
+      expect(exception.message).toBe('exchangeCodeForSession failed: AuthApiError')
+      expect(context).toEqual({
+        tags: {
+          area: 'auth',
+          op: 'exchange_code',
+          error_code: 'flow_state_not_found',
+          entry,
+          route: '/auth/callback',
+        },
+        extra: { status: 400 },
+      })
+      const serialized = JSON.stringify([exception.message, exception.stack, exception, context])
+      for (const sentinel of Object.values(sentinels)) {
+        expect(serialized).not.toContain(sentinel)
+      }
+    }
 
-    const serialized = JSON.stringify(captureException.mock.calls)
-    expect(serialized).not.toContain('super-secret-code')
+    vi.clearAllMocks()
+    state.exchange = { error: null, data: { user: { id: sentinels.aid, created_at: new Date(0).toISOString() } } }
+    const success = await call(`?${query}${hint}&next=/records`)
+
+    expect(success.headers.get('location')).toBe(`${ORIGIN}/records`)
+    expect(propsOf()).toMatchObject({ path: entry })
+    expect(captureException).not.toHaveBeenCalled()
   })
 
   // #1768: the Supabase error code says *why* the exchange failed. Shape-checked
