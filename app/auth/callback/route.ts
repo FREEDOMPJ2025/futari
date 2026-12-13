@@ -72,7 +72,7 @@ export async function GET(request: Request) {
   const from = searchParams.get('from')
   const aid = searchParams.get('aid')
   // Which flow sent us here (#1769): the shells' in-app browser OAuth tags the
-  // callback with `p`; anything unrecognised is `web_oauth`. Analytics label
+  // callback with `p`; anything unrecognised is `web_oauth`. Telemetry label
   // only — it must never feed `next`, the redirect, cookies or the exchange.
   const authPath = authPathFromHint(searchParams.getAll(AUTH_PLATFORM_PARAM))
 
@@ -122,7 +122,15 @@ export async function GET(request: Request) {
     Sentry.captureException(
       new Error(`exchangeCodeForSession failed: ${error.name}`),
       {
-        tags: { area: 'auth', op: 'exchange_code', error_code: errorCode },
+        tags: {
+          area: 'auth',
+          op: 'exchange_code',
+          error_code: errorCode,
+          // `entry` is the login-flow label (`p`), not the client platform.
+          // This server route has no independent platform signal; do not infer one (#1979).
+          entry: authPath,
+          route: '/auth/callback',
+        },
         extra: { status: error.status },
       },
     )

@@ -41,7 +41,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-_Nothing unreleased yet._
+### 技術變更
+
+- **PKCE 交換失敗的 Sentry 事件帶入口與固定路徑（#1979）**
+  使用者：登入失敗時看到的頁面與提示不變。
+  技術：交換失敗事件補 `entry` 與 `route=/auth/callback`（不帶 query）；不從入口推定平台。
 
 ## [1.10.1] - 2026-12-10
 
