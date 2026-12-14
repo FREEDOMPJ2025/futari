@@ -117,14 +117,15 @@ describe('relative day labels — pinned per locale (#1515)', () => {
 })
 
 describe('relative day labels — engine-independent (#1515)', () => {
+  type IntlWithStub = {
+    RelativeTimeFormat: new () => Pick<Intl.RelativeTimeFormat, 'format'>
+  }
   const realRTF = Intl.RelativeTimeFormat
   const stub = (out: string) => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ;(Intl as any).RelativeTimeFormat = class { format() { return out } }
+    ;(Intl as IntlWithStub).RelativeTimeFormat = class { format() { return out } }
   }
   afterAll(() => {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    ;(Intl as any).RelativeTimeFormat = realRTF
+    ;(Intl as IntlWithStub).RelativeTimeFormat = realRTF
   })
 
   it.each([

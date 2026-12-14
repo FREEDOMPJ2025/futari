@@ -19,7 +19,6 @@ const PUBLIC_PATHS = [
   '/privacy',
   '/migrate/honeydue',
   '/migrate/spendee',
-  '/migrate/cwmoney',
 ] as const
 
 describe('buildAlternates', () => {

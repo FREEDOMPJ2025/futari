@@ -1,9 +1,10 @@
 'use server'
 
-import { and, desc, eq, isNull, sql } from 'drizzle-orm'
+import { and, desc, eq, isNull, lte, or, sql } from 'drizzle-orm'
 import { db } from '@/lib/db/client'
 import {
   cashTransactions,
+  groupEpochs,
   importBatches,
   importErrors,
   incomeTransactions,
@@ -91,6 +92,7 @@ export interface ImportBatchInput {
 
 export interface ImportBatchResult {
   batchId: string
+  rollbackDeadline: number
   importedCount: number
   errorCount: number
 }
@@ -207,7 +209,7 @@ export const importCsvBatch = action(async (
         errorCount: input.errors.length,
         status: 'pending',
       })
-      .returning({ id: importBatches.id })
+      .returning({ id: importBatches.id, createdAt: importBatches.createdAt })
 
     if (!batch) throw actionError('import_batch_create_failed')
 
@@ -279,7 +281,7 @@ export const importCsvBatch = action(async (
 
     await recalcGroupBalance(group.id, tx)
 
-    return { batchId: batch.id, expenseCount: cashRows.length }
+    return { batchId: batch.id, createdAt: batch.createdAt, expenseCount: cashRows.length }
   })
 
   revalidateAfterImportMutation()
@@ -305,6 +307,7 @@ export const importCsvBatch = action(async (
 
   return {
     batchId: result.batchId,
+    rollbackDeadline: result.createdAt.getTime() + ROLLBACK_WINDOW_MS,
     importedCount: input.rows.length,
     errorCount: input.errors.length,
   }
@@ -323,15 +326,14 @@ export const rollbackImportBatch = action(async (batchId: string): Promise<void>
   const { group } = await getViewerWriteContext()
 
   await db.transaction(async (tx) => {
-    // FOR UPDATE: a second rollback of the same batch waits here and then
-    // sees the first one's `rolled_back`, instead of both passing the status
-    // check and both reporting success.
-    //
-    // Known residual: lock order here is batch -> tagged rows. A membership
-    // change that moves rows locks those rows without taking the batch first,
-    // so the two can still deadlock; Postgres aborts one transaction (a
-    // retryable error, nothing half-written). Goes away once membership
-    // changes take their locks up front.
+    // Edits take a shared chapter lock before replacing rows. Wait for them
+    // before scanning the batch so their new versions are visible to rollback.
+    await tx
+      .select({ id: groupEpochs.id })
+      .from(groupEpochs)
+      .where(and(eq(groupEpochs.groupId, group.id), isNull(groupEpochs.endedAt)))
+      .for('no key update')
+
     const [batch] = await tx
       .select({
         id: importBatches.id,
@@ -361,9 +363,8 @@ export const rollbackImportBatch = action(async (batchId: string): Promise<void>
     if (batch.status === 'rolled_back' || batch.rolledBackAt !== null) {
       throw actionError('import_already_rolled_back')
     }
-    if (!batch.withinWindow || !batch.inOpenChapter) {
-      throw actionError('import_rollback_forbidden')
-    }
+    if (!batch.inOpenChapter) throw actionError('import_rollback_chapter_closed')
+    if (!batch.withinWindow) throw actionError('import_rollback_expired')
 
     const now = new Date()
 
@@ -422,42 +423,111 @@ export interface ImportBatchSummary {
   rollbackable: boolean
 }
 
-/**
- * The latest import batches of the viewer's group, limited to the chapter
- * that is open now: a batch recorded in an earlier chapter (possibly by an
- * earlier partner) is not listed, and could not be rolled back anyway.
- */
+const importHistoryFields = {
+  id: importBatches.id,
+  source: importBatches.source,
+  fileName: importBatches.fileName,
+  totalRows: importBatches.totalRows,
+  importedCount: importBatches.importedCount,
+  errorCount: importBatches.errorCount,
+  status: importBatches.status,
+  createdAt: importBatches.createdAt,
+  rolledBackAt: importBatches.rolledBackAt,
+}
+
 export const getImportHistory = action(async (): Promise<ImportBatchSummary[]> => {
   const { group } = await getViewerWriteContext()
+  const cutoff = new Date(Date.now() - ROLLBACK_WINDOW_MS).toISOString()
+  const rollbackable = sql<boolean>`(
+    ${importBatches.rolledBackAt} IS NULL
+    AND ${importBatches.status} = 'completed'
+    AND ${importBatches.createdAt} > ${cutoff}::timestamptz
+  )`
 
-  const rows = await db
-    .select({
-      id: importBatches.id,
-      source: importBatches.source,
-      fileName: importBatches.fileName,
-      totalRows: importBatches.totalRows,
-      importedCount: importBatches.importedCount,
-      errorCount: importBatches.errorCount,
-      status: importBatches.status,
-      createdAt: importBatches.createdAt,
-      rolledBackAt: importBatches.rolledBackAt,
-    })
+  const ranked = db.select({
+    ...importHistoryFields,
+    rollbackable: rollbackable.as('rollbackable'),
+    rank: sql<number>`row_number() OVER (
+      PARTITION BY ${rollbackable}
+      ORDER BY ${importBatches.createdAt} DESC, ${importBatches.id} DESC
+    )`.as('history_rank'),
+  })
     .from(importBatches)
     .where(and(
       eq(importBatches.groupId, group.id),
       openChapterCreatedClause('"ImportBatches"."created_at"', group.id),
     ))
-    .orderBy(desc(importBatches.createdAt))
-    .limit(5)
+    .as('ranked_imports')
 
-  const now = Date.now()
-  return rows.map((r) => ({
-    ...r,
-    rollbackable:
-      r.rolledBackAt === null
-      && r.status === 'completed'
-      && now - r.createdAt.getTime() < ROLLBACK_WINDOW_MS,
-  }))
+  return db.select({
+    id: ranked.id,
+    source: ranked.source,
+    fileName: ranked.fileName,
+    totalRows: ranked.totalRows,
+    importedCount: ranked.importedCount,
+    errorCount: ranked.errorCount,
+    status: ranked.status,
+    createdAt: ranked.createdAt,
+    rolledBackAt: ranked.rolledBackAt,
+    rollbackable: ranked.rollbackable,
+  })
+    .from(ranked)
+    .where(or(ranked.rollbackable, lte(ranked.rank, 5)))
+    .orderBy(desc(ranked.createdAt), desc(ranked.id))
+})
+
+export interface ImportRollbackSummary {
+  fileName: string
+  createdAt: Date
+  importedCount: number
+  deadline: number
+  remaining: number
+  start: string | null
+  end: string | null
+}
+
+export const getImportRollbackSummary = action(async (batchId: string): Promise<ImportRollbackSummary> => {
+  const { group } = await getViewerWriteContext()
+  const [batch] = await db.select({
+    fileName: importBatches.fileName,
+    createdAt: importBatches.createdAt,
+    importedCount: importBatches.importedCount,
+    status: importBatches.status,
+    rolledBackAt: importBatches.rolledBackAt,
+    withinWindow: sql<boolean>`"ImportBatches"."created_at" > now() - make_interval(secs => ${ROLLBACK_WINDOW_MS / 1000})`,
+    inOpenChapter: sql<boolean>`coalesce(${openChapterCreatedClause('"ImportBatches"."created_at"', group.id)}, false)`,
+  })
+    .from(importBatches)
+    .where(and(eq(importBatches.id, batchId), eq(importBatches.groupId, group.id)))
+    .limit(1)
+  if (!batch) throw actionError('import_batch_not_found')
+  if (batch.status === 'rolled_back' || batch.rolledBackAt !== null) {
+    throw actionError('import_already_rolled_back')
+  }
+  if (!batch.inOpenChapter) throw actionError('import_rollback_chapter_closed')
+
+  if (!batch.withinWindow) throw actionError('import_rollback_expired')
+
+  // Cash dates are stored at UTC noon, while income dates are already SQL dates.
+  const [impact] = await db.execute<Pick<ImportRollbackSummary, 'remaining' | 'start' | 'end'>>(sql`
+    SELECT count(*)::int AS remaining, min(day)::text AS start, max(day)::text AS "end"
+    FROM (
+      SELECT ("transacted_at" AT TIME ZONE 'UTC')::date AS day
+      FROM "CashTransactions"
+      WHERE "import_batch_id" = ${batchId} AND "group_id" = ${group.id} AND "deleted_at" IS NULL
+      UNION ALL
+      SELECT "occurred_at" AS day
+      FROM "IncomeTransactions"
+      WHERE "import_batch_id" = ${batchId} AND "group_id" = ${group.id} AND "deleted_at" IS NULL
+    ) AS live_rows
+  `)
+  return {
+    fileName: batch.fileName,
+    createdAt: batch.createdAt,
+    importedCount: batch.importedCount,
+    deadline: batch.createdAt.getTime() + ROLLBACK_WINDOW_MS,
+    ...impact,
+  }
 })
 
 /**

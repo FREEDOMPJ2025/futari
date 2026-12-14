@@ -153,7 +153,7 @@ function makeSummary(args: {
   paidTotal: number
   aShareInTotal: number
 }): SummaryRecord {
-  const { paidBy, payerIsA, paidTotal, aShareInTotal } = args
+  const { paidBy, payerIsA, paidTotal } = args
   const ratioA = bestRatioA(args)
 
   // Edge collapse: 0% or 100% A-share → no inter-member debt in this

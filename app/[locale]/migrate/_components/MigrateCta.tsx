@@ -35,6 +35,7 @@ export function MigrateCta({ t, signInHref, source, onClick }: Props) {
       <p className="text-sm" style={{ color: 'var(--ink-2)' }}>
         {t.cta.hint}
       </p>
+      <p className="text-sm text-ink-2">{t.rollbackNote}</p>
     </div>
   )
 }

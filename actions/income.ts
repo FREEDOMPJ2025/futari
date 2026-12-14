@@ -89,7 +89,7 @@ export const editIncome = action(async (input: EditIncomeInput): Promise<{ id: s
         isNull(incomeTransactions.deletedAt),
         openChapterCreatedClause('"IncomeTransactions"."created_at"', group.id),
       ))
-      .returning({ id: incomeTransactions.id })
+      .returning({ importBatchId: incomeTransactions.importBatchId })
     if (deleted.length === 0) throw actionError('income_not_found')
 
     return await tx
@@ -102,6 +102,7 @@ export const editIncome = action(async (input: EditIncomeInput): Promise<{ id: s
         source: validated.source,
         assetId: validated.assetId,
         occurredAt: validated.occurredAt,
+        importBatchId: deleted[0].importBatchId ?? null,
       })
       .returning({ id: incomeTransactions.id })
   })
@@ -126,7 +127,7 @@ export const softDeleteIncome = action(async (id: string): Promise<void> => {
         isNull(incomeTransactions.deletedAt),
         openChapterCreatedClause('"IncomeTransactions"."created_at"', group.id),
       ))
-      .returning({ id: incomeTransactions.id })
+      .returning({ importBatchId: incomeTransactions.importBatchId })
     if (deleted.length === 0) throw actionError('income_not_found')
   })
 

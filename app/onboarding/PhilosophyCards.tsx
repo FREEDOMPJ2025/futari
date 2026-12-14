@@ -2,6 +2,7 @@
 
 import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useRouter } from 'next/navigation'
+import { track } from '@/lib/analytics/track'
 import type { Translations } from '@/lib/i18n/locales/zh-TW'
 
 const PHILOSOPHY_SEEN_KEY = 'oikos_philosophy_seen'
@@ -90,48 +91,30 @@ function renderQuote(lines: readonly string[]) {
   ))
 }
 
-interface CardShellProps {
+interface CardBodyProps {
   index: number
   copy: OnboardingCopy
-  /** Card surface; `transparent` when a parent paints a split ground. */
-  surface: 'bg-bg' | 'bg-transparent'
   tone: Tone
   motif: ReactNode
-  onSkip: () => void
-  onNext: () => void
 }
 
-function CardShell({ index, copy, surface, tone, motif, onSkip, onNext }: CardShellProps) {
+/** One card's illustration and quote. The controls live outside it (see `Controls`). */
+function CardBody({ index, copy, tone, motif }: CardBodyProps) {
   const card = copy.cards[index]
   const pad = (n: number) => String(n).padStart(2, '0')
-  const isLast = index === TOTAL - 1
 
   return (
-    <div className={`absolute inset-0 flex flex-col overflow-hidden font-sans ${surface}`}>
-      {/* Skip. This card fills the viewport edge to edge and is the topmost
-          thing on screen, so the button has to clear the status bar itself
-          (#1205). `--safe-top` is the real inset here: /onboarding is outside
-          the dashboard shell, so nothing upstream zeroes it (compare
-          DESIGN.md § The Safe-Area Rule, which is about pages *inside* the
-          shell). The 16px it always had now sits below the inset instead of
-          under it. */}
-      <button
-        type="button"
-        onClick={onSkip}
-        className="absolute right-5 top-[calc(var(--safe-top)+16px)] z-10 h-8 cursor-pointer rounded-lg border-0 bg-transparent px-3 text-xs uppercase tracking-[1.2px] text-ink-2"
-        style={MONO}
-      >
-        {copy.skip}
-        <span aria-hidden="true"> ›</span>
-      </button>
-
-      {/* Motif zone — pure illustration */}
-      <div aria-hidden="true" className="relative flex h-[340px] shrink-0 items-center justify-center">
-        {motif}
+    // Scrolls on its own so large text or a short viewport never pushes the
+    // controls off screen (#1829).
+    <div className="absolute inset-0 flex flex-col overflow-y-auto overflow-x-hidden font-sans">
+      {/* Motif zone — pure illustration. Shrinks on short viewports (see the
+          `philosophy-motif` rules in PhilosophyCards). */}
+      <div aria-hidden="true" className="philosophy-motif relative flex shrink-0 items-center justify-center overflow-hidden">
+        <div className="philosophy-motif-inner">{motif}</div>
       </div>
 
       {/* Quote zone */}
-      <div className="flex flex-1 flex-col justify-start px-8">
+      <div className="flex flex-col justify-start px-6 pb-4">
         <p className={`mb-3.5 text-xs uppercase tracking-[2px] ${TEXT[tone]}`} style={MONO}>
           {pad(index + 1)} / {pad(TOTAL)} · {card.eyebrow}
         </p>
@@ -143,25 +126,46 @@ function CardShell({ index, copy, surface, tone, motif, onSkip, onNext }: CardSh
           {card.subtitle}
         </p>
       </div>
+    </div>
+  )
+}
 
-      {/* Bottom controls. pb-13 (52px) is deliberately taller than the iOS
-          home-indicator inset (34px), so it needs no env() of its own. */}
-      <div className="flex items-center justify-between gap-5 px-6 pb-13">
-        {/* Progress is announced through the live region instead. */}
-        <div aria-hidden="true" className="flex items-center gap-1.5">
-          {Array.from({ length: TOTAL }).map((_, i) => (
-            <span
-              key={i}
-              className={`block h-1.5 rounded-full transition-all duration-300 ease-[ease] ${
-                i === index ? `w-[22px] ${BG[tone]}` : 'w-1.5 bg-[var(--grabber)]'
-              }`}
-            />
-          ))}
-        </div>
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]'
+
+interface ControlsProps {
+  index: number
+  copy: OnboardingCopy
+  tone: Tone
+  onSkip: () => void
+  onNext: () => void
+}
+
+/**
+ * Progress dots, the primary button and (cards 1–4) the way out to /setup.
+ * Rendered once, outside the keyed card, so the 0.28s slide never moves it and
+ * a press right after 繼續 still lands on 直接開始使用 (#1829).
+ */
+function Controls({ index, copy, tone, onSkip, onNext }: ControlsProps) {
+  const isLast = index === TOTAL - 1
+
+  return (
+    <div className="relative shrink-0 px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+12px)]">
+      {/* Progress is announced through the live region instead. */}
+      <div aria-hidden="true" className="mb-3 flex items-center justify-center gap-1.5">
+        {Array.from({ length: TOTAL }).map((_, i) => (
+          <span
+            key={i}
+            className={`block h-1.5 rounded-full transition-all duration-300 ease-[ease] ${
+              i === index ? `w-[22px] ${BG[tone]}` : 'w-1.5 bg-[var(--grabber)]'
+            }`}
+          />
+        ))}
+      </div>
+      <div className="flex flex-col gap-2">
         <button
           type="button"
           onClick={onNext}
-          className="inline-flex h-12.5 cursor-pointer items-center gap-2 rounded-full border-0 bg-[var(--btn-primary-bg)] px-6.5 text-sm font-medium tracking-label text-[var(--btn-primary-text)]"
+          className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border-0 bg-[var(--btn-primary-bg)] px-6 py-3 text-sm font-medium tracking-label text-[var(--btn-primary-text)] ${FOCUS_RING}`}
         >
           {isLast ? copy.start : copy.next}
           <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
@@ -169,6 +173,15 @@ function CardShell({ index, copy, surface, tone, motif, onSkip, onNext }: CardSh
               stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
         </button>
+        {!isLast && (
+          <button
+            type="button"
+            onClick={onSkip}
+            className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-[var(--btn-secondary-border)] bg-transparent px-6 py-3 text-sm font-medium tracking-label text-[var(--btn-secondary-text)] ${FOCUS_RING}`}
+          >
+            {copy.skip}
+          </button>
+        )}
       </div>
     </div>
   )
@@ -176,13 +189,13 @@ function CardShell({ index, copy, surface, tone, motif, onSkip, onNext }: CardSh
 
 // ─── The five cards ────────────────────────────────────────────
 
-type CardProps = { copy: OnboardingCopy; onSkip: () => void; onNext: () => void }
+type CardProps = { copy: OnboardingCopy }
 
 function Card01(props: CardProps) {
   return (
-    <CardShell
+    <CardBody
       {...props}
-      index={0} surface="bg-bg" tone="ink"
+      index={0} tone="ink"
       motif={
         <div className="relative">
           <div style={{
@@ -202,34 +215,30 @@ function Card01(props: CardProps) {
   )
 }
 
-// Two-tone split — ink and coral fields meet at a soft meridian
+// Two-tone split — ink and coral fields meet at a soft meridian. The coral
+// field is painted by the stage (see PhilosophyCards) so it sits behind the
+// controls too.
 function Card02(props: CardProps) {
   return (
-    <div className="absolute inset-0 overflow-hidden">
-      <div
-        className="absolute inset-0"
-        style={{ background: 'linear-gradient(180deg, var(--bg) 0%, var(--bg) 38%, var(--accent-soft) 38%, var(--accent-soft) 100%)' }}
-      />
-      <CardShell
-        {...props}
-        index={1} surface="bg-transparent" tone="accent"
-        motif={
-          <div className="relative">
-            <div className="bg-[var(--hairline)]" style={{ position: 'absolute', left: -200, right: -200, top: 180, height: 1 }} />
-            <TwoLeaves size={180} left="ink" right="accent" />
-          </div>
-        }
-      />
-    </div>
+    <CardBody
+      {...props}
+      index={1} tone="accent"
+      motif={
+        <div className="relative">
+          <div className="bg-[var(--hairline)]" style={{ position: 'absolute', left: -200, right: -200, top: 180, height: 1 }} />
+          <TwoLeaves size={180} left="ink" right="accent" />
+        </div>
+      }
+    />
   )
 }
 
 // Sun rising — the orbit's sun marker scaled large
 function Card03(props: CardProps) {
   return (
-    <CardShell
+    <CardBody
       {...props}
-      index={2} surface="bg-bg" tone="accent"
+      index={2} tone="accent"
       motif={
         <div className="relative" style={{ width: 320, height: 320 }}>
           <div
@@ -261,9 +270,9 @@ function Card03(props: CardProps) {
 // Sage halo — insurance reframed as promise
 function Card04(props: CardProps) {
   return (
-    <CardShell
+    <CardBody
       {...props}
-      index={3} surface="bg-bg" tone="credit"
+      index={3} tone="credit"
       motif={
         <div className="relative">
           <div
@@ -292,9 +301,9 @@ function Card04(props: CardProps) {
 // Both colors meet — CTA
 function Card05(props: CardProps) {
   return (
-    <CardShell
+    <CardBody
       {...props}
-      index={4} surface="bg-bg" tone="ink"
+      index={4} tone="ink"
       motif={
         <div className="relative">
           <div style={{
@@ -315,6 +324,7 @@ function Card05(props: CardProps) {
 }
 
 const CARDS = [Card01, Card02, Card03, Card04, Card05]
+const TONES: Tone[] = ['ink', 'accent', 'accent', 'credit', 'ink']
 
 // ─── Main controller ───────────────────────────────────────────
 
@@ -342,14 +352,17 @@ export default function PhilosophyCards({ copy }: { copy: OnboardingCopy }) {
     stageRef.current?.querySelector<HTMLElement>('h2')?.focus()
   }, [index])
 
-  const proceed = () => {
+  // `entry` says which button got the user to /setup: 直接開始使用 on cards
+  // 1–4 ('skip') or the last card's 開始 ('start'). `card` is 1–5. (#1829)
+  const proceed = (entry: 'skip' | 'start') => {
+    track('onboarding_cards_exited', { entry, card: index + 1 })
     localStorage.setItem(PHILOSOPHY_SEEN_KEY, 'true')
     router.push('/setup')
   }
 
   const onNext = () => {
     if (index >= TOTAL - 1) {
-      proceed()
+      proceed('start')
     } else {
       advancedRef.current = true
       setIndex(i => i + 1)
@@ -377,14 +390,44 @@ export default function PhilosophyCards({ copy }: { copy: OnboardingCopy }) {
         @media (prefers-reduced-motion: reduce) {
           .philosophy-card-in { animation: none; }
         }
+        /* Illustration zone: 340px on a tall screen, 160–220px on a short one
+           (controls need the room). The art is drawn at 340px, so the inner
+           box is scaled to match rather than redrawn. */
+        .philosophy-motif { height: 340px; }
+        .philosophy-motif-inner { transform: scale(1); }
+        @media (max-height: 820px) {
+          .philosophy-motif { height: 220px; }
+          .philosophy-motif-inner { transform: scale(0.65); }
+        }
+        @media (max-height: 640px) {
+          .philosophy-motif { height: 160px; }
+          .philosophy-motif-inner { transform: scale(0.47); }
+        }
       `}</style>
       <h1 className="sr-only">{copy.heading}</h1>
       {/* Lives outside the keyed subtree so it survives the card swap. */}
       <p className="sr-only" aria-live="polite">{progress}</p>
-      <div ref={stageRef} className="relative mx-auto h-full max-w-md overflow-hidden">
-        <div key={index} className="philosophy-card-in absolute inset-0">
-          <Card copy={copy} onSkip={proceed} onNext={onNext} />
+      <div ref={stageRef} className="relative mx-auto flex h-full max-w-md flex-col overflow-hidden">
+        {index === 1 && (
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+            style={{ background: 'linear-gradient(180deg, var(--bg) 0%, var(--bg) 38%, var(--accent-soft) 38%, var(--accent-soft) 100%)' }}
+          />
+        )}
+        {/* Only the card slides; the controls below stay put and tappable. */}
+        <div className="relative min-h-0 flex-1">
+          <div key={index} className="philosophy-card-in absolute inset-0">
+            <Card copy={copy} />
+          </div>
         </div>
+        <Controls
+          index={index}
+          copy={copy}
+          tone={TONES[index]}
+          onSkip={() => proceed('skip')}
+          onNext={onNext}
+        />
       </div>
     </div>
   )

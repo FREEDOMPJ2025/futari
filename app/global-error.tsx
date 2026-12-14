@@ -6,6 +6,7 @@ import { globalErrorCopy, pickGlobalErrorLocale } from '@/lib/i18n/globalErrorCo
 import { reportClientError } from '@/lib/observability/reportClientError'
 import { sanitizeAnalyticsUrl } from '@/lib/analytics/urlSanitizer'
 import { isCancelledFetchError, isNavigatingAway } from '@/lib/observability/navigatingAway'
+import { useCancelledFetchRecovery } from '@/lib/observability/useCancelledFetchRecovery'
 import './globals.css'
 // 根 layout 被整個取代，Fraunces 的 @font-face 與 `.font-fraunces`（定義 --font-fraunces）
 // 也要自己帶；少了它 `font-serif` 會靜默退回內文字體，不會報錯。
@@ -13,6 +14,9 @@ import './fonts/fraunces.css'
 
 /** How long a "navigating away" error page stays blank before it gives up and shows itself (#1768). */
 const LEAVING_GRACE_MS = 4000
+function currentRoute() {
+  return sanitizeAnalyticsUrl(window.location.pathname) || undefined
+}
 
 export default function GlobalError({
   error,
@@ -43,8 +47,10 @@ export default function GlobalError({
     return () => clearTimeout(timer)
   }, [leaving])
 
+  const recovering = useCancelledFetchRecovery(error, 'global-error', currentRoute)
+
   useEffect(() => {
-    if (leaving) return
+    if (leaving || recovering) return
     // reportClientError loads Sentry through a dynamic import (#1520): Next
     // lists this entry in every page's HTML, so a static Sentry import here put
     // the whole SDK back in the public pages' first load. The module is the same
@@ -58,15 +64,15 @@ export default function GlobalError({
     // token route, and the Sentry scrub does not rewrite a tag named `route`.
     reportClientError(error, {
       area: 'global-error',
-      route: sanitizeAnalyticsUrl(window.location.pathname) || undefined,
+      route: currentRoute(),
       digest: error.digest,
     })
     setLocale(pickGlobalErrorLocale())
-  }, [error, leaving])
+  }, [error, leaving, recovering])
 
   const t = globalErrorCopy[locale]
 
-  if (leaving) {
+  if (leaving || recovering) {
     return (
       <html lang={locale} className="font-fraunces" suppressHydrationWarning>
         <body className="min-h-dvh bg-bg" />

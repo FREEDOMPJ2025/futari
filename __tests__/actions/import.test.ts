@@ -74,7 +74,9 @@ const {
   importBatches,
   importErrors,
 } = await import('@/lib/db/schema')
-const { importCsvBatch, rollbackImportBatch, getImportHistory } = await import('@/actions/import')
+const { getImportRollbackSummary, importCsvBatch, rollbackImportBatch, getImportHistory } = await import('@/actions/import')
+const { createTransaction, editTransaction } = await import('@/actions/transaction')
+const { editIncome } = await import('@/actions/income')
 const { eq } = await import('drizzle-orm')
 const { unwrapAction } = await import('@/lib/action-errors')
 
@@ -88,20 +90,28 @@ interface SeedRefs {
   userId: string
   groupId: string
   batchIds: string[]
+  partnerId: string | null
 }
 
-async function seedSoloGroup(): Promise<SeedRefs> {
+async function seedGroup(withPartner = false): Promise<SeedRefs> {
+  const partnerId = withPartner ? randomUUID() : null
   const userId = randomUUID()
   const epochStartedAt = new Date('2026-01-01T00:00:00Z')
 
   await db.insert(profiles).values({ id: userId, displayName: 'TEST_607_user' })
   await seedAuthUsers([{ id: userId, displayName: 'TEST_607_user' }])
 
+  if (partnerId) {
+    await db.insert(profiles).values({ id: partnerId, displayName: 'TEST_607_partner' })
+    await seedAuthUsers([{ id: partnerId, displayName: 'TEST_607_partner' }])
+  }
+
   const [group] = await db
     .insert(oikosGroups)
     .values({
       name: 'TEST_607_group',
       memberA: userId,
+      memberB: partnerId,
       currentEpochStartedAt: epochStartedAt,
     })
     .returning({ id: oikosGroups.id })
@@ -112,23 +122,24 @@ async function seedSoloGroup(): Promise<SeedRefs> {
     groupId: group.id,
     startedAt: epochStartedAt,
     memberAId: userId,
+    memberBId: partnerId,
   })
 
-  return { userId, groupId: group.id, batchIds: [] }
+  return { userId, groupId: group.id, batchIds: [], partnerId }
 }
 
 async function cleanup(refs: SeedRefs) {
-  // Cash + income rows tagged with the batch; errors cascade with batch delete.
+  await db.delete(cashTransactions).where(eq(cashTransactions.groupId, refs.groupId))
+  await db.delete(incomeTransactions).where(eq(incomeTransactions.groupId, refs.groupId))
   for (const batchId of refs.batchIds) {
-    await db.delete(cashTransactions).where(eq(cashTransactions.importBatchId, batchId))
-    await db.delete(incomeTransactions).where(eq(incomeTransactions.importBatchId, batchId))
     await db.delete(importErrors).where(eq(importErrors.batchId, batchId))
     await db.delete(importBatches).where(eq(importBatches.id, batchId))
   }
   await db.delete(groupEpochs).where(eq(groupEpochs.groupId, refs.groupId))
   await db.delete(groupBalance).where(eq(groupBalance.groupId, refs.groupId))
   await db.delete(oikosGroups).where(eq(oikosGroups.id, refs.groupId))
-  await deleteAuthUsers([refs.userId])
+  await deleteAuthUsers(refs.partnerId ? [refs.userId, refs.partnerId] : [refs.userId])
+  if (refs.partnerId) await db.delete(profiles).where(eq(profiles.id, refs.partnerId))
   await db.delete(profiles).where(eq(profiles.id, refs.userId))
 }
 
@@ -143,7 +154,7 @@ describe('actions/import.ts — round-trip (#607)', () => {
   })
 
   it('writes expense + income rows tagged with batch id and updates counts', async () => {
-    const refs = await seedSoloGroup()
+    const refs = await seedGroup()
     activeRefs = refs
     mockUserId = refs.userId
 
@@ -224,15 +235,35 @@ describe('actions/import.ts — round-trip (#607)', () => {
     expect(batch.errorCount).toBe(1)
   })
 
-  it('rollback soft-deletes every tagged row and flips batch status', async () => {
-    const refs = await seedSoloGroup()
+  it('rolls back edited and untouched import rows, preserving the exact pre-import balance', async () => {
+    const refs = await seedGroup(true)
     activeRefs = refs
     mockUserId = refs.userId
 
-    const { batchId } = unwrapAction(await importCsvBatch({
+    const expense = {
+      payerId: refs.userId,
+      amount: 100,
+      category: 'dining',
+      description: 'manual expense',
+      transactedAt: '2026-03-09',
+      splitType: 'half' as const,
+    }
+    const manual = unwrapAction(await createTransaction(expense))
+    const manualEdit = unwrapAction(await editTransaction({
+      ...expense, oldId: manual.id, amount: 160, category: 'transit',
+    }))
+    async function balance() {
+      const [snapshot] = await db.select({ balance: groupBalance.balance })
+        .from(groupBalance).where(eq(groupBalance.groupId, refs.groupId))
+      return snapshot.balance
+    }
+    const before = await balance()
+    expect(before).toBe(80)
+
+    const { batchId, rollbackDeadline } = unwrapAction(await importCsvBatch({
       source: 'spendee',
       fileName: 'rollback.csv',
-      totalRows: 2,
+      totalRows: 3,
       rows: [
         {
           type: 'expense',
@@ -241,7 +272,11 @@ describe('actions/import.ts — round-trip (#607)', () => {
           category: 'transit',
           description: 'taxi',
           paidBy: 'a',
-          splitType: 'all_mine',
+          splitType: 'half',
+        },
+        {
+          type: 'expense', amount: 40, date: '2026-03-12', category: 'dining',
+          description: 'untouched expense', paidBy: 'a', splitType: 'half',
         },
         {
           type: 'income',
@@ -257,18 +292,47 @@ describe('actions/import.ts — round-trip (#607)', () => {
     }))
     refs.batchIds.push(batchId)
 
+    const [oldCash, untouchedCash] = await db.select().from(cashTransactions)
+      .where(eq(cashTransactions.importBatchId, batchId)).orderBy(cashTransactions.transactedAt)
+    const [oldIncome] = await db.select().from(incomeTransactions)
+      .where(eq(incomeTransactions.importBatchId, batchId))
+
+    const editedCash = unwrapAction(await editTransaction({
+      ...expense, oldId: oldCash.id, amount: 200, category: 'dining', transactedAt: '2026-03-15',
+    }))
+    const editedIncome = unwrapAction(await editIncome({
+      oldId: oldIncome.id, recipientId: refs.userId, amount: 1250, category: 'salary', occurredAt: '2026-03-16',
+    }))
+
+    expect(await balance()).toBe(before + 120)
+    expect(unwrapAction(await getImportRollbackSummary(batchId))).toMatchObject({
+      fileName: 'rollback.csv',
+      importedCount: 3,
+      deadline: rollbackDeadline,
+      remaining: 3,
+      start: '2026-03-12',
+      end: '2026-03-16',
+    })
+
     unwrapAction(await rollbackImportBatch(batchId))
+    expect(await balance()).toBe(before)
+    const [manualRow] = await db.select().from(cashTransactions).where(eq(cashTransactions.id, manualEdit.id))
+    expect(manualRow).toMatchObject({ importBatchId: null, deletedAt: null, amount: 160, category: 'transit' })
 
     const cashRows = await db
       .select()
       .from(cashTransactions)
       .where(eq(cashTransactions.importBatchId, batchId))
+    expect(cashRows.map((row) => row.id)).toEqual(expect.arrayContaining([oldCash.id, untouchedCash.id, editedCash.id]))
+    expect(cashRows.find((row) => row.id === editedCash.id)).toMatchObject({ amount: 200, category: 'dining' })
     expect(cashRows.every((r) => r.deletedAt !== null)).toBe(true)
 
     const incomeRows = await db
       .select()
       .from(incomeTransactions)
       .where(eq(incomeTransactions.importBatchId, batchId))
+    expect(incomeRows.map((row) => row.id)).toEqual(expect.arrayContaining([oldIncome.id, editedIncome.id]))
+    expect(incomeRows.find((row) => row.id === editedIncome.id)).toMatchObject({ amount: 1250, category: 'salary' })
     expect(incomeRows.every((r) => r.deletedAt !== null)).toBe(true)
 
     const [batch] = await db
@@ -284,7 +348,7 @@ describe('actions/import.ts — round-trip (#607)', () => {
   })
 
   it('getImportHistory returns recent batches with rollbackable flag', async () => {
-    const refs = await seedSoloGroup()
+    const refs = await seedGroup()
     activeRefs = refs
     mockUserId = refs.userId
 
@@ -315,8 +379,36 @@ describe('actions/import.ts — round-trip (#607)', () => {
     expect(ours!.status).toBe('completed')
   })
 
+  it('lists a sixth rollbackable batch plus only five non-rollbackable batches, in date order', async () => {
+    const refs = await seedGroup()
+    activeRefs = refs
+    mockUserId = refs.userId
+    const hour = 60 * 60 * 1000
+    const now = Date.now()
+    const ages = [1, 2, 3, 4, 5, 6, 7, 25, 26, 27, 28, 29]
+    const seeded = ages.map((age) => ({
+      id: randomUUID(),
+      groupId: refs.groupId,
+      importedBy: refs.userId,
+      source: 'generic',
+      fileName: 'history.csv',
+      totalRows: 1,
+      importedCount: 1,
+      status: age === 1 ? 'rolled_back' : 'completed',
+      rolledBackAt: age === 1 ? new Date(now) : null,
+      createdAt: new Date(now - age * hour),
+    }))
+    await db.insert(importBatches).values(seeded)
+    refs.batchIds.push(...seeded.map((batch) => batch.id))
+
+    const history = unwrapAction(await getImportHistory())
+    expect(history.map((batch) => batch.id)).toEqual(seeded.slice(0, 11).map((batch) => batch.id))
+    expect(history.filter((batch) => batch.rollbackable).map((batch) => batch.id))
+      .toEqual(seeded.slice(1, 7).map((batch) => batch.id))
+  })
+
   it("stores an expense row with category 'settle' as other (#1541)", async () => {
-    const refs = await seedSoloGroup()
+    const refs = await seedGroup()
     activeRefs = refs
     mockUserId = refs.userId
 
@@ -337,7 +429,7 @@ describe('actions/import.ts — round-trip (#607)', () => {
   })
 
   it('rejects rows with non-positive amount', async () => {
-    const refs = await seedSoloGroup()
+    const refs = await seedGroup()
     activeRefs = refs
     mockUserId = refs.userId
 

@@ -43,6 +43,65 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 _Nothing unreleased yet._
 
+## [1.10.1] - 2026-12-10
+
+主題：**搜尋找得到、新手少卡關**——首頁與搬遷頁搜尋標題改版、台灣限定 App 搬遷頁不收錄、新手引導直接開始、匯入後可調整並整批復原、設定頁意見回饋入口、連線中斷自動恢復。
+完整 diff：[v1.10.0...v1.10.1](https://github.com/FREEDOMPJ2025/futari/compare/v1.10.0...v1.10.1)
+
+### 使用者可見變化
+
+- **台灣限定 App 的英日文搬遷頁不再送搜尋引擎索引（#1676）**
+  使用者：CWMoney、麻布記帳、簡單記帳的 en／ja 搬遷頁仍可開啟，但不再要求搜尋引擎收錄。
+  技術：`lib/migrate/indexing.ts` 單一清單推導 noindex、sitemap 與 hreflang；移除一行即回復。
+
+- **新手引導第 1–4 張卡片加「直接開始使用」鈕（#1829）**
+  使用者：卡片底部多一顆次要按鈕，一按直達設定；右上角舊的小字「跳過」移除，320px 寬四語都單行顯示。
+  技術：`onboarding.skip` 四語改字；控制列移出滑動區，卡片內容改為可捲動且短螢幕縮小插圖；新增 client 事件 `onboarding_cards_exited`（`entry`、`card`）。
+
+- **匯入後調整紀錄，仍可整批復原（#1965）**
+  使用者：匯入歷史會列出所有仍可復原的批次，超過 24 小時或進入新章節時會顯示各自的提示。
+  技術：編輯時保留批次 ID，復原前查詢仍在帳本的筆數與日期，並區分逾期與章節關閉的錯誤碼。
+
+- **App 設定新增意見回饋與商店評分入口（#1956）**
+  使用者：iOS 與 Android 使用者可在「設定 › 應用」寄送意見與許願、複製客服信箱，或前往對應商店評分。
+  技術：新增原生殼限定的 `AppFeedbackRows`，移除 `TesterFeedbackRow`、`testerFeedback` 翻譯與 `tester_feedback_clicked` 事件。
+
+- **已加入的成員再點邀請連結，直接進帳本（#1928）**
+  使用者：另一半加入後（或邀請人）再點同一條連結，不再看到「無法加入帳本」，會直接進帳本；不是成員的人仍看到「邀請連結已被使用」。
+  技術：`validateInviteAcceptance` 在 `already_used` 之前先判成員；新增 server 事件 `invite_link_reopened_by_member`（不帶 token），已記入 conversion-analytics-design。
+
+- **從背景切回 App 時，連線中斷不再卡在錯誤頁（#1948）**
+  使用者：iOS App 回到前景那一刻網路剛好中斷時，會自動重新載入一次，不再停在「出了點問題」；網路還沒恢復就照舊顯示錯誤頁。
+  技術：全域與帳本路由的錯誤邊界共用恢復流程，等 1 秒並確認 `/favicon.ico` 可達後才重載，60 秒內最多一次，回報帶 `op=auto-reload`。設定頁在送出登出或刪除帳號請求前標記正在離開，避免自動重載。
+
+- **月回顧還沒看過時，入口前加 accent 圓點（#1863）**
+  使用者：首頁的月回顧入口會用圓點提示有新回顧，點進去後圓點就會消失。
+  技術：沿用月回顧橫幅的關閉動作記錄已讀，並用本地狀態立即隱藏圓點及更新無障礙標籤。
+
+- **簡單記帳搬遷頁的搜尋標題與說明直接回答永久 VIP（#1926）**
+  使用者：搜尋結果會直接看到永久 VIP 帶不走、記帳記錄帶得走。
+  技術：換 zh-TW `seo.migrate` 的 title／description 與 `llms.txt`、`llms-full.txt` 的頁面標題；`ogDescription` 不變。
+
+- **首頁繁中搜尋標題與描述改以「情侶記帳」開頭（#1932）**
+  使用者：搜尋結果與分享連結的首頁繁中標題改為新版，搜尋描述同步更新。
+
+- **搬遷總覽的 Manebo 描述更正（#1676）**
+  使用者：四語不再寫「台灣熱門」；zh-TW、zh-CN、en 改標日本，ja 改寫為夫妻與情侶的共享家計簿。
+
+- **金額輸入遇到小數點，拒絕該次輸入並保留原值（#1951）**
+  使用者：輸入含小數點（半形、全形、日文輸入法的句號）時，欄位維持原本的值，不再把小數點濾掉；千分位逗號仍會去掉。
+  技術：`AmountInput` 改用 `parseAmountInput`，回傳 `null` 代表整筆拒絕；逐鍵與貼上共用同一個 `onChange`。
+
+- **首頁 H1 標題只出現一次（#1968）**
+  使用者：首頁標題不再重複同一句標語，手機與桌面共用同一個標題元素。
+  技術：移除 `<h1>` 內手機／桌面兩段相同的 `taglineHtml`，字級與字距改由 responsive class 承擔。
+
+### 技術變更
+
+- **iOS 1.10.0 商店文案更新腳本（#1900、#1903、#1937）**
+  使用者：無（商店頁文案要等 Ray 同意後才套用）。
+  技術：`scripts/og/asc-ios-1-10-0-metadata.mjs` 預設 dry-run；`--apply` 只改 copyright、四語 description 與 whatsNew。
+
 ## [1.10.0] - 2026-11-19
 
 主題：**官網說清楚「iPhone、Android 都有」**——桌機 App Store 入口、三步開始與常見問題、捷徑入口、拿掉 PWA 說法、上架短片、結算名稱多語。
@@ -2203,7 +2262,8 @@ _本版無使用者可見變化（純後端分析事件接入）。_
 - **每頁 `generateMetadata` 接 OG image（#487）**：`public/og-image.png` 從 #282 ship 但未 wire 進 metadata，造成 prod HTML 缺 `og:image` / `twitter:image`；本版 4 個 public page 各加 `openGraph.images` + `twitter.images`，`alt` 用 `t.title` locale-aware，無需新增 i18n key。
 - **`settings.local.json` 列入 gitignore（#478）**：避免本地 hook / 權限設定外洩。
 
-[Unreleased]: https://github.com/FREEDOMPJ2025/futari/compare/v1.10.0...HEAD
+[Unreleased]: https://github.com/FREEDOMPJ2025/futari/compare/v1.10.1...HEAD
+[1.10.1]: https://github.com/FREEDOMPJ2025/futari/compare/v1.10.0...v1.10.1
 [1.10.0]: https://github.com/FREEDOMPJ2025/futari/compare/v1.9.2...v1.10.0
 [1.9.2]: https://github.com/FREEDOMPJ2025/futari/compare/v1.9.1...v1.9.2
 [1.9.1]: https://github.com/FREEDOMPJ2025/futari/compare/v1.9.0...v1.9.1

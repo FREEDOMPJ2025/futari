@@ -505,6 +505,7 @@ export type Translations = {
       reviewReturn: string
       reviewEmpty: string
       reviewAriaLatest: string
+      reviewAriaLatestNew: string
       reviewAriaIndex: string
       tripTitle: string
       tripEmpty: string
@@ -1587,7 +1588,9 @@ export type Translations = {
       pageSubtitle: string
       back: string
       stepLabel: string
+      historyLink: string
       step1: {
+        rollbackNote: string
         title: string
         subtitle: string
         sourceLabel: string
@@ -1635,6 +1638,9 @@ export type Translations = {
         soloHint: string
       }
       step4: {
+        writeNotice: string
+        rollbackNote: string
+        soloNote: string
         title: string
         subtitle: string
         tableHeader: {
@@ -1657,9 +1663,20 @@ export type Translations = {
         successBody: { one: string; other: string }
         rollbackHint: string
         rollbackCta: string
-        rollbackConfirm: string
+        returnHint: string
         rollbacking: string
         doneCta: string
+      }
+      rollbackSummary: {
+        title: string
+        fileName: string
+        importedAt: string
+        importedCount: { one: string; other: string }
+        dateRange: string
+        dateSingle: string
+        deadline: string
+        impact: { one: string; other: string }
+        done: string
       }
       history: {
         title: string
@@ -2121,11 +2138,13 @@ export type Translations = {
     copied: string
   }
 
-  /** Settings row for Android-shell testers (#1648): opens the Play listing,
-   *  where Play's private feedback lives. Temporary, removed with #1553. */
-  testerFeedback: {
-    title: string
-    hint: string
+  /** Feedback and rating rows for native shells (#1956). */
+  appFeedback: {
+    feedbackTitle: string
+    rateAppStore: string
+    ratePlay: string
+    copy: string
+    noMailHint: string
   }
 
   /** /settings/currency page — base currency only since v0.17.4 (#410).
@@ -3139,7 +3158,10 @@ export type Translations = {
      *  walkthrough (#1011). /migrate/* is a search landing page — this is the
      *  only ungated `landing_cta_clicked` ask on it, and it says out loud that
      *  bringing the old records over is optional and lives in settings. */
+    rollbackNote: string
     primaryCta: {
+      localNote: string
+      localNoteScreenshot: string
       title: string
       body: string
       /** Primary button → sign-in with `?from=<source>` query. */
@@ -3163,11 +3185,12 @@ export type Translations = {
     comparisonText: Record<import('@/lib/migrate/sources').ComparisonTextKey, string>
     /** HowToStep `name` in the HowTo JSON-LD (not rendered). Contains `{n}`. */
     howToStepName: string
-    /** Closing trust block — narrative + 3 items, mounted between
+    /** Closing trust block — narrative + 4 items, mounted between
      *  steps and footer on every /migrate/<source> page (#578). */
     trust: {
       heading: string
       items: readonly [
+        { title: string; body: string },
         { title: string; body: string },
         { title: string; body: string },
         { title: string; body: string },
@@ -3623,6 +3646,8 @@ export type Translations = {
       import_batch_id_invalid: string
       import_batch_not_found: string
       import_rollback_forbidden: string
+      import_rollback_expired: string
+      import_rollback_chapter_closed: string
       import_already_rolled_back: string
       invoice_mof_code_invalid: string
       invoice_mof_unavailable: string
@@ -3997,6 +4022,7 @@ export const zhTW: Translations = {
       reviewReturn: '回到回顧',
       reviewEmpty: '記滿一個月後會在這裡',
       reviewAriaLatest: '月回顧：打開{month}的回顧',
+      reviewAriaLatestNew: '月回顧：有新的回顧，打開{month}的回顧',
       reviewAriaIndex: '月回顧：打開回顧列表',
       tripTitle: '旅行',
       tripEmpty: '開始一趟旅行帳',
@@ -4805,14 +4831,16 @@ export const zhTW: Translations = {
     },
     import: {
       navLabel: '從其他 app 匯入',
-      navSecondary: '把過去的紀錄帶過來',
+      navSecondary: '舊紀錄搬家與匯入歷史',
       pageTitle: '從其他 app 匯入',
       pageSubtitle: '把過往的記錄一起帶進來',
       back: '返回設定',
       stepLabel: '第 {current} / {total} 步',
+      historyLink: '查看匯入歷史',
       step1: {
-        title: '選擇來源並上傳檔案',
-        subtitle: '檔案會在這台裝置上解析，原始資料不會上傳',
+        title: '選擇來源和檔案',
+        subtitle: '原始檔在這台裝置的瀏覽器解析；按下確認前，不會寫入帳本。',
+        rollbackNote: '匯入後 24 小時內，可從匯入歷史整批復原。',
         sourceLabel: '匯出來源',
         sources: {
           honeydue: 'Honeydue',
@@ -4829,7 +4857,7 @@ export const zhTW: Translations = {
         fileSelected: '已選：{name}',
         summary: '共 {total} 筆 · 有效 {valid} 筆 · 失敗 {invalid} 筆',
         sourceDetected: '偵測到來源：{source}',
-        invalidNote: '略過的列會留在錯誤紀錄裡，之後可以再看。',
+        invalidNote: '有問題的列會略過，不會匯入。',
         retryCta: '換一個檔案',
         parseError: '解析失敗，請確認檔案格式或換一個檔案重試',
       },
@@ -4856,6 +4884,9 @@ export const zhTW: Translations = {
         soloHint: '單人狀態下固定為「全部我的」',
       },
       step4: {
+        writeNotice: '按下確認後，整理後的資料才會送出並寫入帳本。',
+        rollbackNote: '這批匯入後 24 小時內，可從匯入歷史整批復原。限目前章節。',
+        soloNote: '伴侶加入後會開新章節，這批就不能復原了。',
         title: '預覽並確認',
         subtitle: '先看一下前幾筆，沒問題就把它們留下來',
         tableHeader: {
@@ -4876,14 +4907,25 @@ export const zhTW: Translations = {
       result: {
         successHeading: '匯入完成',
         successBody: { one: '已寫入 {count} 筆紀錄', other: '已寫入 {count} 筆紀錄' },
-        rollbackHint: '24 小時內可一鍵復原這次匯入',
-        rollbackCta: '復原這次匯入',
-        rollbackConfirm: '確定要復原嗎？所有這次匯入的紀錄會一起撤回',
+        rollbackHint: '{deadline} 前可整批復原',
+        rollbackCta: '整批復原',
+        returnHint: '之後要復原：設定 → 從其他 app 匯入 → 匯入歷史',
         rollbacking: '復原中…',
         doneCta: '回到設定',
       },
+      rollbackSummary: {
+        title: '整批復原這次匯入？',
+        fileName: '檔案：{fileName}',
+        importedAt: '匯入時間：{importedAt}',
+        importedCount: { one: '當時入帳：{count} 筆', other: '當時入帳：{count} 筆' },
+        dateRange: '交易日期：{start} 至 {end}',
+        dateSingle: '交易日期：{start}',
+        deadline: '復原期限：{deadline}',
+        impact: { one: '現在會移除：這批仍在帳本裡的 {remaining} 筆，餘額會重新計算。', other: '現在會移除：這批仍在帳本裡的 {remaining} 筆，餘額會重新計算。' },
+        done: '已整批復原',
+      },
       history: {
-        title: '最近的匯入',
+        title: '匯入歷史',
         empty: '還沒有匯入過任何資料',
         rolledBack: '已復原',
         completed: '已完成',
@@ -5167,7 +5209,7 @@ export const zhTW: Translations = {
 
   onboarding: {
     heading: 'Futari 的五個想法',
-    skip: '跳過',
+    skip: '直接開始使用',
     next: '繼續',
     start: '開始記第一筆',
     progress: '第 {current} 張，共 {total} 張',
@@ -5243,9 +5285,12 @@ export const zhTW: Translations = {
     copied: '連結已複製',
   },
 
-  testerFeedback: {
-    title: '給我們回饋',
-    hint: '在 Play 商店留下只有我們看得到的回饋',
+  appFeedback: {
+    feedbackTitle: '意見回饋與許願',
+    rateAppStore: '到 App Store 評分',
+    ratePlay: '到 Google Play 評分',
+    copy: '複製',
+    noMailHint: '尚未設定郵件 App。請複製這個地址，再自行寄出。',
   },
 
   currencyPage: {
@@ -6098,13 +6143,16 @@ export const zhTW: Translations = {
     cta: {
       button: '建立帳號，把這些搬進來',
       hint: '建立完帳號再把這份 CSV 匯入，原本記過的不用再記一次。',
-      privacyNote: '預覽只在你的瀏覽器跑，沒有東西被傳出去。',
+      privacyNote: '預覽在你的瀏覽器裡跑，CSV 內容不會上傳。',
     },
     primaryCta: {
+      localNote: 'CSV 在你的瀏覽器裡預覽，這一步不會上傳檔案。',
+      localNoteScreenshot: '整理好的 CSV 交給 Futari 後，在瀏覽器裡預覽，這一步不會上傳檔案。',
       title: '不搬舊帳，也可以先記今天',
       body: '舊紀錄想搬再搬，登入後在設定裡隨時可以匯入。先記下今天這一筆，也是一個開頭。',
       button: '建立 Futari 帳號',
     },
+    rollbackNote: '匯入後 24 小時內，可整批復原。',
     sources: {
       unknown: '其他',
     },
@@ -6198,6 +6246,10 @@ export const zhTW: Translations = {
           title: '免費長期使用',
           body: '核心記帳永遠免費，不靠廣告或拍賣資料生活。',
         },
+        {
+          title: '匯錯了，可以整批復原',
+          body: '匯入後 24 小時內，到「設定 → 從其他 app 匯入 → 匯入歷史」操作。限目前章節（伴侶加入或離開會開新章節）。',
+        },
       ],
     },
     footerTrust: '只開放給你們倆 · 資料只屬於你們兩個',
@@ -6231,7 +6283,7 @@ export const zhTW: Translations = {
         },
         manebo: {
           name: 'Manebo',
-          description: '台灣熱門的情侶記帳 App，匯出 CSV 帶過來。',
+          description: '日本開發的情侶記帳 App，匯出 CSV 帶過來。',
         },
         'simple-daily-money': {
           name: '簡單記帳',
@@ -6509,7 +6561,7 @@ export const zhTW: Translations = {
         faq: [
           {
             question: '搬過來之後，AndroMoney 要留著嗎？',
-            answer: '匯入是複製，不會動到 AndroMoney 裡的資料。CSV 先留一份，等兩個人都記順手了，再決定要不要刪掉原本的 App。匯入後 24 小時內，也可以一鍵復原整批。',
+            answer: '匯入是複製，不會動到 AndroMoney 裡的資料。CSV 先留一份，等兩個人都記順手了，再決定要不要刪掉原本的 App。匯入後 24 小時內、仍在同一章節時，也可以整批復原。',
           },
           {
             question: '匯入 AndroMoney 的 CSV 要付費嗎？',
@@ -6563,7 +6615,7 @@ export const zhTW: Translations = {
           },
           {
             question: '匯錯了可以重來嗎？',
-            answer: '可以。匯入完成後 24 小時內能一鍵復原整批，不會留下半份資料，也不會動到 Mobills 裡的原始記錄。',
+            answer: '可以。匯入後 24 小時內、仍在同一章節時，能整批復原。Mobills 裡的原始記錄不受影響。',
           },
           {
             question: 'Mobills 的進階功能要訂閱，搬過來也要嗎？',
@@ -6613,7 +6665,7 @@ export const zhTW: Translations = {
           },
           {
             question: '匯入後還能修改嗎？',
-            answer: '可以。匯入的記錄和手動記的一樣，能逐筆修改；整批復原則只有 24 小時內可用，所以匯入後建議先翻一遍。',
+            answer: '可以。匯入的記錄和手動記的一樣，能逐筆修改。匯入後 24 小時內、仍在同一章節時，也可以整批復原，改過的紀錄會一起移除。',
           },
           {
             question: 'Futari 這邊的匯入要付費嗎？',
@@ -6937,8 +6989,8 @@ export const zhTW: Translations = {
 
   seo: {
     landing: {
-      title: '伴侶共享記帳 App｜Futari · 兩個人，一本帳',
-      description: 'Futari 是為夫妻、情侶設計的共同記帳 App，iPhone、Android 和網頁版都能用。兩個人一起記帳、自動分攤花費、AA 結算，從日常開銷到旅行、愛車與資產，看見兩個人的生活全貌。',
+      title: '情侶記帳，共享帳本與自動分攤｜Futari 伴侶記帳 App',
+      description: '情侶記帳用 Futari：兩個人一本共享帳本，花費自動分攤、AA 結算。伴侶、夫妻的雙人記帳都適用，iPhone、Android 和網頁版都能用。',
       ogDescription: 'Futari 是為夫妻、伴侶設計的共同帳本——一起記帳、自動分攤、AA 結算，看見兩個人的生活全貌。',
     },
     signIn: {
@@ -6997,8 +7049,8 @@ export const zhTW: Translations = {
         ogDescription: 'Manebo 用戶的下一站：匯出 CSV，搬進 Futari 情侶共同記帳。',
       },
       'simple-daily-money': {
-        title: '簡單記帳買了永久 VIP，搬家會浪費嗎？｜Futari 免費雙人記帳',
-        description: '買過的 VIP 留在簡單記帳，記錄可以帶走：截圖請 ChatGPT 整理成 CSV，免費搬進 Futari。記帳、雙人分攤、同步、匯出都不用另外解鎖，兩個人都能記、都能改。',
+        title: '簡單記帳永久 VIP 換 App 帶不走，記錄帶得走｜Futari',
+        description: '永久 VIP 不能轉到其他 App，記帳記錄可以帶走。不必先買 VIP 匯出，截圖請 ChatGPT 整理成 CSV，就能搬進目前完全免費的 Futari。',
         ogDescription: '簡單記帳用戶搬家指南：截圖→ChatGPT→CSV，搬進 Futari 雙人記帳。',
       },
       'fortune-city': {
@@ -7875,6 +7927,8 @@ export const zhTW: Translations = {
       import_batch_id_invalid: '批次 ID 不正確',
       import_batch_not_found: '找不到匯入紀錄',
       import_rollback_forbidden: '無權限復原這次匯入',
+      import_rollback_expired: '超過 24 小時，這批不能復原了',
+      import_rollback_chapter_closed: '帳本已進入新章節，這批不能復原了',
       import_already_rolled_back: '這次匯入已經復原過',
       invoice_mof_code_invalid: '條碼或驗證碼有誤，請確認',
       invoice_mof_unavailable: '服務暫時無法使用，稍後再試',

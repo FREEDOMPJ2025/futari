@@ -22,6 +22,8 @@ describe('MigratePrimaryCta', () => {
         title={copy.title}
         body={copy.body}
         button={copy.button}
+        localNote={copy.localNoteScreenshot}
+        rollbackNote={zhTW.migrate.rollbackNote}
         signInHref="/zh-TW/sign-in"
         source="simple-daily-money"
       />,
@@ -33,6 +35,12 @@ describe('MigratePrimaryCta', () => {
     expect(screen.getByText(copy.button).closest('a')!.getAttribute('href')).toBe(
       '/zh-TW/sign-in?from=simple-daily-money',
     )
+  })
+
+  it('shows local preview and rollback notes under the sign-in CTA', () => {
+    renderCta()
+    expect(screen.getByText(copy.localNoteScreenshot)).toBeVisible()
+    expect(screen.getByText(zhTW.migrate.rollbackNote)).toBeVisible()
   })
 
   it('fires landing_cta_clicked — the page had no ungated emitter before', () => {

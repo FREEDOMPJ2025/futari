@@ -232,7 +232,7 @@ describe('editFuelLog', () => {
     queueDbResult([{ id: 'epoch-current' }])           // chapter lock
     queueDbResult([GROUP])                             // members read under the lock
     queueDbResult([{ id: 'fuel-log-id' }])             // UPDATE fuelLogs .returning
-    queueDbResult([{ id: 'old-txn-id' }])              // UPDATE old txn .returning
+    queueDbResult([{ importBatchId: 'import-1' }])     // UPDATE old txn .returning
     queueDbResult([{ id: 'new-txn-id' }])              // INSERT new txn .returning
     queueDbResult([])                                  // recalc UPDATE
     queueDbResult([])                                  // recalc UPDATE delta (extra safety)
@@ -263,6 +263,7 @@ describe('editFuelLog', () => {
     expect(newTxnPayload).toMatchObject({
       groupId: 'grp-1',
       assetId: 'asset-1',
+      importBatchId: 'import-1',
       fuelLogId: 'fuel-log-id',  // FK carried over (Phase 1 editTransaction pattern)
       amount: 1500,
       paidBy: 'user-a',

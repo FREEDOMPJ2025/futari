@@ -48,7 +48,7 @@ afterEach(() => {
   else process.env.TZ = originalTz
 })
 beforeEach(() => {
-  importCsvBatch.mockReset().mockResolvedValue({ ok: true, data: { batchId: 'b', importedCount: 2, errorCount: 0 } })
+  importCsvBatch.mockReset().mockResolvedValue({ ok: true, data: { batchId: 'b', rollbackDeadline: 1796832000000, importedCount: 2, errorCount: 0 } })
 })
 
 function wrapper(children: ReactNode) {
@@ -61,7 +61,7 @@ describe.each(ZONES)('import wizard dates in %s (#1793)', (zone, offset) => {
     expect(new Date(2026, 8, 15).getTimezoneOffset()).toBe(offset)
 
     const { container } = render(wrapper(
-      <ImportContent viewer={{ id: 'a', displayName: 'A' }} partner={{ id: 'b', displayName: 'B' }} viewerIsMemberA history={[]} />,
+      <ImportContent viewer={{ id: 'a', displayName: 'A' }} partner={{ id: 'b', displayName: 'B' }} hasPartner viewerIsMemberA history={[]} />,
     ))
     const input = container.querySelector<HTMLInputElement>('input[type="file"]')!
     fireEvent.change(input, { target: { files: [new File([CSV], 'honeydue.csv', { type: 'text/csv' })] } })

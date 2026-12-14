@@ -203,24 +203,8 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
                 letterSpacing: '-1.5px',
               }}
             >
-              {/* mobile: tagline scaled up to carry the fold as the sole
-                  visual main character (brief #832 phase 1). The 2-line
-                  block at this size visually outweighs the wordmark above
-                  even though per-character it's smaller; lh 1.15 keeps
-                  the block tight, letter-spacing -1px tightens CJK rhythm. */}
               <span
-                className="cjk-h cjk-d ph md:hidden block text-display-tagline font-normal leading-[1.15]"
-                style={{
-                  letterSpacing: '-1px',
-                }}
-                dangerouslySetInnerHTML={{ __html: phraseHtml(t.taglineHtml) }}
-              />
-              {/* desktop: tagline as the giant headline */}
-              <span
-                className="cjk-h cjk-d ph hidden md:inline text-display-tagline-lg"
-                style={{
-                  letterSpacing: '-3.5px',
-                }}
+                className="cjk-h cjk-d ph block text-display-tagline font-normal leading-[1.15] tracking-[-1px] md:inline md:text-display-tagline-lg md:font-medium md:leading-[1] md:tracking-[-3.5px]"
                 dangerouslySetInnerHTML={{ __html: phraseHtml(t.taglineHtml) }}
               />
             </h1>

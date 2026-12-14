@@ -7,8 +7,9 @@ describe('mock harness smoke test', () => {
   it('queueDbResult feeds back through .limit', async () => {
     resetDbMocks()
     queueDbResult([{ id: 'foo' }])
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const result = await (mockDb.select() as any).from('whatever').where('x').limit(1)
+    const result = await (mockDb.select() as {
+      from(table: string): { where(condition: string): { limit(count: number): Promise<unknown[]> } }
+    }).from('whatever').where('x').limit(1)
     expect(result).toEqual([{ id: 'foo' }])
   })
   it('setMockUser stores the user', () => {
@@ -19,10 +20,10 @@ describe('mock harness smoke test', () => {
   it('transaction wrapper just calls the callback', async () => {
     resetDbMocks()
     queueDbResult([{ id: 'tx-1' }])
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const result = await mockDb.transaction(async (tx: any) => {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (tx as any).insert().values({}).returning()
+    const result = await mockDb.transaction(async (tx) => {
+      return (tx as {
+        insert(): { values(row: Record<string, unknown>): { returning(): Promise<unknown[]> } }
+      }).insert().values({}).returning()
     })
     expect(result).toEqual([{ id: 'tx-1' }])
   })

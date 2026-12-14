@@ -78,7 +78,7 @@ const { createTrip, endTrip, softDeleteTrip } = await import('@/actions/trip')
 const { setRate } = await import('@/actions/currency')
 const { createTransaction } = await import('@/actions/transaction')
 const { getTripById, hasActiveTrip } = await import('@/lib/db/queries/trips')
-const { eq, inArray, isNull } = await import('drizzle-orm')
+const { eq, inArray } = await import('drizzle-orm')
 const { unwrapAction } = await import('@/lib/action-errors')
 
 beforeAll(() => {

@@ -74,7 +74,7 @@ const {
   trips,
 } = await import('@/lib/db/schema')
 const { createTransaction, editTransaction } = await import('@/actions/transaction')
-const { eq, inArray, isNull, and } = await import('drizzle-orm')
+const { eq, inArray } = await import('drizzle-orm')
 const { unwrapAction } = await import('@/lib/action-errors')
 
 beforeAll(() => {

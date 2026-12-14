@@ -1,6 +1,6 @@
 {
   "name": "futari",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "private": true,
   "engines": {
     "node": "26.x"
@@ -12,7 +12,7 @@
     "build": "next build --webpack",
     "analyze": "ANALYZE=true next build --webpack",
     "start": "next start",
-    "lint": "eslint",
+    "lint": "eslint --max-warnings 0",
     "test": "vitest",
     "test:run": "vitest run",
     "test:ci": "vitest run --config vitest.config.ci.ts",

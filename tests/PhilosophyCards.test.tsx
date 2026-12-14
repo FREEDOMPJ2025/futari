@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { track } from '@/lib/analytics/track'
 import { render, screen, fireEvent } from '@testing-library/react'
 import PhilosophyCards from '@/app/onboarding/PhilosophyCards'
 import { zhTW } from '@/lib/i18n/locales/zh-TW'
@@ -15,10 +16,12 @@ const { push, router } = vi.hoisted(() => {
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
 }))
+vi.mock('@/lib/analytics/track', () => ({ track: vi.fn() }))
 
 beforeEach(() => {
   localStorage.clear()
   push.mockClear()
+  vi.mocked(track).mockClear()
 })
 
 describe('PhilosophyCards (#1163 / #1165)', () => {
@@ -29,10 +32,11 @@ describe('PhilosophyCards (#1163 / #1165)', () => {
     expect(screen.queryByText(/誰花得比較多/)).not.toBeInTheDocument()
   })
 
-  it('keeps the decorative › out of the skip button name', () => {
+  it('has no top-right skip: the only skip is the secondary button, with the #1829 label', () => {
     render(<PhilosophyCards copy={en.onboarding} />)
-    const skip = screen.getByRole('button', { name: 'Skip' })
-    expect(skip).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Skip' })).not.toBeInTheDocument()
+    expect(screen.getAllByRole('button')).toHaveLength(2)
+    expect(screen.getByRole('button', { name: 'Skip to setup' })).toBeInTheDocument()
   })
 
   it('moves focus to the new heading and announces progress when a card changes', () => {
@@ -57,6 +61,43 @@ describe('PhilosophyCards (#1163 / #1165)', () => {
     for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: ja.onboarding.next }))
     fireEvent.click(screen.getByRole('button', { name: ja.onboarding.start }))
     expect(push).toHaveBeenCalledWith('/setup')
+  })
+})
+
+describe('skip path (#1829)', () => {
+  it.each([0, 1, 2, 3])('card %i: 直接開始使用 goes to /setup, marks seen, records the entry', (n) => {
+    render(<PhilosophyCards copy={en.onboarding} />)
+    for (let i = 0; i < n; i++) fireEvent.click(screen.getByRole('button', { name: en.onboarding.next }))
+    fireEvent.click(screen.getByRole('button', { name: en.onboarding.skip }))
+    expect(push).toHaveBeenCalledWith('/setup')
+    expect(localStorage.getItem('oikos_philosophy_seen')).toBe('true')
+    expect(track).toHaveBeenCalledWith('onboarding_cards_exited', { entry: 'skip', card: n + 1 })
+  })
+
+  it('the last card has the start button only, and it records entry=start', () => {
+    render(<PhilosophyCards copy={en.onboarding} />)
+    for (let i = 0; i < 4; i++) fireEvent.click(screen.getByRole('button', { name: en.onboarding.next }))
+    expect(screen.queryByRole('button', { name: en.onboarding.skip })).not.toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: en.onboarding.start }))
+    expect(push).toHaveBeenCalledWith('/setup')
+    expect(localStorage.getItem('oikos_philosophy_seen')).toBe('true')
+    expect(track).toHaveBeenCalledWith('onboarding_cards_exited', { entry: 'start', card: 5 })
+  })
+
+  it('stays pressable straight after 繼續 (controls are not part of the sliding card)', () => {
+    render(<PhilosophyCards copy={zhTW.onboarding} />)
+    const skip = screen.getByRole('button', { name: '直接開始使用' })
+    fireEvent.click(screen.getByRole('button', { name: '繼續' }))
+    expect(screen.getByRole('button', { name: '直接開始使用' })).toBe(skip)
+    fireEvent.click(skip)
+    expect(push).toHaveBeenCalledWith('/setup')
+  })
+
+  it('onboarding.skip is verbatim in all four locales', () => {
+    expect(zhTW.onboarding.skip).toBe('直接開始使用')
+    expect(zhCN.onboarding.skip).toBe('直接开始使用')
+    expect(en.onboarding.skip).toBe('Skip to setup')
+    expect(ja.onboarding.skip).toBe('すぐに使い始める')
   })
 })
 

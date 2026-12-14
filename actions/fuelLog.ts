@@ -225,7 +225,7 @@ export const editFuelLog = action(async (input: EditFuelLogInput): Promise<{ id:
         eq(cashTransactions.groupId, group.id),
         isNull(cashTransactions.deletedAt),
       ))
-      .returning({ id: cashTransactions.id })
+      .returning({ importBatchId: cashTransactions.importBatchId })
     if (deleted.length === 0) throw actionError('fuel_transaction_not_found')
 
     const [newTxn] = await tx
@@ -234,6 +234,7 @@ export const editFuelLog = action(async (input: EditFuelLogInput): Promise<{ id:
         groupId: group.id,
         assetId: validated.assetId,
         fuelLogId: input.id,  // carry the FK over from the old txn
+        importBatchId: deleted[0].importBatchId ?? null,
         paidBy: validated.paidBy,
         amount: validated.cost,
         splitType: validated.splitType,

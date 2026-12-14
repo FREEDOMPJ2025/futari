@@ -172,7 +172,7 @@ for (const k of ['ENCRYPTION_KEY', 'ENCRYPTION_KEYS', 'ENCRYPTION_WRITE_KID']) {
 
 const { db } = await import('@/lib/db/client')
 const S = await import('@/lib/db/schema')
-const { and, eq, inArray, or } = await import('drizzle-orm')
+const { eq, inArray, or } = await import('drizzle-orm')
 const { encrypt, decrypt, aadFor } = await import('@/lib/crypto')
 const { convertViaSnapshot, validateTripCurrencySnapshot } = await import('@/lib/trip-currency')
 const { buildTripSummaries } = await import('@/lib/tripSummary')

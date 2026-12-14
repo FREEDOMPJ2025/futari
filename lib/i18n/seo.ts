@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import { isMigrateNoindex } from '@/lib/migrate/indexing'
 import { DEFAULT_LOCALE, SUPPORTED_LOCALES, type Locale } from './locales-meta'
 import { localizedHref } from './path'
 
@@ -9,13 +10,17 @@ export const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://futari.southe
  * `path` is the unlocalized path: '/', '/sign-in', '/terms', '/privacy'.
  */
 export function buildAlternates(path: string, currentLocale: Locale): Metadata['alternates'] {
+  const canonical = `${APP_URL}${localizedHref(path, currentLocale)}`
+  if (isMigrateNoindex(path, currentLocale)) return { canonical }
+
   const languages: Record<string, string> = {}
   for (const locale of SUPPORTED_LOCALES) {
+    if (isMigrateNoindex(path, locale)) continue
     languages[locale] = `${APP_URL}${localizedHref(path, locale)}`
   }
   languages['x-default'] = `${APP_URL}${localizedHref(path, DEFAULT_LOCALE)}`
   return {
-    canonical: `${APP_URL}${localizedHref(path, currentLocale)}`,
+    canonical,
     languages,
   }
 }

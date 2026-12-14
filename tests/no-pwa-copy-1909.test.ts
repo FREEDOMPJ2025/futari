@@ -30,8 +30,13 @@ describe('no "PWA" in user-facing copy (#1909)', () => {
     }
   })
 
-  it('zh-TW and zh-CN landing titles lead with the keyword (Ray 11-04, option A)', () => {
-    expect(dictionaries['zh-TW'].seo.landing.title).toBe('伴侶共享記帳 App｜Futari · 兩個人，一本帳')
+  // Approved zh-TW home page SEO copy (#1932, option A), verbatim.
+  it('zh-TW landing title and description are the approved #1932 sentences (verbatim)', () => {
+    expect(dictionaries['zh-TW'].seo.landing.title).toBe('情侶記帳，共享帳本與自動分攤｜Futari 伴侶記帳 App')
+    expect(dictionaries['zh-TW'].seo.landing.description).toBe('情侶記帳用 Futari：兩個人一本共享帳本，花費自動分攤、AA 結算。伴侶、夫妻的雙人記帳都適用，iPhone、Android 和網頁版都能用。')
+  })
+
+  it('zh-CN landing title leads with the keyword (Ray 11-04, option A)', () => {
     expect(dictionaries['zh-CN'].seo.landing.title).toBe('情侣共享记账 App｜Futari · 两个人，一本账')
   })
 

@@ -131,7 +131,7 @@ describe('record_created — one emit per record path', () => {
 
   it('import: ONE event per import with count, not one per row', async () => {
     queueDbResult([GROUP]); queueDbResult([OPEN_EPOCH])
-    queueDbResult([{ id: 'batch-1' }])
+    queueDbResult([{ id: 'batch-1', createdAt: new Date() }])
     const row = { type: 'expense' as const, amount: 100, date: '2026-01-15', category: 'dining', description: '便利商店', paidBy: 'a' as const, splitType: 'all_mine' as const }
     await importCsvBatch({
       source: 'futari_generic' as never, fileName: 'a.csv', totalRows: 3,
@@ -144,7 +144,7 @@ describe('record_created — one emit per record path', () => {
   })
 
   it('import: an income-only import is not a record', async () => {
-    queueDbResult([GROUP]); queueDbResult([OPEN_EPOCH]); queueDbResult([{ id: 'batch-1' }])
+    queueDbResult([GROUP]); queueDbResult([OPEN_EPOCH]); queueDbResult([{ id: 'batch-1', createdAt: new Date() }])
     await importCsvBatch({
       source: 'futari_generic' as never, fileName: 'a.csv', totalRows: 1,
       rows: [{ type: 'income', amount: 100, date: '2026-01-15', category: 'salary', description: '薪水', paidBy: 'a', splitType: 'all_mine' }], errors: [],
