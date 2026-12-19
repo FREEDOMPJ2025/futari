@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { BottomNav } from '@/app/(dashboard)/_components/BottomNav'
 import { TransactionFeed } from '@/app/(dashboard)/_components/TransactionFeed'
 import { AddSheet, type AddSheetInitial } from '@/app/(dashboard)/dashboard/_components/AddSheet'
+import type { AddSheetCreateEntry } from '@/lib/analytics/addSheet'
 import { AssetSheet, type AssetSheetInitial } from '@/app/(dashboard)/assets/_components/AssetSheet'
 import { AibutsuHeader, type SiblingChip } from './AibutsuHeader'
 import { SectionHeader, InfoCard, InfoRow, MoneyLine } from './aibutsu-ui'
@@ -61,6 +62,7 @@ export function TemplateAssetDetailClient({
   const ts = t.assetTemplate
   const { isPast } = useMember()
   const [addOpen, setAddOpen] = useState(false)
+  const [addEntry, setAddEntry] = useState<AddSheetCreateEntry>('fab')
   const [editOpen, setEditOpen] = useState(false)
   const [editingTx, setEditingTx] = useState<AddSheetInitial | null>(null)
 
@@ -150,7 +152,7 @@ export function TemplateAssetDetailClient({
         loader={async (cursor) => unwrapAction(await loadMoreTransactionsForAsset(assetId, cursor, pageSize))}
         acceptInsert={(row) => row.assetId === assetId}
         onItemClick={handleTxClick}
-        emptyState={<AibutsuHintCard type="item" onCtaPress={isPast ? undefined : () => setAddOpen(true)} />}
+        emptyState={<AibutsuHintCard type="item" onCtaPress={isPast ? undefined : () => { setAddEntry('aibutsu_hint'); setAddOpen(true) }} />}
         header={(count) => (
           <div className="text-xs tracking-[1.5px] uppercase text-ink-3 font-numeric">
             {pickPlural(locale, count, t.assetDetail.timelineEntries).replace('{count}', String(count))}
@@ -158,8 +160,9 @@ export function TemplateAssetDetailClient({
         )}
       />
 
-      <BottomNav onAddClick={() => setAddOpen(true)} fabVariant="primary" hideFab={isPast} />
+      <BottomNav onAddClick={() => { setAddEntry('fab'); setAddOpen(true) }} fabVariant="primary" hideFab={isPast} />
       <AddSheet
+        entry={addEntry}
         open={addOpen || editingTx !== null}
         onClose={() => { setAddOpen(false); setEditingTx(null) }}
         initial={editingTx ?? undefined}

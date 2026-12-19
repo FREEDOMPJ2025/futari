@@ -41,7 +41,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-_Nothing unreleased yet._
+### 技術變更
+
+- **記一筆的開關事件，改版前先量基線（#1665）**
+  使用者：沒有可見變化。
+  技術：新增 PostHog `add_sheet_opened`（`entry`、`page`、`open_id`）與 `add_sheet_closed`（再加 `saved`、`ms_open`、`had_input`）；只送列舉值、布林與毫秒，不送金額、備註、分類或任何 id，`page` 是路由樣板（`/assets/[id]`）；`tests/add-sheet-tracking-1665.test.tsx` 釘住屬性鍵與每個入口的 `entry`。
 
 ## [1.10.1] - 2026-12-10
 

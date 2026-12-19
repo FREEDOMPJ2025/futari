@@ -436,6 +436,7 @@ export function SavingsView({
       <BottomNav onAddClick={() => setAddOpen(true)} fabVariant="primary" hideFab={isPast} />
 
       <AddSheet
+        entry="fab"
         open={addOpen || editingTx !== null}
         onClose={() => { setAddOpen(false); setEditingTx(null) }}
         initial={editingTx ?? undefined}

@@ -175,7 +175,7 @@ export function Dashboard({
     if (!quickAdd) return
     clearQuickAdd()
     if (isPast || anySheetOpen) return
-    dispatch({ type: 'openModal', modal: { kind: 'add', prefill: quickAdd } })
+    dispatch({ type: 'openModal', modal: { kind: 'add', prefill: quickAdd, entry: 'quick_add' } })
   }, [quickAdd, clearQuickAdd, isPast, anySheetOpen, dispatch])
   const quickAddPrefill = modal.kind === 'add' ? modal.prefill : undefined
 
@@ -473,7 +473,7 @@ export function Dashboard({
           filter={effectiveFilter}
           onItemClick={handleItemClick}
           onAddIncome={() => dispatch({ type: 'openModal', modal: { kind: 'income' } })}
-          onAddTx={() => dispatch({ type: 'openModal', modal: { kind: 'add' } })}
+          onAddTx={() => dispatch({ type: 'openModal', modal: { kind: 'add', entry: 'empty_state' } })}
           // L3 filter row, moved down to head the records it filters (#1851):
           // 「最近紀錄」 left, the 篩選 chip right. Screen order is reading and
           // Tab order, no CSS `order`. Not in solo mode (only one person, no
@@ -491,8 +491,9 @@ export function Dashboard({
           ) : undefined}
         />
       </Suspense>
-      <BottomNav onAddClick={() => dispatch({ type: 'openModal', modal: { kind: addOrIncome } })} hideFab={sheetOpen || isPast} />
+      <BottomNav onAddClick={() => dispatch({ type: 'openModal', modal: addOrIncome === 'add' ? { kind: 'add', entry: 'fab' } : { kind: 'income' } })} hideFab={sheetOpen || isPast} />
       <AddSheet
+        entry={modal.kind === 'add' ? modal.entry : undefined}
         open={modal.kind === 'add' || modal.kind === 'edit-tx' || modal.kind === 'edit-pending-expense' || modal.kind === 'edit-shortcut-pending'}
         onClose={handleClose}
         initial={
