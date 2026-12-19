@@ -39,7 +39,7 @@ export function SavingsHero({ progress, endsAt, startsAt, returnBreakdown, onSet
   const showBreakdown = breakdownParts.length >= 2
 
   return (
-    <div className="px-5 pt-5 pb-6" style={{ background: '#F7F4EE' }}>
+    <div className="px-5 pt-5 pb-6" style={{ background: 'var(--surface-alt)' }}>
       <ProgressBar
         label={ts.heroLabelIn}
         progress={progress.payProgress}
@@ -127,7 +127,7 @@ function ProgressBar({
         </span>
         <div
           className="flex-1 h-2.5 rounded-full overflow-hidden"
-          style={{ background: 'rgba(58,36,25,0.08)' }}
+          style={{ background: 'color-mix(in srgb, var(--ink) 8%, transparent)' }}
         >
           {progress !== null && (
             <div

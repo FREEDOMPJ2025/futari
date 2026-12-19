@@ -128,7 +128,7 @@ export function DescriptionAutocomplete({
             top: '100%',
             background: 'var(--bg)',
             borderBottom: '1px solid var(--hairline)',
-            boxShadow: '0 8px 18px rgba(31,27,22,0.08)',
+            boxShadow: 'var(--shadow-pop)',
           }}
         >
           {filtered.map((s, i) => {

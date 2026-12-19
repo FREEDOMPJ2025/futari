@@ -18,8 +18,8 @@ export function MaturingSoonPrompt({ maturityDate, onClick }: Props) {
       onClick={onClick}
       className="mx-4 mt-3 w-[calc(100%-2rem)] rounded-2xl px-4 py-3 text-left flex items-center gap-3"
       style={{
-        background: 'rgba(168, 220, 196, 0.18)',
-        border: '1px dashed rgba(168, 220, 196, 0.5)',
+        background: 'color-mix(in srgb, var(--mint) 16%, transparent)',
+        border: '1px dashed color-mix(in srgb, var(--mint) 45%, transparent)',
       }}
     >
       <div className="flex-1">

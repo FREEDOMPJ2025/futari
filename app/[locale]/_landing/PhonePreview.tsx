@@ -182,7 +182,7 @@ export function PhonePreview({ t, scale = 1 }: Props) {
                 key={a.type}
                 className="flex-1 h-9 rounded-[11px] flex items-center justify-center"
                 style={{
-                  background: `color-mix(in srgb, ${a.c} 35%, white)`,
+                  background: `color-mix(in srgb, ${a.c} 35%, var(--surface))`,
                   color: a.c,
                 }}
               >

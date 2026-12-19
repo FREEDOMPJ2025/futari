@@ -14,8 +14,8 @@ const TOTAL = 5
 // `--asset-tint-insurance` sit close to sageSoft, `--accent-soft` close to
 // dawn). Decorative only — no text is ever drawn in either.
 const UNTOKENISED = {
-  sageSoft: '#DDEAD8',
-  dawn: '#F6D9B4',
+  sageSoft: 'var(--saving-soft)',
+  dawn: 'var(--accent-soft)',
 }
 
 // Tones are resolved through static class maps so Tailwind can see every

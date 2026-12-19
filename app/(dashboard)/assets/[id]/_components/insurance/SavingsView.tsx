@@ -36,6 +36,7 @@ import { insuredDisplayName, type InsuranceDetailsView } from '@/lib/insuranceMe
 import type { TxnCursor } from '@/lib/db/queries/transactions'
 import type { RecurringIncomeRuleView } from '@/lib/recurringMemberLink'
 import { unwrapAction } from '@/lib/action-errors'
+import { withAlpha } from '@/lib/colors'
 
 function lookupKindLabel(kind: string | null | undefined, td: Translations['assetDetail']['insurance']): string {
   if (!kind) return ''
@@ -197,7 +198,7 @@ export function SavingsView({
             <AssetSwitcher
               currentAssetId={assetId}
               groups={allInsuranceGroups}
-              triggerBg="rgba(255,255,255,0.55)"
+              triggerBg="color-mix(in srgb, var(--surface) 55%, transparent)"
             >
               <span>{name}</span>
             </AssetSwitcher>
@@ -262,7 +263,7 @@ export function SavingsView({
                   : ''}
             </span>
           </div>
-          <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(58,36,25,0.08)' }}>
+          <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: 'color-mix(in srgb, var(--ink) 8%, transparent)' }}>
             {/* .toFixed(2) — timeProgress is computed from `new Date()` inside */}
             {/* computeSavingsProgress at render time, so SSR and hydration get */}
             {/* slightly different float strings. Round the percent to stabilise. */}
@@ -523,7 +524,7 @@ function RecurringRulesSection({
         {rules.length === 0 ? (
           <div
             className="rounded-2xl px-4 py-5 flex flex-col items-center text-center"
-            style={{ background: P.tint, border: `1px solid ${P.ink}20` }}
+            style={{ background: P.tint, border: `1px solid ${withAlpha(P.ink, 13)}` }}
           >
             <p className="text-sm leading-normal mb-3" style={{ color: P.ink }}>
               {translations.recurringEmptyHint}

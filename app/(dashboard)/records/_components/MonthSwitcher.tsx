@@ -147,7 +147,7 @@ export function MonthSwitcher({ monthKey, minMonthKey = '1970-01', maxMonthKey }
         top: anchor.top,
         background: 'var(--surface)',
         border: '1px solid var(--hairline)',
-        boxShadow: '0 8px 24px color-mix(in srgb, var(--ink) 12%, transparent)',
+        boxShadow: 'var(--shadow-pop)',
       }}
     >
       {/* Year navigation row */}

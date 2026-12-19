@@ -118,7 +118,7 @@ export function BottomNav({ onAddClick, hideFab = false, fabVariant = 'primary',
             bottom: 'calc(8px + env(safe-area-inset-bottom))',
             background: fabBg(fabVariant),
             color: 'var(--on-fill)',
-            boxShadow: '0 8px 22px rgba(31,27,22,0.28), 0 0 0 5px var(--surface)',
+            boxShadow: 'var(--shadow-fab), 0 0 0 5px var(--surface)',
           }}>
           <PlusIcon size={26} />
         </button>
@@ -133,7 +133,7 @@ export function BottomNav({ onAddClick, hideFab = false, fabVariant = 'primary',
             bottom: 'calc(12px + env(safe-area-inset-bottom))',
             background: fabBg(fabVariant),
             color: 'var(--on-fill)',
-            boxShadow: '0 8px 22px rgba(31,27,22,0.28), 0 0 0 5px var(--surface)',
+            boxShadow: 'var(--shadow-fab), 0 0 0 5px var(--surface)',
           }}>
           {fabContent}
         </button>

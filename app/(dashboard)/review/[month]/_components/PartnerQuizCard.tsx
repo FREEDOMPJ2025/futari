@@ -5,17 +5,16 @@ import { useTranslations } from '@/lib/i18n/client'
 import type { PartnerQuizQuestionKey, PartnerQuizStatus } from '@/lib/partnerQuiz'
 
 // bgRevealed / ink / ink2 / accent point at the live tokens they used to
-// duplicate as hex (#1179). bgWaiting / hairline stay literal: their alphas
-// (0.06 / 0.12) have no token equivalent, and swapping in --hairline (0.10)
-// would be a silent visual change.
+// duplicate as hex (#1179). bgWaiting / hairline are ink washes at 6% / 12%,
+// derived from --ink so they follow the theme (#1660).
 const C = {
   bg: 'var(--surface)',
-  bgWaiting: 'rgba(122,88,72,0.06)',
+  bgWaiting: 'color-mix(in srgb, var(--ink) 6%, transparent)',
   bgRevealed: 'var(--bg)',
   ink: 'var(--ink)',
   ink2: 'var(--ink-2)',
   accent: 'var(--accent)',
-  hairline: 'rgba(58,36,25,0.12)',
+  hairline: 'color-mix(in srgb, var(--ink) 12%, transparent)',
 }
 
 export interface PartnerQuizCardProps {

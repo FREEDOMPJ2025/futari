@@ -60,7 +60,7 @@ export function MonthlyReviewBanner({
       <div
         className="relative rounded-card px-5 py-4"
         style={{
-          background: 'linear-gradient(135deg, var(--surface) 0%, rgba(247, 216, 221, 0.4) 100%)',
+          background: 'linear-gradient(135deg, var(--surface) 0%, color-mix(in srgb, var(--cat-6) 30%, transparent) 100%)',
           border: '1px solid var(--hairline)',
         }}
       >

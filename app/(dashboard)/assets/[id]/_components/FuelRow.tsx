@@ -41,8 +41,8 @@ export function FuelRow({ fuelLog, amount, onClick }: FuelRowProps) {
     <button
       type="button"
       onClick={onClick}
-      className="w-full flex items-center gap-3 px-4 py-3 border-b border-[var(--hairline)] last:border-b-0 text-left hover:bg-black/[0.02] transition-colors"
-      style={{ background: 'linear-gradient(90deg, rgba(138,123,90,0.07), transparent 50%)' }}
+      className="w-full flex items-center gap-3 px-4 py-3 border-b border-[var(--hairline)] last:border-b-0 text-left hover:bg-[color-mix(in_srgb,var(--ink)_3%,transparent)] transition-colors"
+      style={{ background: 'linear-gradient(90deg, color-mix(in srgb, var(--cat-4) 10%, transparent), transparent 50%)' }}
     >
       {/* fuel pump icon */}
       <div className="w-9 h-9 rounded-chip bg-[var(--bg-page)] text-[var(--ink-3)] flex items-center justify-center shrink-0">
@@ -61,7 +61,7 @@ export function FuelRow({ fuelLog, amount, onClick }: FuelRowProps) {
               {econ.toFixed(1)} km/L
             </span>
           ) : (
-            <span className="text-xs text-[var(--ink-3)] font-mono bg-[var(--surface-alt,#F5F2EC)] px-1.5 py-px rounded">
+            <span className="text-xs text-[var(--ink-3)] font-mono bg-[var(--surface-alt)] px-1.5 py-px rounded">
               — km/L
             </span>
           )}

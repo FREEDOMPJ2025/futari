@@ -19,7 +19,7 @@ interface Props {
 export function SavingsLedgerTotals({ premiumTotal, returnTotal, baseCurrency, policyCurrency }: Props) {
   const ts = useTranslations().assetDetail.savings
   return (
-    <div className="px-5 pt-5 pb-6" style={{ background: '#F7F4EE' }}>
+    <div className="px-5 pt-5 pb-6" style={{ background: 'var(--surface-alt)' }}>
       <div className="flex flex-col gap-1.5 text-xs tabular-nums text-ink-3 font-numeric">
         <div>
           <span className="text-ink">{formatLedgerAmountSpaced(premiumTotal, baseCurrency)}</span>

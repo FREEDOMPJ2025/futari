@@ -5,7 +5,7 @@ import { useTranslations } from '@/lib/i18n/client'
 
 /** Soft halo background — no global token yet; see RevealScreen.tsx for the
  *  matching surface variant. */
-const SAGE_SOFT = '#DDEAD8'
+const SAGE_SOFT = 'var(--saving-soft)'
 
 export function WaitingScreen({
   partnerName,

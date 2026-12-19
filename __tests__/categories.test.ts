@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { CATEGORIES, getCategory, isValidCategoryId } from '@/lib/categories'
-import { lightenHex } from '@/lib/colors'
+import { categoryHue } from '@/lib/colors'
 
 describe('CATEGORIES', () => {
   it('has exactly 10 entries', () => {
@@ -12,10 +12,10 @@ describe('CATEGORIES', () => {
       expect(c.id).toMatch(/^[a-z]+$/)
       expect(c.label).toBeTruthy()
       expect(c.mono).toBeTruthy()
-      expect(c.color).toMatch(/^#[0-9A-F]{6}$/i)
-      expect(c.tint).toMatch(/^#[0-9A-F]{6}$/i)
-      expect(c.ink).toMatch(/^#[0-9A-F]{6}$/i)
-      expect(c.chart).toMatch(/^#[0-9A-F]{6}$/i)
+      expect(c.color).toMatch(/^var\(--cat-\d+\)$/)
+      expect(c.tint).toMatch(/^(var|color-mix)/)
+      expect(c.ink).toMatch(/^(var|color-mix)/)
+      expect(c.chart).toMatch(/^var\(--cat-\d+\)$/)
     }
   })
 
@@ -25,7 +25,7 @@ describe('CATEGORIES', () => {
   it('derives tint from color and aliases chart = color', () => {
     for (const c of CATEGORIES) {
       expect(c.chart).toBe(c.color)
-      expect(c.tint).toBe(lightenHex(c.color))
+      expect(c.tint).toBe(categoryHue(Number(c.color.match(/\d+/)![0])).tint)
     }
   })
 

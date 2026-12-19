@@ -7,6 +7,8 @@ import { PostHogPageView } from './posthog-pageview'
 import { VercelInsights } from './vercel-insights'
 import { GoogleAnalyticsGate } from './google-analytics'
 import './globals.css'
+import { APPEARANCE_INIT_SCRIPT, THEME_COLOR } from '@/lib/appearance'
+import { AppearanceSync } from '@/components/AppearanceSync'
 // Fraunces is the landing hero typeface. Two weights (400 mobile tagline, 500
 // everything else). Self-hosted from public/fonts/ rather than next/font/google:
 // that loader downloads every woff2 at build time and aborts the build if any
@@ -82,7 +84,12 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#FBEDE0',
+  // Both schemes are declared so the first paint matches the OS before any
+  // script runs; APPEARANCE_INIT_SCRIPT overrides them for a forced choice.
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: THEME_COLOR.light },
+    { media: '(prefers-color-scheme: dark)', color: THEME_COLOR.dark },
+  ],
   width: 'device-width',
   initialScale: 1,
   // viewport-fit=cover lets env(safe-area-inset-*) resolve to real values on
@@ -105,6 +112,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // 只影響 <html> 這一層自己的屬性，不會蓋掉子樹的 hydration mismatch 偵測。
     <html lang={locale} className="font-fraunces" suppressHydrationWarning>
       <head>
+        {/* Light / dark before first paint (#1660); see lib/appearance.ts. */}
+        <script dangerouslySetInnerHTML={{ __html: APPEARANCE_INIT_SCRIPT }} />
         {/* application-name lets Google Search Console and OS install prompts
             associate this PWA with the "雙人記帳" category rather than just
             the brand name "Futari", disambiguating from same-named apps. (#845) */}
@@ -124,6 +133,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             were dead weight. (#921 / #978) */}
       </head>
       <body className="antialiased">
+        <AppearanceSync />
         <InAppBrowserGuardLazy strings={t.inAppBrowser} />
         <PostHogProvider>
           <PostHogPageView />

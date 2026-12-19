@@ -8,6 +8,7 @@ import { useBaseCurrency } from '@/app/(dashboard)/_components/MemberContext'
 import { currencySymbol } from '@/lib/currency'
 import { describeError } from '@/lib/errors'
 import { unwrapAction, type ActionResult } from '@/lib/action-errors'
+import { withAlpha } from '@/lib/colors'
 
 export interface PendingCardProps {
   /** Resolved category — supplies the icon monogram and the tint/ink colors. */
@@ -119,7 +120,7 @@ export function PendingCard({
         className="rounded-2xl p-4 transition-opacity duration-700"
         style={{
           background: `linear-gradient(135deg, ${cat.tint}${gradientAlpha}, transparent)`,
-          border: `1px solid ${cat.ink}20`,
+          border: `1px solid ${withAlpha(cat.ink, 13)}`,
           opacity: fading ? 0 : 1,
         }}
       >
@@ -182,7 +183,7 @@ export function PendingCard({
               ? `relative rounded-full px-4 py-2 text-[var(--fs-sm)] before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] ${secondaryDisabledClass}`
               : `relative flex-1 rounded-full py-2 text-[var(--fs-sm)] before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] ${primaryDisabledClass}`}
             style={onConfirm
-              ? { border: `1px solid ${cat.ink}40`, color: 'var(--ink-2)', background: 'transparent' }
+              ? { border: `1px solid ${withAlpha(cat.ink, 25)}`, color: 'var(--ink-2)', background: 'transparent' }
               : { background: 'var(--btn-primary-bg)', color: 'var(--btn-primary-text)' }}
           >
             {editLabel}

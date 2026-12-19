@@ -11,7 +11,7 @@ export function CardAssets({ snapshot }: { snapshot: ClientReviewSnapshot }) {
   const tr = t.monthlyReview
   const breakdown = snapshot.assetBreakdown
 
-  const tint = '#EFE3D0'
+  const tint = 'var(--surface-alt)'
   const max = Math.max(...breakdown.map((r) => r.total), 1)
 
   return (

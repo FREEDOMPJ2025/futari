@@ -313,14 +313,16 @@ export function KofiWidget({
     const isMobileViewport = window.matchMedia(KOFI_MOBILE_MEDIA_QUERY).matches
     // #1525: brand-page placement is icon-only at every width (see above).
     const iconOnly = isMobileViewport || !!revealAfterId
+    const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark'
 
     window.kofiWidgetOverlay.draw(KOFI_USERNAME, {
       'type': 'floating-chat',
       'floating-chat.donateButton.text': iconOnly ? '' : buttonText,
-      // --color-warm-base (#FBEDE0) / --ink (#322B23) — keep the lamp warm,
-      // not Ko-fi default cobalt which collides with the brand palette.
-      'floating-chat.donateButton.background-color': '#FBEDE0',
-      'floating-chat.donateButton.text-color': '#322B23',
+      // Ko-fi draws this in its own iframe, so it cannot read our CSS variables:
+      // pass the kit's surface / ink for the theme on screen right now (#1660).
+      // Picked at draw time, so a theme switch after load does not recolour it.
+      'floating-chat.donateButton.background-color': isDarkTheme ? '#232220' : '#FFFCF6',
+      'floating-chat.donateButton.text-color': isDarkTheme ? '#F4EFE6' : '#161616',
     })
 
     // #1304: wire the GA click listener now — by the time draw() returns,
