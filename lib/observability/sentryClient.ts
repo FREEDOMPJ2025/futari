@@ -6,6 +6,7 @@ import {
   scrubSentryEvent,
   scrubSentryLog,
   scrubSentrySpan,
+  sentryScrubIntegration,
 } from '@/lib/observability/sentryScrub'
 
 // Client Sentry init. Evaluating this module IS the init — it is only ever
@@ -25,7 +26,10 @@ Sentry.init({
   // Send structured logs to Sentry → Logs. consoleLoggingIntegration forwards
   // console.error/warn so existing logging shows up without Sentry.logger calls.
   enableLogs: true,
-  integrations: [Sentry.consoleLoggingIntegration({ levels: ['error', 'warn'] })],
+  integrations: [
+    Sentry.consoleLoggingIntegration({ levels: ['error', 'warn'] }),
+    sentryScrubIntegration(),
+  ],
   // #1274 — every payload the SDK sends goes through the shared scrub:
   // invite tokens and ledger filter values out of URLs, cookies / headers /
   // client IPs removed. Transactions skip `beforeSend`, so each hook is

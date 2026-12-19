@@ -20,7 +20,10 @@
  *   every child span's `data` / `description` carry the raw URL;
  * - breadcrumbs: navigation `data.from` / `data.to`, fetch / xhr `data.url`;
  * - logs (`enableLogs` + `consoleLoggingIntegration`): whatever text was passed
- *   to `console.error` / `console.warn`.
+ *   to `console.error` / `console.warn`;
+ * - release-health sessions: `did` and `attrs.ip_address`, filled from the
+ *   scope user. No `beforeSend*` hook sees them; `sentryScrubIntegration`
+ *   strips them in the client's `beforeEnvelope` hook (#1982).
  *
  * Invite tokens (`/invite/<token>`, `?next=/invite/<token>`), outing share
  * tokens (`/<locale>/outing/<token>`, #1558) and ledger filter values
@@ -84,6 +87,7 @@ import type {
   BreadcrumbHint,
   Event,
   EventHint,
+  getClient,
   Log,
   NodeOptions,
 } from '@sentry/nextjs'
@@ -1296,6 +1300,67 @@ export function scrubSentryLog(log: Log): Log {
     return scrubLogInner(log)
   } catch {
     return fallbackLog(log)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Envelopes
+// ---------------------------------------------------------------------------
+
+/** Release-health item types. None of the `beforeSend*` hooks sees them. */
+const SESSION_ITEM_TYPES = new Set(['session', 'sessions'])
+
+function isSessionItem(item: unknown): boolean {
+  return Array.isArray(item) && isRecord(item[0]) && SESSION_ITEM_TYPES.has(item[0].type as string)
+}
+
+/** Removes the identifying fields in place; `false` when the item cannot be checked. */
+function scrubSessionPayload(payload: unknown): boolean {
+  if (!isRecord(payload)) return false
+  delete payload.did
+  if (!('attrs' in payload)) return true
+  if (!isRecord(payload.attrs)) return false
+  delete payload.attrs.ip_address
+  return true
+}
+
+/**
+ * `beforeEnvelope` client hook (#1982). Release-health sessions skip every
+ * `beforeSend*` hook, yet the SDK fills a session's `did` from the scope user
+ * (`id`, else `email`, else `username`) and `attrs.ip_address` from
+ * `user.ip_address` — the fields `scrubSentryEvent` removes from events. Both
+ * are removed here; status, error count, duration and release still go out.
+ * A session item that cannot be checked is dropped. Never throws: the SDK
+ * emits this hook inside `sendEnvelope`.
+ */
+export function scrubSentryEnvelope(envelope: unknown): void {
+  if (!Array.isArray(envelope) || !Array.isArray(envelope[1])) return
+  const items: unknown[] = envelope[1]
+  try {
+    const kept = items.filter(item => !isSessionItem(item) || scrubSessionPayload((item as unknown[])[1]))
+    if (kept.length !== items.length) items.splice(0, items.length, ...kept)
+  } catch {
+    try {
+      const kept = items.filter(item => !isSessionItem(item))
+      items.splice(0, items.length, ...kept)
+    } catch {
+      // The SDK builds a fresh, writable envelope for every send.
+    }
+  }
+}
+
+type SentryClient = NonNullable<ReturnType<typeof getClient>>
+
+/**
+ * Wires `scrubSentryEnvelope` into a client. Listed in every config's
+ * `integrations` (tests/sentry-scrub-wiring.test.ts guards this).
+ */
+export function sentryScrubIntegration() {
+  return {
+    name: 'SentryScrub',
+    setup(client: SentryClient) {
+      client.on('beforeEnvelope', scrubSentryEnvelope)
+    },
   }
 }
 

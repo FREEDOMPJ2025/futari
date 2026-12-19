@@ -62,6 +62,9 @@ export async function startHttpSink(): Promise<HttpSink> {
   }
 }
 
+/** Documentation-range address (RFC 5737). */
+const DOC_IP = '203.0.113.9'
+
 export type SentryModule = typeof import('@sentry/nextjs')
 
 /** One envelope item: its header and parsed payload. */
@@ -84,14 +87,20 @@ export function parseEnvelopes(bodies: string[]): EnvelopeItem[] {
 
 /**
  * Load `configModule` the way production does: deploy env `production`,
- * DSN from the environment. Console output is silenced before the SDK wraps
- * `console`, so the wrapper still sees every call.
+ * DSN and release from the environment. Console output is silenced before
+ * the SDK wraps `console`, so the wrapper still sees every call.
+ *
+ * Deploys always carry a release, and the SDK sends release-health sessions
+ * only when one is set. `SENTRY_RELEASE` takes precedence over the CI
+ * variables the SDK also reads (`GITHUB_SHA`, …), so every machine sends the
+ * same items.
  */
 export async function loadConfig(configModule: () => Promise<unknown>, dsn: string): Promise<SentryModule> {
   vi.resetModules()
   vi.stubEnv('NEXT_PUBLIC_DEPLOY_ENV', 'production')
   vi.stubEnv('SENTRY_DSN', dsn)
   vi.stubEnv('NEXT_PUBLIC_SENTRY_DSN', dsn)
+  vi.stubEnv('SENTRY_RELEASE', 'test-release')
   vi.spyOn(console, 'error').mockImplementation(() => {})
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   await configModule()
@@ -116,7 +125,7 @@ export async function driveScenario(Sentry: SentryModule): Promise<void> {
   const json = JSON.stringify(payload)
   const scope = Sentry.getIsolationScope()
 
-  scope.setUser({ id: USER_ID, email: EMAIL, username: USERNAME })
+  scope.setUser({ id: USER_ID, email: EMAIL, username: USERNAME, ip_address: DOC_IP })
   scope.setTag('platform', OBSERVABILITY_TAGS.platform)
   scope.setTag('auth_hint', `access_token=${ACCESS_TOKEN}`)
   scope.setTag('contact', EMAIL)
@@ -232,15 +241,29 @@ export function defineEnvelopeSuite(configModule: () => Promise<unknown>): void 
       await sink?.close()
     })
 
-    it('delivers events, logs and a transaction', () => {
+    it('delivers events, logs, a transaction and sessions', () => {
       const types = new Set(items.map(item => item.type))
       expect(types).toContain('event')
       expect(types).toContain('log')
       expect(types).toContain('transaction')
+      expect(types).toContain('session')
     })
 
     it('contains no placeholder sensitive value in any request body', () => {
       expect(findLeaks(bodies.join('\n'))).toEqual([])
+      expect(bodies.join('\n')).not.toContain(DOC_IP)
+    })
+
+    it('sends sessions without the user identity', () => {
+      const sessions = items.filter(item => item.type === 'session')
+      expect(sessions.length).toBeGreaterThan(0)
+      for (const { payload } of sessions) {
+        expect(payload).not.toHaveProperty('did')
+        expect(payload.attrs).not.toHaveProperty('ip_address')
+        expect(JSON.stringify(payload)).not.toContain(DOC_IP)
+        expect(payload).toMatchObject({ attrs: { release: 'test-release' } })
+        expect(payload.status).toEqual(expect.any(String))
+      }
     })
 
     it('keeps the observability tags and extra of the tagged event', () => {

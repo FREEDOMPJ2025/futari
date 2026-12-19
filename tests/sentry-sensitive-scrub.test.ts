@@ -3,19 +3,21 @@
  * #1982 — sensitive-field redaction in every place the scrub hooks see:
  * free text (messages, exception values, log bodies, breadcrumb messages),
  * console arguments, `extra`, `contexts`, `tags`, `user`, breadcrumb data,
- * log attributes and span data. All values are placeholders
+ * log attributes, span data and release-health sessions. All values are placeholders
  * (tests/_helpers/sentrySensitiveFixtures.ts).
  *
  * The end-to-end check through the real configs and a local HTTP receiver
  * is tests/sentry-sensitive-envelope-*.test.ts.
  */
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import type { Breadcrumb, Event, Log } from '@sentry/nextjs'
 import {
   scrubSentryBreadcrumb,
   scrubSentryEvent,
   scrubSentryLog,
+  scrubSentryEnvelope,
   scrubSentrySpan,
+  sentryScrubIntegration,
 } from '@/lib/observability/sentryScrub'
 import {
   ACCESS_TOKEN,
@@ -293,5 +295,91 @@ describe('fail-closed fallback', () => {
     expectNoLeak(scrubSentryLog(log as unknown as Log))
     const crumb = throwing({ category: 'auth', message: json, data: { access_token: ACCESS_TOKEN } }, 'type')
     expectNoLeak(scrubSentryBreadcrumb(crumb as Breadcrumb))
+  })
+})
+
+describe('release-health sessions in envelopes', () => {
+  const IP = '203.0.113.9'
+
+  function session(did: string): Record<string, unknown> {
+    return {
+      sid: 'abcdef0123456789abcdef0123456789',
+      init: true,
+      started: '2026-01-01T00:00:00.000Z',
+      timestamp: '2026-01-01T00:00:01.000Z',
+      status: 'ok',
+      errors: 1,
+      did,
+      duration: 1,
+      attrs: { release: 'test-release', environment: 'production', ip_address: IP, user_agent: 'UA' },
+    }
+  }
+
+  it.each([['id', USER_ID], ['email', EMAIL], ['username', USERNAME]])(
+    'removes the user identity (%s) and IP address from a session item',
+    (_name, did) => {
+      const item = [{ type: 'session' }, session(did)]
+      const envelope = [{ sent_at: '2026-01-01T00:00:01.000Z' }, [item]]
+      scrubSentryEnvelope(envelope)
+      expect(envelope[1]).toEqual([[{ type: 'session' }, {
+        sid: 'abcdef0123456789abcdef0123456789',
+        init: true,
+        started: '2026-01-01T00:00:00.000Z',
+        timestamp: '2026-01-01T00:00:01.000Z',
+        status: 'ok',
+        errors: 1,
+        duration: 1,
+        attrs: { release: 'test-release', environment: 'production', user_agent: 'UA' },
+      }]])
+      expectNoLeak(envelope)
+    },
+  )
+
+  it('removes the IP address from aggregated sessions and keeps the counts', () => {
+    const aggregates = [{ started: '2026-01-01T00:00:00.000Z', exited: 3, errored: 1 }]
+    const envelope = [{}, [[{ type: 'sessions' }, { attrs: { release: 'test-release', ip_address: IP }, aggregates }]]]
+    scrubSentryEnvelope(envelope)
+    expect(envelope[1]).toEqual([[{ type: 'sessions' }, { attrs: { release: 'test-release' }, aggregates }]])
+  })
+
+  it('leaves other item types to their own hooks', () => {
+    const event = { event_id: 'e1', user: { id: USER_ID }, did: USER_ID }
+    const log = { items: [{ body: 'x', attributes: { did: USER_ID } }] }
+    const envelope = [{}, [[{ type: 'event' }, event], [{ type: 'log' }, log]]]
+    const before = JSON.stringify(envelope)
+    scrubSentryEnvelope(envelope)
+    expect(JSON.stringify(envelope)).toBe(before)
+  })
+
+  it('drops a session item that cannot be checked and keeps the rest', () => {
+    const event = [{ type: 'event' }, { event_id: 'e1' }]
+    const envelope = [{}, [
+      [{ type: 'session' }, `{"did":"${USER_ID}"}`],
+      [{ type: 'session' }, { did: USER_ID, attrs: `ip_address=${IP}` }],
+      event,
+    ]]
+    scrubSentryEnvelope(envelope)
+    expect(envelope[1]).toEqual([event])
+  })
+
+  it('drops session items whose fields cannot be removed', () => {
+    const frozen = Object.freeze(session(USER_ID))
+    const event = [{ type: 'event' }, { event_id: 'e1' }]
+    const envelope = [{}, [[{ type: 'session' }, frozen], event]]
+    expect(() => scrubSentryEnvelope(envelope)).not.toThrow()
+    expect(envelope[1]).toEqual([event])
+  })
+
+  it('never throws on malformed envelopes', () => {
+    for (const envelope of [undefined, null, 'x', [], [{}], [{}, 'items'], [{}, [null, 1, [], [null, {}]]]]) {
+      expect(() => scrubSentryEnvelope(envelope)).not.toThrow()
+    }
+  })
+
+  it('registers the scrub on the client beforeEnvelope hook', () => {
+    const on = vi.fn()
+    const integration = sentryScrubIntegration()
+    integration.setup({ on } as unknown as Parameters<typeof integration.setup>[0])
+    expect(on).toHaveBeenCalledWith('beforeEnvelope', scrubSentryEnvelope)
   })
 })
