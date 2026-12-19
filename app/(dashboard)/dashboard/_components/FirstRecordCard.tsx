@@ -58,7 +58,7 @@ export function FirstRecordCard({ show, onDismiss }: Props) {
         style={{
           background: 'var(--bg)',
           border: '1px solid var(--hairline)',
-          boxShadow: '0 -10px 40px rgba(0,0,0,0.18)',
+          boxShadow: 'var(--shadow-sheet)',
         }}
       >
         <button

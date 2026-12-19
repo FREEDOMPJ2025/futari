@@ -52,7 +52,7 @@ export function PartnerActivityToast() {
     <div
       role="status"
       aria-live="polite"
-      className="partner-toast fixed left-1/2 top-4 z-top-toast w-[calc(100%-32px)] max-w-[calc(28rem-32px)] px-4 py-3 rounded-xl text-sm text-white text-center shadow-lg"
+      className="partner-toast fixed left-1/2 top-4 z-top-toast w-[calc(100%-32px)] max-w-[calc(28rem-32px)] px-4 py-3 rounded-xl text-sm text-[var(--on-fill)] text-center shadow-lg"
       style={{ background: 'var(--ink)' }}
     >
       {message}

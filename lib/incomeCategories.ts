@@ -1,4 +1,4 @@
-import { lightenHex } from './colors'
+import { categoryHue } from './colors'
 
 export type IncomeCategoryId =
   | 'salary' | 'bonus' | 'maturity' | 'dividend' | 'survival_annuity' | 'claim'
@@ -21,28 +21,29 @@ export interface IncomeCategory {
  * Single source of truth for income category colors. Mirrors `categories.ts`:
  * one primary `color`, derived `tint`, manually picked `ink`.
  */
-const PALETTE: Array<Pick<IncomeCategory, 'id' | 'label' | 'mono' | 'color' | 'ink'>> = [
-  { id: 'salary',           label: '薪水',     mono: '薪', color: '#B8A85F', ink: '#7A6A2E' },
-  { id: 'bonus',            label: '獎金',     mono: '獎', color: '#C99464', ink: '#8A5A28' },
-  { id: 'maturity',         label: '滿期還本', mono: '期', color: '#9AA864', ink: '#5A6A38' },
+// `hue` reuses the 1..10 category palette slots (--cat-N); income and expense
+// categories never share one chart.
+const PALETTE: Array<Pick<IncomeCategory, 'id' | 'label' | 'mono'> & { hue: number }> = [
+  { id: 'salary',           label: '薪水',     mono: '薪', hue: 3 },
+  { id: 'bonus',            label: '獎金',     mono: '獎', hue: 2 },
+  { id: 'maturity',         label: '滿期還本', mono: '期', hue: 4 },
   // v0.15.0 #132 — 生存金型儲蓄險 / 分紅保單 cash-flow buckets, sit
   // alongside 'maturity' so SavingsView can fold all three into 「已拿回」.
-  { id: 'dividend',         label: '分紅',     mono: '分', color: '#A1B57A', ink: '#5F7A3E' },
-  { id: 'survival_annuity', label: '生存金',   mono: '生', color: '#8FA682', ink: '#4F6A44' },
-  { id: 'claim',            label: '保險理賠', mono: '賠', color: '#7AA48E', ink: '#3F6A56' },
-  { id: 'gift',             label: '紅包禮金', mono: '紅', color: '#C97A6E', ink: '#8A4A40' },
-  { id: 'refund',           label: '退稅',     mono: '退', color: '#A8997A', ink: '#6A5A38' },
-  { id: 'sidehustle',       label: '副業',     mono: '副', color: '#85898F', ink: '#4F5258' },
-  { id: 'other',            label: '其他',     mono: '其', color: '#A8998A', ink: '#7A6A5A' },
+  { id: 'dividend',         label: '分紅',     mono: '分', hue: 8 },
+  { id: 'survival_annuity', label: '生存金',   mono: '生', hue: 9 },
+  { id: 'claim',            label: '保險理賠', mono: '賠', hue: 6 },
+  { id: 'gift',             label: '紅包禮金', mono: '紅', hue: 1 },
+  { id: 'refund',           label: '退稅',     mono: '退', hue: 5 },
+  { id: 'sidehustle',       label: '副業',     mono: '副', hue: 7 },
+  { id: 'other',            label: '其他',     mono: '其', hue: 10 },
 ]
 
 // The DB enforces this id set with CHECK constraints (drizzle/0084_category_check.sql);
 // __tests__/categoryCheckDrift.test.ts fails when they disagree, so a new id needs a migration.
-export const INCOME_CATEGORIES: IncomeCategory[] = PALETTE.map((c) => ({
-  ...c,
-  tint: lightenHex(c.color),
-  chart: c.color,
-}))
+export const INCOME_CATEGORIES: IncomeCategory[] = PALETTE.map(({ hue, ...c }) => {
+  const h = categoryHue(hue)
+  return { ...c, ...h, chart: h.color }
+})
 
 /**
  * v0.15.0 #132 — Categories that count as 「已拿回 (return)」 for a savings

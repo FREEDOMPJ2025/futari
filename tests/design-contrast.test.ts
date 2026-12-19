@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 /**
- * #1198 — "which ink is legible on which ground" has, until now, lived only
+ * #1198 / #1660 — "which ink is legible on which ground" has, until now, lived only
  * as a code comment (`app/globals.css:14-16`, `:28-31`). A comment can drift:
  * someone re-lightens `--ink-3` for a different reason six months from now,
  * ships it, `tsc`/Tailwind/ESLint all pass, and the only trace that it used
@@ -86,24 +86,50 @@ function hexToRgb(hex: string): RGB {
 // and color-mix(), by reading the actual definitions out of globals.css.
 // ---------------------------------------------------------------------------
 
-/** Raw declaration text (right-hand side, semicolon-trimmed) per --name,
- *  taken from the first `:root { ... }` block's direct declarations. Simple
- *  line-based extraction is enough here: every declaration in this file is
- *  `--name: value;` on its own logical line. */
-const RAW: Record<string, string> = {}
-for (const m of css.matchAll(/(--[a-zA-Z0-9-]+)\s*:\s*([^;]+);/g)) {
-  const [, name, value] = m
-  if (!(name in RAW)) RAW[name] = value.trim()
+/** Declarations of one rule block, found by its selector. Brace-matched, so
+ *  nested `color-mix(...)` parentheses and the many other rules in the file
+ *  cannot leak in. */
+function blockDeclarations(selector: string): Record<string, string> {
+  const start = css.indexOf(`${selector} {`)
+  if (start < 0) throw new Error(`design-contrast test: no "${selector}" block in globals.css`)
+  const open = css.indexOf('{', start)
+  let depth = 0
+  let end = open
+  for (let i = open; i < css.length; i++) {
+    if (css[i] === '{') depth++
+    if (css[i] === '}' && --depth === 0) {
+      end = i
+      break
+    }
+  }
+  const out: Record<string, string> = {}
+  for (const m of css.slice(open + 1, end).matchAll(/(--[a-zA-Z0-9-]+)\s*:\s*([^;]+);/g)) out[m[1]] = m[2].trim()
+  return out
 }
 
+export type Theme = 'light' | 'dark'
+const LIGHT = blockDeclarations(':root')
+const DARK = { ...LIGHT, ...blockDeclarations(':root[data-theme="dark"]') }
+const RAW_BY_THEME: Record<Theme, Record<string, string>> = { light: LIGHT, dark: DARK }
+
+let RAW: Record<string, string> = LIGHT
 const resolveCache = new Map<string, RGB>()
 
+/** Everything below resolves against one theme at a time: dark is not derived
+ *  from light, it is the light set with the dark block laid over it, exactly
+ *  what the browser does for :root[data-theme="dark"]. */
+function useTheme(theme: Theme) {
+  RAW = RAW_BY_THEME[theme]
+  resolveCache.clear()
+}
+
 function resolve(name: string): RGB {
-  if (resolveCache.has(name)) return resolveCache.get(name)!
+  const key = name
+  if (resolveCache.has(key)) return resolveCache.get(key)!
   const raw = RAW[name]
   if (!raw) throw new Error(`design-contrast test: no definition found for ${name} — palette parsing is out of date`)
   const rgb = resolveValue(raw)
-  resolveCache.set(name, rgb)
+  resolveCache.set(key, rgb)
   return rgb
 }
 
@@ -202,41 +228,151 @@ function contrastOf(inkName: string, groundName: string): number {
   return contrastRatio(composited, ground)
 }
 
-// ---------------------------------------------------------------------------
-// Sanity check: reproduce the two ratios globals.css already documents.
-// ---------------------------------------------------------------------------
+const NORMAL_TEXT_MIN = 4.5
+const GRAPHICAL_MIN = 3
+const THEMES: Theme[] = ['light', 'dark']
+const GROUNDS = ['--bg', '--bg-committed', '--surface', '--surface-alt']
+const TEXT_TOKENS = ['--ink', '--ink-2', '--ink-3', '--credit-text', '--debit-text', '--debit-quiet', '--balance-text', '--accent-text', '--warning']
 
-describe('design-contrast — math sanity check against documented figures', () => {
-  it('reproduces --ink-3 on --bg ≈ 4.66:1 (globals.css:14-16)', () => {
-    const ratio = contrastOf('--ink-3', '--bg')
-    console.log(`[design-contrast] --ink-3 on --bg = ${ratio.toFixed(3)}:1 (documented: ~4.66:1)`)
-    expect(Math.abs(ratio - 4.66)).toBeLessThan(0.05)
-  })
+const hexOf = (name: string) => {
+  const { r, g, b } = resolve(name)
+  return '#' + [r, g, b].map((v) => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase()
+}
 
-  it('reproduces --debit-text on --debit-soft (over cream) ≈ 4.87:1 (globals.css:28-31)', () => {
-    // --debit-soft is a translucent tint used as an "error message bg", which
-    // renders on card surfaces — --surface-alt (#FFF6EC), the warmer cream
-    // used under content cards, not the app-shell --bg. Composited there,
-    // the raw --debit-on-tint ratio (~2.77) matches the comment's "plain
-    // --debit fails AA at ~2.7:1", confirming this is the right ground.
-    const cream = resolve('--surface-alt')
-    const debitSoftOverCream = compositeOver(resolve('--debit-soft'), cream)
-    const debitText = resolve('--debit-text')
-    const ratio = contrastRatio(compositeOver(debitText, debitSoftOverCream), debitSoftOverCream)
-    console.log(`[design-contrast] --debit-text on --debit-soft-over-cream = ${ratio.toFixed(3)}:1 (documented: ~4.87:1)`)
-    expect(Math.abs(ratio - 4.87)).toBeLessThan(0.05)
+// The kit (the-mild-bunch-kit, Support/Palette.swift @ main) is the source of
+// truth for these. A token drifting from it fails here instead of shipping.
+const KIT: Record<Theme, Record<string, string>> = {
+  light: {
+    '--bg': '#F4EFE6', '--surface': '#FFFCF6', '--ink': '#161616', '--ink-2': '#5E5850',
+    '--pro': '#F0643F', '--pro-soft': '#FBD8CB', '--con': '#3A5BD9', '--con-soft': '#D8DFFA',
+    '--accent-fill': '#161616', '--on-fill': '#F4EFE6', '--surface-alt': '#E8E0D2',
+    '--sun': '#F4C23C', '--mint': '#2E9E5E', '--lilac': '#A64CA6',
+  },
+  dark: {
+    '--bg': '#141414', '--surface': '#232220', '--ink': '#F4EFE6', '--ink-2': '#A9A39A',
+    '--pro': '#FF7650', '--pro-soft': '#4A2418', '--con': '#6F8BFF', '--con-soft': '#1F2750',
+    '--accent-fill': '#F4EFE6', '--on-fill': '#161616', '--surface-alt': '#302E2A',
+    '--sun': '#FFD04F', '--mint': '#45C27B', '--lilac': '#C76BC7',
+  },
+}
+
+describe('design-contrast — math sanity check', () => {
+  it('black on white is 21:1 and a colour on itself is 1:1', () => {
+    expect(contrastRatio(hexToRgb('#000000'), hexToRgb('#FFFFFF'))).toBeCloseTo(21, 5)
+    expect(contrastRatio(hexToRgb('#F4EFE6'), hexToRgb('#F4EFE6'))).toBeCloseTo(1, 5)
   })
 })
 
-// ---------------------------------------------------------------------------
-// The pairings the design system actually relies on.
-// ---------------------------------------------------------------------------
+for (const theme of THEMES) {
+  describe(`design-contrast [${theme}] — kit values`, () => {
+    it.each(Object.entries(KIT[theme]))('%s equals the kit value %s', (name, hex) => {
+      useTheme(theme)
+      expect(hexOf(name)).toBe(hex)
+    })
 
-const GROUNDS = ['--bg', '--bg-committed', '--surface', '--surface-alt']
-const INKS = ['--ink', '--ink-2', '--ink-3', '--debit-text', '--debit-quiet', '--credit', '--credit-text', '--accent', '--accent-fill', '--accent-text', '--destructive', '--on-fill']
+    it('hairline is the ink colour at 14% (kit)', () => {
+      useTheme(theme)
+      const h = resolve('--hairline')
+      const ink = resolve('--ink')
+      expect(h.a).toBeCloseTo(0.14, 5)
+      expect([h.r, h.g, h.b]).toEqual([ink.r, ink.g, ink.b])
+    })
 
-const NORMAL_TEXT_MIN = 4.5
-const GRAPHICAL_MIN = 3
+    it('--ink-3 is the same colour as --ink-2 (the kit has two text levels)', () => {
+      useTheme(theme)
+      expect(hexOf('--ink-3')).toBe(hexOf('--ink-2'))
+    })
+  })
+
+  describe(`design-contrast [${theme}] — text clears WCAG AA (4.5:1) on every ground`, () => {
+    const matrix: string[] = []
+    for (const ink of TEXT_TOKENS) {
+      for (const ground of GROUNDS) {
+        it(`${ink} on ${ground}`, () => {
+          useTheme(theme)
+          const ratio = contrastOf(ink, ground)
+          matrix.push(`${theme} ${ink} on ${ground} = ${ratio.toFixed(2)}`)
+          expect(ratio).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+        })
+      }
+    }
+  })
+
+  describe(`design-contrast [${theme}] — controls and states`, () => {
+    it('--on-fill on --accent-fill (primary / FAB button) clears AA', () => {
+      useTheme(theme)
+      expect(contrastOf('--on-fill', '--accent-fill')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+      expect(contrastOf('--btn-primary-text', '--btn-primary-bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+      expect(contrastOf('--btn-accent-text', '--btn-accent-bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+    })
+
+    it('--on-fill on --destructive (delete / log out button) clears AA', () => {
+      useTheme(theme)
+      expect(contrastOf('--btn-destructive-text', '--btn-destructive-bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+    })
+
+    it('--on-fill on the disabled button fill clears AA', () => {
+      useTheme(theme)
+      expect(contrastOf('--btn-disabled-text', '--btn-disabled-bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+    })
+
+    it('--destructive and --accent-fill on --bg clear graphical-object AA (3:1)', () => {
+      useTheme(theme)
+      expect(contrastOf('--destructive', '--bg')).toBeGreaterThanOrEqual(GRAPHICAL_MIN)
+      expect(contrastOf('--accent-fill', '--bg')).toBeGreaterThanOrEqual(GRAPHICAL_MIN)
+    })
+
+    it('--debit-text on --debit-soft laid over --surface (error surfaces) clears AA', () => {
+      useTheme(theme)
+      const ground = compositeOver(resolve('--debit-soft'), resolve('--surface'))
+      expect(contrastRatio(compositeOver(resolve('--debit-text'), ground), ground)).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+    })
+
+    it('--accent-text on --accent-soft (onboarding card 2 band) clears AA', () => {
+      useTheme(theme)
+      expect(contrastOf('--accent-text', '--accent-soft')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+    })
+
+    it('--credit-text on --saving-soft and --warning on --warning-soft over --surface clear AA', () => {
+      useTheme(theme)
+      expect(contrastOf('--credit-text', '--saving-soft')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+      const ground = compositeOver(resolve('--warning-soft'), resolve('--surface'))
+      expect(contrastRatio(compositeOver(resolve('--warning'), ground), ground)).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+    })
+
+    it('every money colour is a different colour from the others (#1658: expense ink, income green, owe plum, balance cobalt)', () => {
+      useTheme(theme)
+      const money = ['--expense', '--credit', '--debit', '--balance'].map(hexOf)
+      expect(new Set(money).size).toBe(4)
+      expect(hexOf('--expense')).toBe(hexOf('--ink'))
+      expect(hexOf('--credit')).toBe(hexOf('--mint'))
+      expect(hexOf('--debit')).toBe(hexOf('--lilac'))
+      expect(hexOf('--balance')).toBe(hexOf('--con'))
+    })
+  })
+
+  describe(`design-contrast [${theme}] — category / income / asset chips`, () => {
+    for (let n = 1; n <= 10; n++) {
+      it(`--cat-${n}-ink on its chip tint (35% of --cat-${n} over --surface) clears AA`, () => {
+        useTheme(theme)
+        const tint = compositeOver(
+          { ...resolveValue(`color-mix(in srgb, var(--cat-${n}) 35%, transparent)`) },
+          resolve('--surface'),
+        )
+        const ratio = contrastRatio(compositeOver(resolve(`--cat-${n}-ink`), tint), tint)
+        expect(ratio).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+      })
+    }
+
+    it('the ten category hues are all different, and none is a money colour', () => {
+      useTheme(theme)
+      const hues = Array.from({ length: 10 }, (_, i) => hexOf(`--cat-${i + 1}`))
+      expect(new Set(hues).size).toBe(10)
+      const money = ['--mint', '--lilac', '--con'].map(hexOf)
+      for (const h of hues) expect(money).not.toContain(h)
+    })
+  })
+}
 
 describe('design-contrast — PhilosophyCards text opacity', () => {
   const source = readFileSync(join(REPO_ROOT, 'app/onboarding/PhilosophyCards.tsx'), 'utf8')
@@ -252,105 +388,9 @@ describe('design-contrast — PhilosophyCards text opacity', () => {
       expect(element).not.toMatch(/opacity-/)
     }
     expect(source).toMatch(/const TEXT:[^\n]*credit: 'text-credit-text'/)
-  })
-
-  it('full-opacity TEXT.credit and text-ink-2 on --bg clear normal-text AA', () => {
-    expect(contrastOf('--credit-text', '--bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-    expect(contrastOf('--ink-2', '--bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('the accent eyebrow uses --accent-text, which clears normal-text AA on --bg (~5.30:1) and --surface (~6.08:1)', () => {
     expect(source).toMatch(/const TEXT:[^\n]*accent: 'text-accent-text'/)
-    expect(contrastOf('--accent-text', '--bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-    expect(contrastOf('--accent-text', '--surface')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-    // Pinned so a lighter --accent-text shows up here first, not only on the card 2 band.
-    expect(contrastOf('--accent-text', '--bg')).toBeCloseTo(5.30, 1)
-    expect(contrastOf('--accent-text', '--surface')).toBeCloseTo(6.08, 1)
-  })
-
-  it('renderQuote’s <em> uses --accent-text, which clears normal-text AA on --bg and card 2’s --accent-soft band', () => {
     expect(source).toMatch(/<em\b[^>]*className="italic text-accent-text"/)
-    expect(source).not.toMatch(/<em\b[^>]*className="[^"]*text-accent"/)
-    expect(contrastOf('--accent-text', '--bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-    expect(contrastOf('--accent-text', '--accent-soft')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--accent-text clears normal-text AA on --accent-soft (~4.55:1), the band under onboarding card 2’s eyebrow', () => {
-    // Card 2 draws a --bg → --accent-soft gradient behind a transparent surface, and its eyebrow sits
-    // on the --accent-soft part (PhilosophyCards Card02). That band is the worst case for this token.
     expect(source).toMatch(/linear-gradient\(180deg, var\(--bg\) 0%, var\(--bg\) 38%, var\(--accent-soft\) 38%/)
-    expect(contrastOf('--accent-text', '--accent-soft')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-})
-
-/** The full ink x ground matrix, computed once and printed for
- *  discoverability regardless of which assertions below pass or fail. */
-const matrix: Record<string, Record<string, number>> = {}
-for (const ink of INKS) {
-  matrix[ink] = {}
-  for (const ground of GROUNDS) {
-    matrix[ink][ground] = contrastOf(ink, ground)
-  }
-}
-
-describe('design-contrast — full ink x ground matrix (informational)', () => {
-  it('prints the matrix', () => {
-    const colWidth = 10
-    const header = 'ink'.padEnd(16) + GROUNDS.map((g) => g.padStart(colWidth)).join('')
-    const rows = INKS.map(
-      (ink) => ink.padEnd(16) + GROUNDS.map((g) => matrix[ink][g].toFixed(2).padStart(colWidth)).join('')
-    )
-    console.log(`\n[design-contrast] ink x ground matrix (ratio, higher = more contrast)\n${header}\n${rows.join('\n')}\n`)
-    expect(matrix['--ink']['--bg']).toBeGreaterThan(0)
-  })
-})
-
-describe('design-contrast — pairings the system claims are safe', () => {
-  it('--ink on --bg clears normal-text AA', () => {
-    expect(contrastOf('--ink', '--bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--ink-3 on --bg clears normal-text AA (4.66:1, darkened from #B89C8B per globals.css:14-16)', () => {
-    expect(contrastOf('--ink-3', '--bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--ink-3 on --surface clears normal-text AA (~5.35:1)', () => {
-    expect(contrastOf('--ink-3', '--surface')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--ink-2 on --bg clears normal-text AA', () => {
-    expect(contrastOf('--ink-2', '--bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--debit-text on --debit-soft (over cream/--surface-alt) clears normal-text AA (~4.87:1, globals.css:28-31)', () => {
-    const cream = resolve('--surface-alt')
-    const ground = compositeOver(resolve('--debit-soft'), cream)
-    const ratio = contrastRatio(compositeOver(resolve('--debit-text'), ground), ground)
-    expect(ratio).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--on-fill (white) on --ink clears normal-text AA — primary button text', () => {
-    expect(contrastOf('--on-fill', '--ink')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--destructive on --bg clears graphical-object AA (3:1) for destructive-action iconography', () => {
-    expect(contrastOf('--destructive', '--bg')).toBeGreaterThanOrEqual(GRAPHICAL_MIN)
-  })
-
-  it('#1197 fix — --btn-primary-text on --btn-primary-bg clears normal-text AA (settlement commit button, SettlementForm)', () => {
-    const ratio = contrastOf('--btn-primary-text', '--btn-primary-bg')
-    console.log(`[design-contrast] #1197 --btn-primary-text on --btn-primary-bg = ${ratio.toFixed(2)}:1`)
-    expect(ratio).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('#1197 fix — --debit-text on --debit-soft laid over opaque --surface clears normal-text AA (PendingCard / SettlementSheet error surfaces)', () => {
-    // Both error surfaces put the translucent --debit-soft tint on an opaque
-    // --surface layer so the ratio doesn't depend on whatever is behind them
-    // (a category gradient card, or a floating toast over the sheet).
-    const ground = compositeOver(resolve('--debit-soft'), resolve('--surface'))
-    const ratio = contrastRatio(compositeOver(resolve('--debit-text'), ground), ground)
-    console.log(`[design-contrast] #1197 --debit-text on --debit-soft-over-surface = ${ratio.toFixed(2)}:1`)
-    expect(ratio).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
   })
 })
 
@@ -365,103 +405,22 @@ describe('design-contrast — #1864 pending CompactRow', () => {
     expect(rowSource).not.toMatch(/opacity/)
   })
 
-  // The amount colors themselves are checked on the rendered row: tests/CompactRow-pending-1864.test.tsx.
-
-  it('every line of a pending row clears 4.5:1 on --surface', () => {
-    const surface = resolve('--surface')
-    const on = (fg: string, ground: RGB) => contrastRatio(compositeOver(resolve(fg), ground), ground)
-    const badgeGround = compositeOver(resolve('--hairline'), surface)
-    const pairs: Array<[string, number]> = [
-      ['title --ink', on('--ink', surface)],
-      ['date/payer --ink-3', on('--ink-3', surface)],
-      ['note --ink-2', on('--ink-2', surface)],
-      ['main amount --ink-3', on('--ink-3', surface)],
-      ['foreign line --ink-3', on('--ink-3', surface)],
-      ['badge --ink-2 on --hairline', on('--ink-2', badgeGround)],
-      ['hover --ink-3', on('--ink-3', compositeOver({ r: 31, g: 27, b: 22, a: 0.03 }, surface))],
-    ]
-    for (const [label, ratio] of pairs) {
-      console.log(`[design-contrast] #1864 ${label} = ${ratio.toFixed(2)}:1`)
-      expect(ratio, label).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-    }
-  })
-})
-
-describe('design-contrast — known-bad pairings, encoded as passing assertions on the current (broken) ratio', () => {
-  // Each assertion pins today's actual ratio. If someone changes the
-  // underlying token values, the ratio here will no longer match and the
-  // test goes red — which is the prompt to come back, recheck whether the
-  // linked issue is now resolved, and update (or delete) the assertion
-  // deliberately rather than let a stale "known bad" comment rot silently.
-
-  it('#1184 — --ink-3 on --bg-committed is below 4.5:1 (~4.03:1); still fine on --bg (4.66) and --surface (5.35) — the ground-dependent split IS the point', () => {
-    const onCommitted = contrastOf('--ink-3', '--bg-committed')
-    const onBg = contrastOf('--ink-3', '--bg')
-    const onSurface = contrastOf('--ink-3', '--surface')
-    console.log(
-      `[design-contrast] #1184 --ink-3: on --bg-committed=${onCommitted.toFixed(2)}, on --bg=${onBg.toFixed(2)}, on --surface=${onSurface.toFixed(2)}`
-    )
-    expect(Math.abs(onCommitted - 4.03)).toBeLessThan(0.05)
-    expect(onCommitted).toBeLessThan(NORMAL_TEXT_MIN)
-    expect(onBg).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-    expect(onSurface).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('#1168 — white / --on-fill on --debit is below 4.5:1 (~3.27:1); swapping to --on-fill does not help, it is the same colour', () => {
-    const ratio = contrastOf('--on-fill', '--debit')
-    console.log(`[design-contrast] #1168 --on-fill on --debit = ${ratio.toFixed(2)}:1`)
-    expect(Math.abs(ratio - 3.27)).toBeLessThan(0.05)
-    expect(ratio).toBeLessThan(NORMAL_TEXT_MIN)
-    // Confirm the "same colour" premise directly: --on-fill IS #fff.
-    expect(resolve('--on-fill')).toEqual({ r: 255, g: 255, b: 255, a: 1 })
-  })
-
-  // No button uses this pairing any more: #1197 moved the settlement commit
-  // button to --btn-primary-*, and #1850 moved --btn-accent-bg to
-  // --accent-fill (asserted below). --accent itself is unchanged and stays
-  // for rings, dots and soft fills, so the ratio stays pinned here.
-  it('#1197 — white on --accent is below 4.5:1 (~2.68:1); no longer a button pairing since #1850', () => {
-    const ratio = contrastOf('--on-fill', '--accent')
-    console.log(`[design-contrast] #1197 --on-fill on --accent = ${ratio.toFixed(2)}:1`)
-    expect(Math.abs(ratio - 2.68)).toBeLessThan(0.05)
-    expect(ratio).toBeLessThan(NORMAL_TEXT_MIN)
-  })
-})
-
-describe('design-contrast — #1197 TransactionFeed error toast', () => {
-  // Its own block so it shares no lines with the other #1197 assertions
-  // (SettlementForm / PendingCard) landing in parallel.
-  it('#1197 — TransactionFeed load-failure toast: --debit-text on --debit-soft over opaque --surface clears normal-text AA; the old white on --debit does not', () => {
-    const ground = compositeOver(resolve('--debit-soft'), resolve('--surface'))
-    const ratio = contrastRatio(compositeOver(resolve('--debit-text'), ground), ground)
-    console.log(`[design-contrast] #1197 TransactionFeed toast --debit-text on --debit-soft-over-surface = ${ratio.toFixed(2)}:1`)
-    expect(ratio).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-    expect(contrastOf('--on-fill', '--debit')).toBeLessThan(NORMAL_TEXT_MIN)
-  })
-})
-
-describe('design-contrast — #1850 accent fill and amount text', () => {
-  it('--btn-accent-text on --btn-accent-bg (now --accent-fill) clears normal-text AA (~5.14:1)', () => {
-    const ratio = contrastOf('--btn-accent-text', '--btn-accent-bg')
-    console.log(`[design-contrast] #1850 --btn-accent-text on --btn-accent-bg = ${ratio.toFixed(2)}:1`)
-    expect(ratio).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--accent-fill on --bg clears graphical-object AA (3:1) for the FAB edge (~4.48:1)', () => {
-    expect(contrastOf('--accent-fill', '--bg')).toBeGreaterThanOrEqual(GRAPHICAL_MIN)
-  })
-
-  it('--debit-text on --bg clears normal-text AA (~5.00:1) — CompactRow expense share', () => {
-    expect(contrastOf('--debit-text', '--bg')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--credit-text on --surface clears normal-text AA (~5.22:1) — outing settlement, income hero card', () => {
-    expect(contrastOf('--credit-text', '--surface')).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
-
-  it('--credit-text on --bg clears normal-text AA (~4.54:1) — CompactRow income share', () => {
-    const ratio = contrastOf('--credit-text', '--bg')
-    console.log(`[design-contrast] #1850 --credit-text on --bg = ${ratio.toFixed(3)}:1`)
-    expect(ratio).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
-  })
+  for (const theme of THEMES) {
+    it(`[${theme}] every line of a pending row clears 4.5:1 on --surface`, () => {
+      useTheme(theme)
+      const surface = resolve('--surface')
+      const on = (fg: string, ground: RGB) => contrastRatio(compositeOver(resolve(fg), ground), ground)
+      const badgeGround = compositeOver(resolve('--hairline'), surface)
+      const inkWash = (a: number) => ({ ...resolve('--ink'), a })
+      const pairs: Array<[string, number]> = [
+        ['title --ink', on('--ink', surface)],
+        ['date/payer --ink-3', on('--ink-3', surface)],
+        ['note --ink-2', on('--ink-2', surface)],
+        ['main amount --ink-3', on('--ink-3', surface)],
+        ['badge --ink on --hairline', on('--ink', badgeGround)],
+        ['hover --ink-3', on('--ink-3', compositeOver(inkWash(0.03), surface))],
+      ]
+      for (const [label, ratio] of pairs) expect(ratio, label).toBeGreaterThanOrEqual(NORMAL_TEXT_MIN)
+    })
+  }
 })

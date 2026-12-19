@@ -40,7 +40,7 @@ export function SheetBackdrop({ open, onClick }: Props) {
       onClick={open ? () => { onClick() } : undefined}
       className="fixed inset-0 z-sheet-backdrop transition-opacity duration-[250ms]"
       style={{
-        background: 'rgba(31,27,22,0.35)',
+        background: 'var(--scrim)',
         backdropFilter: 'blur(2px)',
         WebkitBackdropFilter: 'blur(2px)',
         opacity: open ? 1 : 0,

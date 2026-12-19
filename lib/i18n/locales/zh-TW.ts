@@ -1420,6 +1420,10 @@ export type Translations = {
     currency: string
     sectionApp: string
     offlineBrowsing: string
+    appearance: string
+    appearanceSystem: string
+    appearanceLight: string
+    appearanceDark: string
     offlineHintOff: string
     offlineHintOn: string
     offlineToggling: string
@@ -4663,6 +4667,10 @@ export const zhTW: Translations = {
     currency: '幣別',
     sectionApp: '應用',
     offlineBrowsing: '離線瀏覽',
+    appearance: '外觀',
+    appearanceSystem: '跟隨系統',
+    appearanceLight: '淺色',
+    appearanceDark: '深色',
     offlineHintOff: '在無網路時看不到歷史記錄。開啟後，最近瀏覽過的頁面會存在這台裝置上。',
     offlineHintOn: '無網路時可看最近一次連線時的記錄。資料只存在這台裝置；登出時會一併關閉並清除，重新登入後需要再開啟一次。',
     offlineToggling: '處理中…',

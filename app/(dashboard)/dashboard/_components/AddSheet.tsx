@@ -603,8 +603,8 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
           <div
             id={errorBannerId}
             role="alert"
-            className="mx-4 mb-2 shrink-0 px-4 py-3 rounded-xl text-sm text-white"
-            style={{ background: 'var(--debit)' }}
+            className="mx-4 mb-2 shrink-0 px-4 py-3 rounded-xl text-sm text-[var(--on-fill)]"
+            style={{ background: 'var(--destructive)' }}
           >
             {error}
           </div>

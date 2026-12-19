@@ -123,7 +123,7 @@ export function CompactRow({ tx, isLast, onClick }: CompactRowProps) {
               className="text-xs tracking-[0.4px] px-1.5 py-px rounded-full shrink-0"
               style={{
                 background: 'var(--hairline)',
-                color: 'var(--ink-2)',
+                color: 'var(--ink)',
               }}
             >
               {t.compactRow.pendingBadge}
@@ -202,7 +202,7 @@ export function CompactRow({ tx, isLast, onClick }: CompactRowProps) {
 
   if (onClick) {
     return (
-      <button onClick={onClick} className={`${cls} cursor-pointer transition-colors duration-100 hover:bg-[rgba(31,27,22,0.03)]`} style={style}>
+      <button onClick={onClick} className={`${cls} cursor-pointer transition-colors duration-100 hover:bg-[color-mix(in srgb, var(--ink) 3%, transparent)]`} style={style}>
         <div className={gridCls}>{inner}</div>
       </button>
     )

@@ -29,7 +29,7 @@ interface Props {
 type ChipTone = 'neutral' | 'warning' | 'destructive' | 'saving'
 
 const CHIP_TONES: Record<ChipTone, { bg: string; fg: string }> = {
-  neutral:     { bg: 'rgba(58,36,25,0.045)', fg: 'var(--ink-2)' },
+  neutral:     { bg: 'color-mix(in srgb, var(--ink) 4.5%, transparent)', fg: 'var(--ink-2)' },
   warning:     { bg: 'var(--warning-soft)',     fg: 'var(--warning)' },
   destructive: { bg: 'var(--destructive-soft)', fg: 'var(--destructive)' },
   saving:      { bg: 'var(--saving-soft)',       fg: 'var(--saving)' },
@@ -143,7 +143,7 @@ export function CarHeroCard({
                 style={{
                   fontFamily: '"JetBrains Mono", monospace',
                   letterSpacing: 0.8,
-                  background: 'rgba(58,36,25,0.06)',
+                  background: 'color-mix(in srgb, var(--ink) 6%, transparent)',
                 }}
               >
                 ●●●●●●

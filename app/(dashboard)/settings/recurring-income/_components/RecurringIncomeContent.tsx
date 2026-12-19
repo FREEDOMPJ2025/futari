@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import dynamic from 'next/dynamic'
 import { RuleListItem } from '@/app/(dashboard)/settings/recurring/_components/RuleListItem'
 import { DEFAULT_INCOME_PALETTE } from '@/lib/incomePalettes'
+import { withAlpha } from '@/lib/colors'
 
 // Sheet only mounts when the user taps to add / edit a rule — lazy-load to
 // keep the settings page initial bundle small (#670 audit 6.1).
@@ -110,7 +111,7 @@ function EmptyState({ hint, cta, onAdd }: { hint: string; cta: string; onAdd: ()
         type="button"
         onClick={onAdd}
         className="h-10 px-6 rounded-full text-sm font-medium inline-flex items-center border-0 cursor-pointer"
-        style={{ background: P.tint, color: P.ink, border: `1px solid ${P.ink}30` }}
+        style={{ background: P.tint, color: P.ink, border: `1px solid ${withAlpha(P.ink, 19)}` }}
       >
         {cta}
       </button>

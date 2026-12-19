@@ -3,6 +3,7 @@
 import { DEFAULT_INCOME_PALETTE } from '@/lib/incomePalettes'
 import { useTranslations } from '@/lib/i18n/client'
 import { SegmentedToggle, type SegmentedOption } from '@/components/ui/SegmentedToggle'
+import { withAlpha } from '@/lib/colors'
 
 interface Props {
   mode?: 'expense' | 'income'
@@ -42,7 +43,7 @@ export function ModeTogglePlaceholder({
             <span style={{
               width: 6, height: 6, borderRadius: '50%',
               background: P.ink,
-              boxShadow: `0 0 6px ${P.ink}aa`,
+              boxShadow: `0 0 6px ${withAlpha(P.ink, 67)}`,
               flexShrink: 0,
             }} />
           )}

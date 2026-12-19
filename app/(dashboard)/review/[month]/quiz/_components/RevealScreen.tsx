@@ -13,8 +13,8 @@ import type { QuizAnswerRow, QuizMember } from './QuizClient'
 /** Soft variants used in this screen that don't have a global token yet.
  *  Kept as literals to avoid expanding the global palette for a single
  *  surface. If review/quiz adds more chrome, promote these to globals.css. */
-const SAGE_SOFT = '#DDEAD8'
-const PARTNER_TONE_BG = '#F4EBE3'
+const SAGE_SOFT = 'var(--saving-soft)'
+const PARTNER_TONE_BG = 'var(--surface-alt)'
 
 export interface RevealScreenProps {
   reviewHref: string

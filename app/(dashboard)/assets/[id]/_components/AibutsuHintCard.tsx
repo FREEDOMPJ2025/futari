@@ -10,10 +10,10 @@ type HintStyle = {
 }
 
 const STYLE: Record<HintType, HintStyle> = {
-  pet:   { accentColor: '#9A6B3F', borderColor: 'rgba(154,107,63,0.35)' },
-  child: { accentColor: '#A85B6A', borderColor: 'rgba(168,91,106,0.35)' },
-  plant: { accentColor: '#5A7A4A', borderColor: 'rgba(90,122,74,0.35)' },
-  house: { accentColor: '#7A5A38', borderColor: 'rgba(122,90,56,0.35)' },
+  pet:   { accentColor: 'var(--cat-3-ink)', borderColor: 'color-mix(in srgb, var(--asset-color-pet) 45%, transparent)' },
+  child: { accentColor: 'var(--cat-6-ink)', borderColor: 'color-mix(in srgb, var(--asset-color-child) 45%, transparent)' },
+  plant: { accentColor: 'var(--cat-4-ink)', borderColor: 'color-mix(in srgb, var(--asset-color-plant) 45%, transparent)' },
+  house: { accentColor: 'var(--cat-8-ink)', borderColor: 'color-mix(in srgb, var(--asset-color-house) 45%, transparent)' },
   car:   { accentColor: 'var(--asset-color-car)',  borderColor: 'color-mix(in srgb, var(--asset-color-car) 35%, transparent)' },
   item:  { accentColor: 'var(--asset-color-item)', borderColor: 'color-mix(in srgb, var(--asset-color-item) 35%, transparent)' },
 }

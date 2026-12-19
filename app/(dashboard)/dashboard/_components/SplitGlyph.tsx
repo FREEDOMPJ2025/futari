@@ -6,7 +6,7 @@ interface Props {
 
 export function SplitGlyph({ kind, active, ratioA }: Props) {
   const fillMe = active ? 'var(--ink)' : 'var(--ink-3)'
-  const fillThem = active ? 'var(--accent)' : '#C7BFB3'
+  const fillThem = active ? 'var(--accent)' : 'var(--ink-3)'
   let left: string
   if (kind === 'all_mine') left = '100%'
   else if (kind === 'all_theirs') left = '0%'
@@ -15,7 +15,7 @@ export function SplitGlyph({ kind, active, ratioA }: Props) {
 
   return (
     <div className="w-11 h-11 rounded-xl relative overflow-hidden flex items-center justify-center shrink-0"
-      style={{ background: 'rgba(31,27,22,0.06)' }}>
+      style={{ background: 'color-mix(in srgb, var(--ink) 6%, transparent)' }}>
       <div className="absolute left-1.5 right-1.5 top-[18px] h-2 rounded-[4px] overflow-hidden"
         style={{ background: fillThem }}>
         <div className="absolute left-0 top-0 bottom-0 transition-[width] duration-200"

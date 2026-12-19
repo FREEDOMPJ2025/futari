@@ -2,6 +2,7 @@ import Link from 'next/link'
 import { getTranslations } from '@/lib/i18n/t'
 import { DangerZone, type PendingSwap } from './DangerZone'
 import { OfflineBrowsingToggle } from './OfflineBrowsingToggle'
+import { AppearanceRow } from './AppearanceRow'
 import { QuickAccessRow } from './QuickAccessRow'
 import { InstallGuideRow } from './InstallGuideRow'
 import { SupportRow } from './SupportRow'
@@ -66,6 +67,9 @@ export async function SettingsContent({
       {/* 應用 — install, offline, support, feedback and rating */}
       <Section title={t.settings.sectionApp}>
         <InstallGuideRow />
+        <div className="mt-3">
+          <AppearanceRow />
+        </div>
         <div className="mt-3">
           <OfflineBrowsingToggle />
         </div>

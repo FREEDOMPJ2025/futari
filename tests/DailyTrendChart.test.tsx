@@ -38,14 +38,14 @@ describe('DailyTrendChart', () => {
     const data = month(30, { 1: { totalExpense: 1200 }, 2: { totalIncome: 5000 } })
     const { container } = wrap(<DailyTrendChart data={data} />)
     const dot = container.querySelector('circle')
-    expect(dot?.getAttribute('fill')).toBe('#7AA48E')
+    expect(dot?.getAttribute('fill')).toBe('var(--credit)')
   })
 
   it('end dot is orange when the month closes net-negative', () => {
     const data = month(30, { 1: { totalExpense: 5000 }, 2: { totalIncome: 1200 } })
     const { container } = wrap(<DailyTrendChart data={data} />)
     const dot = container.querySelector('circle')
-    expect(dot?.getAttribute('fill')).toBe('#D4955F')
+    expect(dot?.getAttribute('fill')).toBe('var(--expense)')
   })
 
   it('exposes an accessible chart label', () => {

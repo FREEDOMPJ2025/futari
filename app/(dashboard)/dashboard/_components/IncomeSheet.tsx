@@ -26,10 +26,11 @@ import { localTodayISO } from '@/lib/local-date'
 import { useToday } from '@/app/(dashboard)/_components/TodayProvider'
 import { useTranslations } from '@/lib/i18n/client'
 import { isActionError, unwrapAction } from '@/lib/action-errors'
+import { withAlpha } from '@/lib/colors'
 
 // ─── Inline sub-components ──────────────────────────────────────────────────
 
-function PolicyIcon({ color = '#3F6A56' }: { color?: string }) {
+function PolicyIcon({ color = 'var(--credit-text)' }: { color?: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
       <path d="M11 2l7 3v5.5c0 4-3 7.5-7 9.5-4-2-7-5.5-7-9.5V5l7-3z" stroke={color} strokeWidth="1.4" strokeLinejoin="round" />
@@ -280,7 +281,7 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
         isDirty={isDirty}
         ariaLabel={isEdit ? t.incomeSheet.titleEdit : t.incomeSheet.title}
         background={P.sheetBg}
-        boxShadow="0 -10px 40px rgba(58,36,25,0.18)"
+        boxShadow="var(--shadow-sheet)"
       >
         {/* Header — custom 3-column layout (cancel | centred title | save);
             SheetHeader primitive only supports a single trailing slot. */}
@@ -424,8 +425,8 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
                 style={{
                   padding: '12px 14px',
                   borderRadius: 14,
-                  border: `1px dashed ${P.ink}40`,
-                  background: assetId ? P.tint : 'rgba(255,255,255,0.5)',
+                  border: `1px dashed ${withAlpha(P.ink, 25)}`,
+                  background: assetId ? P.tint : 'color-mix(in srgb, var(--surface) 50%, transparent)',
                 }}
               >
                 <PolicyIcon color={P.ink} />
@@ -560,8 +561,8 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
 
       {error && open && (
         <div
-          className="fixed left-1/2 top-4 z-modal -translate-x-1/2 w-[calc(100%-32px)] max-w-[calc(28rem-32px)] px-4 py-3 rounded-xl text-sm text-white"
-          style={{ background: 'var(--debit)' }}
+          className="fixed left-1/2 top-4 z-modal -translate-x-1/2 w-[calc(100%-32px)] max-w-[calc(28rem-32px)] px-4 py-3 rounded-xl text-sm text-[var(--on-fill)]"
+          style={{ background: 'var(--destructive)' }}
         >
           {error}
         </div>

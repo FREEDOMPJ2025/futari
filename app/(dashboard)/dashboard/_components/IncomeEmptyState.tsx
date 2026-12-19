@@ -3,6 +3,7 @@
 import { DEFAULT_INCOME_PALETTE } from '@/lib/incomePalettes'
 import { useTranslations } from '@/lib/i18n/client'
 import { EmptyStateShell } from './EmptyStateShell'
+import { withAlpha } from '@/lib/colors'
 
 interface Props {
   onAdd?: () => void
@@ -77,7 +78,7 @@ export function IncomeEmptyState({ onAdd }: Props) {
             style={{
               background: P.tint,
               color: P.ink,
-              border: `1px solid ${P.ink}30`,
+              border: `1px solid ${withAlpha(P.ink, 19)}`,
             }}
           >
             {t.feed.addFirst}

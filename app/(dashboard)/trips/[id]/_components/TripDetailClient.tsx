@@ -186,7 +186,7 @@ export function TripDetailClient({ trip, records, baseCurrency, groupDefaultRati
             >
               <span
                 className="w-[30px] h-[30px] rounded-chip flex items-center justify-center"
-                style={{ background: 'rgba(31,27,22,0.06)' }}
+                style={{ background: 'color-mix(in srgb, var(--ink) 6%, transparent)' }}
                 aria-hidden="true"
               >
                 <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">

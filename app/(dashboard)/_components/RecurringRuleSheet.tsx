@@ -344,7 +344,7 @@ export function RecurringRuleSheet(props: Props) {
         isDirty={isDirty}
         ariaLabel={isEdit ? tNs.sheet.titleEdit : tNs.sheet.titleNew}
         background={isIncome ? P.sheetBg : undefined}
-        boxShadow={isIncome ? '0 -10px 40px rgba(58,36,25,0.18)' : undefined}
+        boxShadow={isIncome ? 'var(--shadow-sheet)' : undefined}
         grabberColor="var(--grabber)"
       >
         {isIncome && (
@@ -391,8 +391,8 @@ export function RecurringRuleSheet(props: Props) {
             // only element in its row, so no change needed there either.
             <div
               role="alert"
-              className="sticky top-0 z-10 mx-5 mt-2 px-4 py-3 rounded-xl text-sm text-white"
-              style={{ background: 'var(--debit)' }}
+              className="sticky top-0 z-10 mx-5 mt-2 px-4 py-3 rounded-xl text-sm text-[var(--on-fill)]"
+              style={{ background: 'var(--destructive)' }}
             >
               {error}
             </div>

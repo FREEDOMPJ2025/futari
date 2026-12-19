@@ -28,7 +28,7 @@ export function MaturedAwaitingPrompt({
   return (
     <div
       className="px-5 pt-6 pb-7 text-center"
-      style={{ background: '#F7F4EE' }}
+      style={{ background: 'var(--surface-alt)' }}
     >
       <div className="text-xs tracking-[1px] text-ink-3 font-numeric">
         {ts.maturedAwaitingTitle.replace('{date}', formatDateAbsolute(maturityDate, locale))}

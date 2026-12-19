@@ -165,3 +165,42 @@ describe('design-token-integrity — every var(--x) resolves', () => {
     expect(hexFallbackRefs.length).toBeGreaterThanOrEqual(0)
   })
 })
+
+// #1660 — dark is its own set, laid over :root. A token that only the dark
+// block defines would be undefined in light, and a role token that only :root
+// defines would silently stay light in dark (a white block, no error).
+describe('design-token-integrity — #1660 light and dark sets', () => {
+  const css = stripComments(readFileSync(join(REPO_ROOT, 'app/globals.css'), 'utf8'))
+  const block = (selector: string): Set<string> => {
+    const start = css.indexOf(`${selector} {`)
+    const open = css.indexOf('{', start)
+    let depth = 0
+    let end = open
+    for (let i = open; i < css.length; i++) {
+      if (css[i] === '{') depth++
+      if (css[i] === '}' && --depth === 0) {
+        end = i
+        break
+      }
+    }
+    return new Set([...css.slice(open + 1, end).matchAll(/(--[a-zA-Z0-9-]+)\s*:/g)].map((m) => m[1]))
+  }
+  const light = block(':root')
+  const dark = block(':root[data-theme="dark"]')
+
+  it('every token the dark block sets is also defined in :root', () => {
+    expect([...dark].filter((n) => !light.has(n))).toEqual([])
+  })
+
+  // Tokens whose value is a fixed colour (not derived from another token on
+  // the same element) must be restated in dark, or they stay light-themed.
+  const MUST_DIFFER = [
+    '--bg', '--surface', '--surface-alt', '--ink', '--ink-2', '--hairline', '--pro', '--pro-soft',
+    '--con', '--con-soft', '--sun', '--mint', '--lilac', '--accent-fill', '--on-fill', '--scrim',
+    '--grabber', '--shadow-sheet', '--shadow-pop', '--shadow-fab', '--debit-soft', '--warning-soft',
+    ...Array.from({ length: 10 }, (_, i) => `--cat-${i + 1}`),
+  ]
+  it.each(MUST_DIFFER)('%s is restated in the dark block', (name) => {
+    expect(dark.has(name)).toBe(true)
+  })
+})

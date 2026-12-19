@@ -118,7 +118,7 @@ export function EditTextSheet({
           background: 'var(--bg)',
           borderTopLeftRadius: 24,
           borderTopRightRadius: 24,
-          boxShadow: '0 -10px 40px rgba(0,0,0,0.18)',
+          boxShadow: 'var(--shadow-sheet)',
           bottom: keyboardOffset,
           transform: open ? 'translateY(0)' : 'translateY(100%)',
           transition: 'transform 0.32s cubic-bezier(0.32, 0.72, 0, 1)',
@@ -127,7 +127,7 @@ export function EditTextSheet({
       >
         {/* Grabber */}
         <div className="pt-2 flex justify-center">
-          <div className="w-9 h-[5px] rounded-full" style={{ background: 'rgba(31,27,22,0.18)' }} />
+          <div className="w-9 h-[5px] rounded-full" style={{ background: 'var(--grabber)' }} />
         </div>
 
         {/* Header: 取消 / title / 完成 */}

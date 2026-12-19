@@ -14,16 +14,16 @@
 // family as the category palette so the chart and detail bars feel coherent
 // regardless of which view is active.
 export const ASSET_PALETTE = [
-  '#D4955F', '#7AA48E', '#C97A8E', '#7A7AB8',
-  '#C8A840', '#A89274', '#607090', '#A8998A',
+  'var(--cat-1)', 'var(--cat-9)', 'var(--cat-5)', 'var(--cat-2)',
+  'var(--cat-3)', 'var(--cat-8)', 'var(--cat-7)', 'var(--cat-4)',
 ] as const
 
 // 未歸屬 (no asset) bucket — muted grey so it recedes behind named assets.
-export const ASSET_NULL_COLOR = '#B5B5C0'
+export const ASSET_NULL_COLOR = 'var(--ink-3)'
 
 // Translucent white track behind an active detail bar, so the bar reads as
 // "lit" against its own tint backdrop.
-export const ACTIVE_BAR_TRACK = '#ffffff80'
+export const ACTIVE_BAR_TRACK = 'color-mix(in srgb, var(--surface) 50%, transparent)'
 
 // ─── Daily trend chart (#747, 收支 tab) ────────────────────────────────────
 // Dual-direction bars + a cumulative-net fold line. Expense points down (warm
@@ -32,8 +32,8 @@ export const ACTIVE_BAR_TRACK = '#ffffff80'
 // trend is a month rhythm, not a per-category breakdown, so these don't read
 // off any category record.
 
-/** Expense bar (points down). Warm orange — same hue family as the 飲食 slice. */
-export const TREND_EXPENSE_COLOR = '#D4955F'
+/** Expense bar (points down): ink, per #1658 (expense = ink, never a role colour). */
+export const TREND_EXPENSE_COLOR = 'var(--expense)'
 
-/** Income bar (points up). Income-green, matching INCOME_PALETTES.mint ink. */
-export const TREND_INCOME_COLOR = '#7AA48E'
+/** Income bar (points up): grass green, per #1658. */
+export const TREND_INCOME_COLOR = 'var(--credit)'
