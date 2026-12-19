@@ -38,6 +38,12 @@ describe.each(CONFIGS)('%s', file => {
     expect(source).toMatch(/from '@\/lib\/observability\/sentryScrub'/)
   })
 
+  it('installs the shared envelope scrub integration', () => {
+    expect(source.match(/\bsentryScrubIntegration\b/g)).toHaveLength(2)
+    // Inside the `integrations` array, before its closing `],`.
+    expect(source).toMatch(/integrations: \[(?:(?!\n {2}\],)[\s\S])*\bsentryScrubIntegration\(\),/)
+  })
+
   it.each(HOOKS)('sets %s to %s', (key, fn) => {
     const matches = source.match(new RegExp(`\\b${key}\\b`, 'g')) ?? []
     expect(matches).toHaveLength(1)

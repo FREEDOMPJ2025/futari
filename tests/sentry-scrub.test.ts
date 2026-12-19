@@ -65,7 +65,7 @@ describe('scrubSentryEvent — client error event', () => {
     )
     expect(out.request).not.toHaveProperty('headers')
     expect(out.request).not.toHaveProperty('cookies')
-    expect(out.user).toEqual({ id: 'u1' })
+    expect(out.user).toBeUndefined()
     // Non-URL content is untouched.
     expect(out.exception).toEqual(event.exception)
     expect(out.event_id).toBe('e1')
