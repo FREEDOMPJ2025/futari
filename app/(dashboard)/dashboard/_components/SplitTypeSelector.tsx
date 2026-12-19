@@ -64,9 +64,9 @@ export function SplitTypeSelector({ value, splitRatioA, onSplitRatioAChange, onC
   const anyChecked = isWeighted || value === 'all_mine' || value === 'all_theirs'
 
   const staticOptions = [
-    { id: 'all_mine'   as const, label: t.splitType.allMine,     sub: splitSub(sts, 'all_mine',   payerWho, amount, baseCurrency) },
-    { id: 'all_theirs' as const, label: t.splitType.allPartners, sub: splitSub(sts, 'all_theirs', payerWho, amount, baseCurrency) },
-  ]
+    { id: payerWho === 'M' ? 'all_mine' : 'all_theirs', label: t.splitType.allMine },
+    { id: payerWho === 'M' ? 'all_theirs' : 'all_mine', label: t.splitType.allPartners },
+  ] as const
 
   return (
     <div role="radiogroup" aria-label={sts.groupAriaLabel} onKeyDown={onRadioGroupKeyDown} className="flex flex-col gap-2">
@@ -154,12 +154,14 @@ export function SplitTypeSelector({ value, splitRatioA, onSplitRatioAChange, onC
               background: 'var(--surface)',
               border: sel ? '1.5px solid var(--ink)' : '1px solid var(--hairline)',
             }}>
-            <SplitGlyph kind={s.id} active={sel} />
+            <SplitGlyph kind={s.id} active={sel} payerWho={payerWho} />
             <div className="flex-1">
               <div className="text-base font-medium tracking-tight" style={{ color: 'var(--ink)' }}>
                 {s.label}
               </div>
-              <div className="text-sm mt-0.5" style={{ color: 'var(--ink-3)' }}>{s.sub}</div>
+              <div className="text-sm mt-0.5" style={{ color: 'var(--ink-3)' }}>
+                {splitSub(sts, s.id, payerWho, amount, baseCurrency)}
+              </div>
             </div>
             <div className="w-5 h-5 rounded-full transition-all duration-150"
               style={{
