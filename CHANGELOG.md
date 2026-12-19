@@ -41,7 +41,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-_Nothing unreleased yet._
+### 使用者可見變化
+
+- **分攤選項的標題、圖示與待確認卡標籤，改以付款人為準（#1984、#1985）**
+  使用者：加入費用、定期支出、油耗的分攤選項固定列「全部我的」「全部對方的」，標題與圖示隨付款人翻轉，待確認卡的標籤同步；存檔值與結算金額不變。
+  技術：`SplitTypeSelector` 依付款人對應存檔 id（同 `RuleListItem`），`SplitGlyph` 新增 `payerWho`，`PendingExpenseCard` 的分攤標籤同樣翻轉。
 
 ## [1.10.1] - 2026-12-10
 
