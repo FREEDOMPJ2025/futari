@@ -77,9 +77,9 @@ describe('CJK serif heading fallback stack (#1849)', () => {
     }
   })
 
-  it('sets CJK serif heading weight (500), default line-height, and line-breaking in globals.css without overriding utilities', () => {
+  it('sets CJK heading weight (900), default line-height, and line-breaking in globals.css without overriding utilities', () => {
     expect(globalsCss).toMatch(
-      /@layer base\{:is\(h1,h2,h3\)\.font-serif:is\(:lang\(zh\),:lang\(ja\)\)\{font-weight:500;line-height:1\.35\}\}/,
+      /@layer base\{:is\(h1,h2,h3\)\.font-serif:is\(:lang\(zh\),:lang\(ja\)\)\{font-weight:900;line-height:1\.35\}\}/,
     )
     expect(globalsCss).toMatch(
       /:is\(\.brand,\.font-serif,\.cjk-h\):is\(:lang\(zh\),:lang\(ja\)\)\{line-break:strict;word-break:auto-phrase;font-synthesis-style:none\}/,
@@ -89,7 +89,7 @@ describe('CJK serif heading fallback stack (#1849)', () => {
   // Landing and dashboard serif titles set their font inline (no .font-serif),
   // so they opt in with .cjk-h, which is unlayered to beat leading-*/font-*.
   it('applies the CJK heading rule to inline-serif titles via unlayered .cjk-h', () => {
-    expect(globalsCss).toMatch(/\n\.cjk-h:is\(:lang\(zh\),:lang\(ja\)\)\{font-weight:500;line-height:1\.35\}/)
+    expect(globalsCss).toMatch(/\n\.cjk-h:is\(:lang\(zh\),:lang\(ja\)\)\{font-weight:900;line-height:1\.35\}/)
     // The landing h1 and its single tagline span keep 1.15 (#1859 round 3).
     expect(globalsCss).toMatch(/\n\.cjk-d:is\(:lang\(zh\),:lang\(ja\)\)\{line-height:1\.15\}/)
     expect(globalsCss.indexOf('.cjk-d:is(')).toBeGreaterThan(globalsCss.indexOf('.cjk-h:is('))
@@ -104,10 +104,10 @@ describe('CJK serif heading fallback stack (#1849)', () => {
       const src = readFileSync(join(REPO_ROOT, file), 'utf8')
       expect(src.match(/className="cjk-h /g)?.length, file).toBe(n)
     }
-    // The landing tagline's 400 / 1.15 moved from inline style to classes so
-    // CJK can override it; en still renders 400 / 1.15.
+    // The landing tagline's weight and 1.15 moved from inline style to classes so
+    // CJK and English share one title weight (#1661).
     const landing = readFileSync(join(REPO_ROOT, 'app/[locale]/_landing/Landing.tsx'), 'utf8')
-    expect(landing).toContain('text-display-tagline font-normal leading-[1.15]')
+    expect(landing).toContain('text-display-tagline font-black leading-[1.15]')
     expect(landing.match(/cjk-d /g)?.length).toBe(2)
   })
 })

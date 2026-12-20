@@ -17,7 +17,7 @@ export function MigrateSteps({
 }) {
   return (
     <section className={s.band}>
-      <h2 className={`${s.h2} m-0 text-xl md:text-title font-medium`}>
+      <h2 className={`${s.h2} m-0 text-xl md:text-title font-black`}>
         <Phrase text={heading} />
       </h2>
       <ol className={s.rows}>
@@ -76,7 +76,7 @@ export function MigrateHero({
         style={{
           fontFamily: 'var(--font-fraunces)',
           color: 'var(--ink)',
-          fontWeight: 500,
+          fontWeight: 900,
           letterSpacing: '-0.8px',
           lineHeight: 1.18,
         }}

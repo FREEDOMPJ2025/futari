@@ -28,43 +28,43 @@ colors:
   asset-item: "#B7AAA0"
 typography:
   display:
-    fontFamily: "Fraunces, Georgia, 'Times New Roman', serif"
+    fontFamily: "var(--font-sans)"
     fontSize: "26px"
-    fontWeight: 500
+    fontWeight: 900
     lineHeight: 1.2
     letterSpacing: "-0.3px"
   page:
-    fontFamily: "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif"
+    fontFamily: "var(--font-sans)"
     fontSize: "26px"
-    fontWeight: 500
+    fontWeight: 900
     lineHeight: 1.3
     letterSpacing: "normal"
   title:
-    fontFamily: "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif"
+    fontFamily: "var(--font-sans)"
     fontSize: "22px"
-    fontWeight: 500
+    fontWeight: 900
     lineHeight: 1.3
     letterSpacing: "normal"
   body:
-    fontFamily: "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif"
+    fontFamily: "var(--font-sans)"
     fontSize: "16px"
-    fontWeight: 400
+    fontWeight: 500
     lineHeight: 1.5
     letterSpacing: "normal"
   label:
-    fontFamily: "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif"
+    fontFamily: "var(--font-sans)"
     fontSize: "14px"
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: "0.6px"
   mini:
-    fontFamily: "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif"
+    fontFamily: "var(--font-sans)"
     fontSize: "10px"
     fontWeight: 500
     lineHeight: 1.4
     letterSpacing: "0.6px"
   button:
-    fontFamily: "'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', sans-serif"
+    fontFamily: "var(--font-sans)"
     fontSize: "16px"
     fontWeight: 500
     lineHeight: 1
@@ -72,7 +72,7 @@ typography:
   amount:
     fontFamily: "-apple-system, 'SF Pro Display', system-ui"
     fontSize: "56px"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: 1
     fontFeature: "tnum"
 rounded:
@@ -181,7 +181,7 @@ Futari is a ledger that behaves like a lamp left on for two people. The light is
 
 The register is **product**: design serves the task. But the task is emotional, so restraint is the discipline, not coldness. Controls are confident and unhurried (refined and restrained), surfaces lean on hairlines and tonal warmth instead of drop shadows, and motion is a soft exhale, never a performance. Two gestures carry the system's signature. The first is the **dark-ink fill**: the primary commit button (記下 / 儲存 / 確認) is the firm anchor in a soft, cream-lit room. The second is the **realtime warm flash**: the pale-yellow pulse when the partner records something from somewhere else. One is the user acting; the other is being accompanied. Both earn their weight because everything around them is quiet.
 
-The system runs on two grounds, not one. App surfaces sit on Lamplit Cream (`--bg`); brand surfaces (landing, sign-in, migrate, use-case, features, terms, privacy) sit on the deepened Committed Cream (`--bg-committed`) and let Fraunces speak at full voice. It also ships inside iOS and Android WebView shells, so it deliberately suppresses browser-document behavior (overscroll bounce, tap-highlight flash, visible scrollbars) to stop the shell from feeling like a web page in a frame.
+The system runs on two grounds, not one. App surfaces sit on Lamplit Cream (`--bg`); brand surfaces (landing, sign-in, migrate, use-case, features, terms, privacy) sit on the deepened Committed Cream (`--bg-committed`) with heavy system-sans titles. It also ships inside iOS and Android WebView shells, so it deliberately suppresses browser-document behavior (overscroll bounce, tap-highlight flash, visible scrollbars) to stop the shell from feeling like a web page in a frame.
 
 This system explicitly rejects the things a money app reflexively becomes. No cold fintech gravitas (navy-and-gold, dense grids, "wealth management" weight). No hype-SaaS costume (purple gradients, decorative glass, big-number hero metrics, exclamation marks). No surveillance framing (the words 管理 / 追蹤 / 監控 are banned in copy, and nothing should feel audited). No gamified guilt (streaks, red budget alarms, "you overspent" verdicts). The warm-lamp identity exists precisely to escape the teal-and-white budgeting-app cliché, and that cliché is a gravity well, not a single mistake: it is where a screen lands when nobody decided otherwise.
 
@@ -189,7 +189,7 @@ This system explicitly rejects the things a money app reflexively becomes. No co
 - Hearth-toned warm palette: lamplit cream ground, cocoa-ink text, a single ember accent.
 - Two grounds: app cream (`--bg`) for task surfaces, committed cream (`--bg-committed`) for brand surfaces.
 - Flat by default: hairlines and tonal layers convey depth, not shadows.
-- Editorial serif (Fraunces) for voice; humanist CJK sans (Noto Sans TC) for the work.
+- Shunxintang system sans across surfaces, with heavy titles and medium body text.
 - Generous, friendly radii (10–20px) on a tight, calm, even-px type scale.
 - Gentle, reduced-motion-aware motion; nothing bounces.
 - A deliberately tiny component vocabulary: the primitives in §5 and no more (the count lives there, so adding one means editing one place).
@@ -236,26 +236,27 @@ Per愛物-type identity colors, each muted and emotive, with a tint derived via 
 
 **The Quiet-Money Rule.** Sage means in, Clay means out. They never escalate to alarm-red or success-green. Money here is reported, not judged.
 
-**The Two-Grounds Rule.** `--bg` is where the couple works; `--bg-committed` is where the product speaks. Brand surfaces take the committed ground and the serif; app surfaces take the app ground and the sans. (§3 names a handful of first-run/connectivity screens — `/setup`, `/onboarding`, `/invite`, `/offline` — that keep the serif while staying on `--bg`; that is a §3 typography exception, not a second ground.) Never mix: a landing section on `--bg` looks unfinished, and a dashboard on `--bg-committed` looks like a marketing page wearing app chrome.
+**The Two-Grounds Rule.** `--bg` is where the couple works; `--bg-committed` is where the product speaks. Brand surfaces take the committed ground. App surfaces and the first-run and connectivity screens (`/setup`, `/onboarding`, `/invite`, `/offline`) take the app ground. Never mix: a landing section on `--bg` looks unfinished, and a dashboard on `--bg-committed` looks like a marketing page wearing app chrome.
 
 **The Derived-Contrast Rule.** When a warm hue must carry text or sit under text, it gets a cocoa-ink-mixed companion rather than an opacity reduction. `--debit-quiet`, `--debit-text`, `--credit-text`, `--accent-fill` and `--accent-text` exist for exactly this. Never solve a contrast failure by lightening the background or reaching for a new hue.
 
 ## 3. Typography
 
-**Display Font:** Fraunces (with Georgia, serif). Latin only, weights 400 and 500, self-hosted as plain `@font-face` in `app/fonts/fraunces.css` (not `next/font/google`, #978), imported by the root layout. The root `<html>` carries `font-fraunces`, so the family resolves on every route, the dashboard included.
-**Body Font:** Noto Sans TC (with a PingFang TC → Microsoft JhengHei → JP → SC → Noto Sans CJK TC fallback chain). Weights 400 and 500, loaded only in the dashboard layout so brand routes stay light.
-**Numeric Font:** SF Pro Display / system numerics, with `tnum` for aligned figures.
+**Display Font.** Shunxintang’s system sans stack (`--font-sans`) at 900 for display headings and titles.
 
-**Character:** An editorial serif voice over a humanist CJK working face. Fraunces carries the emotional register (headings, the about narrative, the punchline italic at weight 400); Noto Sans TC does the daily work, crisp and neutral. The serif is where the lamp speaks; the sans is where the ledger lists.
+**Body Font.** The same system stack at 500 for body text. Use 600 for emphasis.
+
+**Numeric Font.** SF Pro Display and system numerics, with `tnum` for aligned figures.
 
 ### Hierarchy
-- **Display** (Fraunces, 500, 19–26px, line-height 1.2, letter-spacing -0.3px): Headings on landing, sign-in, migrate, use-case, legal. The brand's speaking voice.
-- **Page** (Noto Sans TC, 500, 26px): Page and sub-page headers inside the app.
-- **Title** (Noto Sans TC, 500, 22px, line-height 1.3): Sheet titles, section heroes.
-- **Body** (Noto Sans TC, 400, 16px, line-height 1.5): List items, form inputs, prose. Keep CJK measure comfortable; cap Latin prose near 65–75ch.
-- **Label** (Noto Sans TC, 500, 14px, letter-spacing 0.6px via `tracking-label`): Section labels, chips, captions. Metadata steps down to 12px.
+
+- **Display** (system sans, 900, 19–26px, line-height 1.2, letter-spacing -0.3px) for headings on landing, sign-in, migrate, use-case, and legal surfaces.
+- **Page** (system sans, 900, 26px) for page and sub-page headers inside the app.
+- **Title** (system sans, 900, 22px, line-height 1.3) for sheet titles and section heroes.
+- **Body** (system sans, 500, 16px, line-height 1.5) for list items, form inputs, and prose. Keep CJK measure comfortable and cap Latin prose near 65–75ch.
+- **Label** (system sans, 500, 14px, letter-spacing 0.6px via `tracking-label`) for section labels, chips, and captions. Metadata steps down to 12px.
 - **Mini** (10px): Badge superscripts and tiny tracking labels. The only tier below 12px, and the only kept custom tier below Title.
-- **Amount** (numeric, 600, 40–56px, `tnum`, `tracking-amount` −1.4px): Hero balances and entry amounts. 600 here is a real face from the system numeric stack, not the fallback the No-Weight-600 Rule below describes. The one place numbers are allowed to be big, because the number is the moment. The two dashboard expense heroes are fluid (`text-amount-fluid`), which is where the 40px floor comes from; the static 44 and 56 tiers cover everything else.
+- **Amount** (numeric, 600, 40–56px, `tnum`, `tracking-amount` −1.4px): Hero balances and entry amounts. The system numeric stack uses 600 for semibold amounts. The one place numbers are allowed to be big, because the number is the moment. The two dashboard expense heroes are fluid (`text-amount-fluid`), which is where the 40px floor comes from; the static 44 and 56 tiers cover everything else.
 
 **The full scale (even-px only):** 10 (`text-mini`) · 12 (`text-xs`) · 14 (`text-sm`) · 16 (`text-base`) · 18 (`text-lg`) · 20 (`text-xl`) · 22 (`text-title`) · 26 (`text-page`) · **40** (the `text-amount-fluid` floor — see below) · 44 / 56 (`text-amount-md` / `text-amount-lg`). One class per tier, each mapping to a Tailwind `text-*`; inline `fontSize` is not used. The `--fs-*` custom properties mirror the custom tiers for the rare inline-only context; 18 and 20 are Tailwind natives with no `--fs-*` twin. Every pure-alias tier (`text-micro`/`label`/`body`/`caption`/`meta`/`button`) was removed in favour of the Tailwind-native `text-xs`/`sm`/`base`.
 
@@ -268,7 +269,7 @@ Per愛物-type identity colors, each muted and emotive, with a tint derived via 
 | `text-display-tagline` | `clamp(34px, 9vw, 56px)` | **brand** — landing, mobile tagline |
 | `text-display-tagline-lg` | `clamp(56px, 8vw, 96px)` | **brand** — landing, desktop headline |
 
-40 and 34 are real rendered sizes, not typos against the Even-Px Rule: both are even, and both are the *lower bound of a range* rather than a tier anyone sets directly. **Do not "correct" a `clamp()` floor up to the nearest listed tier** — that changes what ships on narrow screens, and nothing in CI will catch it.
+40 and 34 are real rendered sizes, not typos against the Even-Px Rule: both are even, and both are the *lower bound of a range* rather than a tier anyone sets directly. **Do not "correct" a `clamp()` floor up to the nearest listed tier** — that changes what ships on narrow screens, and `tests/font-weight-loaded.test.ts` pins these clamp values.
 
 The landing page's own letter-spacings (−1.5 / −1 / −3.5px) stay inline on purpose: each appears exactly once, so there is no drift to prevent, and promoting a one-off to a token would describe a scale that does not exist.
 
@@ -282,21 +283,17 @@ What #1249 did instead, and what the next sweep should do: collapse only the sit
 
 ### Named Rules
 
-**The Serif-Speaks Rule.** Fraunces is the voice, not the workhorse. On brand surfaces it sets headings and narrative at full voice. Inside the app it is a deliberate exception, used for the moments that ask the couple to stop and look (the monthly review and quiz screens, the partner-left and solo-welcome cards, the leave-ledger and remove-partner flows, the confirm-modal title, the active-trip banner) and, more narrowly than "any name," for a name the moment you arrive at the thing it belongs to: a detail-page header (`AibutsuHeader`, `AssetHero`, `TripDetailClient`'s `h1`) or `ContextStrip` / `ActiveTripBanner`. The same name back in a list row, card, or switcher is sans — `AibutsuCard`, `CarHeroCard`, `InsuranceListItem`, `TripList`, `AssetSwitcher`, and `TripSelector` all set it in the sans face. Never set body lists, inputs, labels, buttons, or amounts in the serif — the one documented exception is the records donut's center amount (`MonthlyStatsPieChart`), kept deliberately serif as a headline moment rather than a figure to add up — and never the app's L1 page titles, its sub-page titles, or the records feed's month-section labels either; see the decided rule below. The sans does the work; the serif holds the feeling. *Test: if the serif text is something the user taps, types into, or adds up, it is wrong.*
+**The Display Type Rule.** The Shunxintang system sans carries the voice on brand and app surfaces. Display headlines, page titles, and section titles request 900. The first-run and connectivity pages use the same hierarchy on `--bg`.
 
-Availability is never the argument, because the font loads everywhere: `app/layout.tsx` imports `app/fonts/fraunces.css` and puts `font-fraunces` on `<html>`, and the dashboard layout only swaps the *default* family to Noto Sans TC (`font-noto-tc` on its wrapper) without unloading anything. An earlier version of this rule said Fraunces was not loaded inside the dashboard. That was false, and it failed quietly: a design review followed it to a confident, well-cited P1 to strip the serif from intentional emotional moments (#1162). The comment on `.font-fraunces` in `fraunces.css` has since been corrected to say this plainly — it used to read "layouts opt subtrees in by class," which described an older setup and is what fed that P1; do not re-derive the old claim from memory of it. Fraunces also ships only Latin subsets, so in zh-TW / zh-CN / ja a serif heading draws its CJK glyphs from the platform fallback and reads as Fraunces only on Latin letters and digits.
+**The `--font-serif` and `--font-fraunces` tokens** resolve to `var(--font-sans)` in `app/globals.css` so existing `font-serif` utilities and inline `var(--font-fraunces)` styles use the kit stack. The legacy `--font-noto-tc` token resolves to the same stack for existing quiz wrappers.
 
-**Decided (#1269, 2026-09-22): the app's L1 page titles (Dashboard, Records, Assets, Settings), its sub-page titles (Trust, Currency, Import — the Page tier above already said "page and sub-page headers"), and the records feed's month-section labels are sans**, matching the Page tier in the Hierarchy table above — the disagreement this section used to flag between the two is resolved in the Hierarchy table's favour. This includes the Dashboard's own L1 (`BrandHeader`), even though its content is the ledger name: that slot is the page title first, so it now reads in sans like every other L1, and the "names stay serif" allowance above no longer covers it. This decision is scoped to those titles; it does not touch the app's other existing serif — the emotional-moment list above, the detail-header/`ContextStrip`/`ActiveTripBanner` names also above, or the several spots that read as a "title" but were never in scope here and stay serif unchanged: `AssetsListClient`'s and `TripList`'s `SectionLabel`s, the records stats card's own `h2` (`MonthlyStatsView`), the donut-center amount (`MonthlyStatsPieChart`), `MonthSwitcher`, `DateRangeChip`, `NewFuelLog`'s form title, `coming-soon`'s `h1`, the dashboard empty-state title (`EmptyState`), the monthly-review banner's quote (`MonthlyReviewBanner`), the CSV-import success heading (`ImportResult`), and the policy-holder initial in an insurance row (`InsuranceListItem`).
+**The Weight Rule (#1661).** Use 900 for titles, 500 for body text, and 600 for emphasis and numeric amounts. Explicit weights use the 400/500/600/700/800/900 scale. The body sets `font-synthesis-weight: none` so browsers use available faces without faux bold. The weight-only property leaves synthesized oblique available for italic callouts. `tests/font-weight-loaded.test.ts` checks the stack, allowed weights, synthesis setting, minimum weight for the CJK heading overrides and landing hero, and the even-px tokens.
 
-`/setup`, `/onboarding`, `/invite`, and `/offline` are also brand surfaces for this rule (#1269, 2026-09-22) — first-run and connectivity screens outside the two-person daily flow, so they keep the serif voice. This is a typography call, not a ground call: all four render on the app ground (`--bg`), not the deepened `--bg-committed` that §1/§2's brand-surface ground list (landing, sign-in, migrate, terms, privacy) uses — Two-Grounds (§2) governs background color, and serif eligibility here is a separate axis that doesn't have to travel with it.
+The stack starts with `-apple-system` for SF Pro Latin and PingFang CJK on Apple platforms. PingFang TC covers zh-TW. PingFang SC, Noto Sans SC, Noto Sans CJK SC, and Microsoft YaHei provide zh-Hans fallbacks. Hiragino Sans, Noto Sans JP, Noto Sans CJK JP, and Yu Gothic cover Japanese. Windows can match real Bold in Microsoft JhengHei, Microsoft YaHei, or Yu Gothic. Android and Linux can pick installed Noto Sans CJK or Source Han Sans families. Use the ordered stack in `app/globals.css` and exclude rounded faces.
 
-**The `--font-serif` token has no generic (`, serif`) fallback, left as-is on purpose for now (#1279, 2026-09-22).** `app/globals.css` defines `--font-serif: var(--font-fraunces)`, which itself resolves to `'Fraunces', 'Fraunces Fallback'` — the second name is a `local("Times New Roman")` face declared in `fraunces.css` with ascent/descent/line-gap/size-adjust overrides tuned to Fraunces' own metrics. Measured in headless Chromium (#1397 review): when the Fraunces webfont fails to load, text renders in `Fraunces Fallback` — a serif, not the inherited sans — and CSS font-family lookup never falls through to an inherited value once every listed family fails, so if `Fraunces Fallback` were also unavailable the browser would drop to its own UA-default serif (Times), not to sans either. A bare `, serif` at the end would only matter in that last, rare case, and it would not touch the actual CJK gap: Fraunces and its fallback are both Latin-only, so CJK glyphs already fall back per-glyph to whatever the platform substitutes regardless of a trailing generic keyword. Eight callsites across five files in the monthly review and quiz screens (`QuestionCard`, `QuizClient`, `WaitingScreen`, `PartnerQuizCard` ×3, `RevealScreen` ×2) inline `var(--font-fraunces), Georgia, serif` instead of the token. Their stack is a genuine two rungs longer than the token's — `Georgia`, then the generic keyword, after `Fraunces Fallback` — which is a real (if marginal) difference worth keeping, not a guard against a sans regression that doesn't actually happen either way; do not fold them into `--font-serif`.
+A 900 request selects the heaviest available real face in the matched family. PingFang tops out at Semibold (600), and the Windows CJK families can match Bold (700). Android images that ship only Noto Sans CJK Regular will show Regular even at 900.
 
-**The No-Weight-600 Rule (#1167, #1245).** The self-hosted families ship 400 and 500 only — the 600 faces were dropped to cut render-blocking font CSS, so `app/fonts/noto-sans-tc.css` and `app/fonts/fraunces.css` declare no 600 face, and nothing requests one any more. `font-semibold` on text resolves to the 500 face, and since `body` sets `font-synthesis-weight: none` the browser will not fake one either. Build hierarchy with size and the 400/500 contrast, not heavier weights.
-
-The exception is the **Amount tier**: `--font-numeric` is a system stack (`-apple-system`, `SF Pro Display`, `system-ui`) that really does ship Semibold, so hero balances and entry amounts stay at 600 — a real face, not a fallback. That is the whole exception: 600 is legitimate only on an element that itself carries `font-numeric`, never inherited from an ancestor. `tests/font-weight-loaded.test.ts` enforces both halves, so a 600 on a text element fails CI with the callsite named.
-
-*Earlier wording said 600 "silently falls back to 500". That reading is what made a 600 on CJK text look harmless: before `font-synthesis-weight: none`, some engines synthesized a fake bold instead, which smears CJK strokes, and a selected-vs-unselected pair that differed only by weight looked like it had stopped switching. Neither symptom raises an error or looks wrong in a screenshot.*
+The kit uses installed fonts. The previous Noto Sans TC 400/500 payload was about 4 MB across 105 files and dashboard-only to protect landing LCP (#1586). A self-hosted CJK Black would add several megabytes and could delay LCP. The Fraunces and Noto Sans TC stylesheets are no longer imported, and the existing binaries are left unused. Keep the shared stylesheet within its 13.55 KiB transfer budget. In an earlier test, roughly 230 bytes moved simulated mobile LCP from 2.47s to 2.62s.
 
 **The Even-Px Rule (#876).** Font sizes are even-px only. The 11/13/15px tiers were removed; their callsites merged up into 12/14/16 (`text-xs` / `text-sm` / `text-base`). When a value feels "between" two tiers, round to the nearer even tier. Do not reintroduce an odd size.
 
@@ -432,7 +429,7 @@ Each Don't carries a one-sentence audit test. Run the test on the screen; if it 
 ### Do:
 - **Do** keep Ember (#E08856) rare: one accent moment per screen (the One Ember Rule).
 - **Do** separate surfaces with hairlines (rgba(58,36,25,0.10)) and tonal steps (sand → cream → warm → white), not shadows. Reach for `oik-hairline` before reaching for a container.
-- **Do** set brand-surface headings in Fraunces 500 on `--bg-committed`; set the working ledger in Noto Sans TC on `--bg`.
+- **Do** use the Shunxintang system stack at 900 for titles and 500 for body text.
 - **Do** use the dark Cocoa Ink fill for the primary commit, so the one firm action is unmistakable.
 - **Do** give amounts room to be big with `tnum`, paired with a quiet label.
 - **Do** give every new animation a `prefers-reduced-motion: reduce` branch, matching `.partner-toast` and `.about-article`.
@@ -458,7 +455,7 @@ Each Don't carries a one-sentence audit test. Run the test on the screen; if it 
 - **Don't** write an arbitrary `z-[N]`. *Test: grep for `z-[` in the diff; every hit outside the nav band's `z-[81]` / `z-[85]` needs either an existing named layer or sign-off.*
 - **Don't** put token-covered values in inline `style={{ … }}`; static `fontSize` / `padding` / `margin` / `borderRadius` / `z-index` / color go in utility classes. *Test: grep the diff for `style={{`; every surviving hit must be a genuinely computed value.*
 - **Don't** invent a new font size, spacing step, radius, z-layer, token, or `components/ui/` primitive on your own. *Test: if the change adds a line to `:root` or a file to `components/ui/`, stop and ask first.* (The rule stands as written. `TextArea` was added through it, not around it: asked in #1194, approved 2026-09-15.)
-- **Don't** ask for weight 600 on text; no 600 face is loaded and bold synthesis is off, so `font-semibold` renders identically to `font-medium`. Amounts are the one exception, and only on an element that carries `font-numeric` itself. *Test: run `tests/font-weight-loaded.test.ts`; it names any 600 that isn't on a `font-numeric` element.*
+- **Don't** enable weight synthesis. Use 600 for text emphasis and for amounts on `font-numeric`. Run `tests/font-weight-loaded.test.ts` to check the synthesis setting and weight requests.
 - **Don't** add a partial dark palette, ad-hoc `dark:` variants, or a theme toggle. *Test: grep for `dark:` and `prefers-color-scheme`; Futari is light-only until the night-lamp direction is scoped and approved.*
 - **Don't** position anything interactive against a viewport edge without a safe-area allowance. *Test: open the screen in the iOS shell on a notched device and try to reach every control, especially the escape route on a destructive-confirmation screen.*
 - **Don't** simulate native choreography (spring page pushes, interactive swipe-back, rubber-band overscroll) to disguise the WebView. *Test: if an animation exists to make the web feel native rather than to convey state, cut it.*

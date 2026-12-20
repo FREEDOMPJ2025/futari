@@ -16,7 +16,7 @@ export default async function NotFound() {
   return (
     <main className="min-h-dvh flex flex-col items-center justify-center px-6 py-16 text-center bg-bg">
       <div className="max-w-md w-full">
-        <h1 className="font-serif font-medium text-ink text-page mb-3">
+        <h1 className="font-serif font-black text-ink text-page mb-3">
           {t.notFoundPage.title}
         </h1>
         <p className="text-sm leading-relaxed mb-8 text-ink-2">

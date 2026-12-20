@@ -5,7 +5,7 @@ import type { ReactNode } from 'react'
 export function OutingHeader({ title }: { title: string }) {
   return (
     <header className="px-4 pt-12 pb-1">
-      <h1 className="text-xl font-medium text-ink break-words">{title}</h1>
+      <h1 className="text-xl font-black text-ink break-words">{title}</h1>
     </header>
   )
 }
@@ -14,7 +14,7 @@ export function OutingHeader({ title }: { title: string }) {
 export function OutingMessage({ title, body }: { title: string; body: string }) {
   return (
     <div className="px-4 pt-16 flex flex-col gap-2">
-      <h1 className="text-xl font-medium text-ink">{title}</h1>
+      <h1 className="text-xl font-black text-ink">{title}</h1>
       <p className="text-sm text-ink-3">{body}</p>
     </div>
   )

@@ -32,30 +32,6 @@ import { maskAvatarUrl } from '@/lib/avatar'
 import { TextScale } from '@/components/TextScale'
 import { TEXT_SCALE_INIT_SCRIPT } from '@/lib/textScale'
 
-// CJK font note: Google serves Noto Sans TC as 105 unicode-range split files,
-// which is why this import is worth being careful with.
-//
-// Self-hosted from public/fonts/ rather than next/font/google. That loader
-// fetches all 105 chunks over the network at build time (concurrently, and
-// `subsets` does NOT narrow the list — it only decides what gets preloaded), then
-// fails the entire build if any single fetch errors. One transient blip took a
-// preview deploy down on 2026-08-11 and the same dice roll applied to prod.
-// (#978 — regenerate with scripts/fetch-google-fonts.mjs)
-//
-// Imported here and not in the root layout so the landing page stays free of the
-// ~190KB of @font-face declarations. Each extra weight is a real perf cost —
-// check `grep -c '@font-face' app/fonts/noto-sans-tc.css` before adding one.
-// (#289 / #572)
-//
-// No <link rel="preload"> is emitted for these chunks, matching the old
-// `preload: false`: initial CJK glyphs render immediately via the PingFang TC /
-// Microsoft JhengHei / Noto Sans CJK TC fallback chain (see globals.css
-// `--font-sans`), then Noto Sans TC swaps in via `display: swap`. Trades a tiny
-// FOUT for ~700ms off the mobile critical path. Onboarding (`app/onboarding/`)
-// still falls back to system-ui via inline styles — accepted minor regression
-// for first-visit perf. (#318 / #319 / #572)
-import '../fonts/noto-sans-tc.css'
-
 // Warm TLS to Supabase before the dashboard's first realtime/auth fetch. Scoped
 // to the authenticated layout (not the root) so the public landing page isn't
 // charged an unused connection — the landing never talks to Supabase. React

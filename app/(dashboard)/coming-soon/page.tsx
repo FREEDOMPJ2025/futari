@@ -13,7 +13,7 @@ export default async function ComingSoonPage({
   return (
     <main className="min-h-screen flex items-center justify-center px-8">
       <div className="text-center">
-        <h1 className="text-2xl font-medium mb-4" style={{ fontFamily: 'var(--font-serif)' }}>
+        <h1 className="text-2xl font-black mb-4" style={{ fontFamily: 'var(--font-serif)' }}>
           {t.comingSoon.title.replace('{feature}', feature)}
         </h1>
         <p className="text-sm mb-8" style={{ color: 'var(--ink-3)' }}>

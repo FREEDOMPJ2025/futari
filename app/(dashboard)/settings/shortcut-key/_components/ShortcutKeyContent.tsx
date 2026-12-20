@@ -91,7 +91,7 @@ export function ShortcutKeyContent({ current }: { current: ShortcutKeyView | nul
       <SubpageHeader title={tk.title} backLabel={tk.back} />
 
       <div className="px-5 pt-6 pb-6">
-        <h1 className="text-page leading-tight font-medium text-ink">{tk.pageHeading}</h1>
+        <h1 className="text-page leading-tight font-black text-ink">{tk.pageHeading}</h1>
         <p className="text-sm mt-3 text-ink-2">{tk.pageSubtitle}</p>
       </div>
 

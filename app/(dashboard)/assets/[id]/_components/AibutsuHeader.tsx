@@ -174,7 +174,7 @@ export function AibutsuHeader({ kind, name, subtitle, onEditClick, siblings, cur
             identical, it just stops responding 7px outside itself. Truncation
             now lives on an inner span for the string case only. */}
         <h1
-          className="flex-1 text-lg font-medium tracking-tight min-w-0 text-center font-serif text-ink"
+          className="flex-1 text-lg font-black tracking-tight min-w-0 text-center font-serif text-ink"
         >
           {typeof name === 'string' ? <span className="block truncate">{name}</span> : name}
         </h1>

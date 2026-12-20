@@ -212,7 +212,7 @@ export function TripDetailClient({ trip, records, baseCurrency, groupDefaultRati
         <div className="mt-1 flex items-baseline justify-between gap-3">
           <div className="flex-1 min-w-0">
             <h1
-              className="text-page font-medium tracking-tight truncate"
+              className="text-page font-black tracking-tight truncate"
               style={{ fontFamily: 'var(--font-serif)', color: 'var(--ink)' }}
             >
               {trip.name}

@@ -395,7 +395,7 @@ function CardTitle({ children }: { children: React.ReactNode }) {
       // Focus target on step change (see the step effect in LeaveGroupFlow).
       tabIndex={-1}
       className="text-base mb-3 leading-tight focus:outline-none"
-      style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 500 }}
+      style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
     >
       {children}
     </h2>

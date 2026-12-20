@@ -46,7 +46,7 @@ export function BrandHeader() {
             Sans, not serif (#1269): this slot is the Dashboard L1, and the
             L1 tier is sans even where its content happens to be a name the
             couple gave the ledger. */}
-        <h1 className="text-title font-medium tracking-tight truncate"
+        <h1 className="text-title font-black tracking-tight truncate"
           style={{ color: 'var(--ink)' }}>
           {group.name}
         </h1>

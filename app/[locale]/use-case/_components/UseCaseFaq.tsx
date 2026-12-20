@@ -31,7 +31,7 @@ export function UseCaseFaq({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
-      <h2 className={`${s.h2} m-0 text-xl md:text-title font-medium`}>
+      <h2 className={`${s.h2} m-0 text-xl md:text-title font-black`}>
         <Phrase text={heading} />
       </h2>
       <dl className={s.faq}>

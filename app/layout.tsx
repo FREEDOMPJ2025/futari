@@ -7,18 +7,6 @@ import { PostHogPageView } from './posthog-pageview'
 import { VercelInsights } from './vercel-insights'
 import { GoogleAnalyticsGate } from './google-analytics'
 import './globals.css'
-// Fraunces is the landing hero typeface. Two weights (400 mobile tagline, 500
-// everything else). Self-hosted from public/fonts/ rather than next/font/google:
-// that loader downloads every woff2 at build time and aborts the build if any
-// single fetch fails, which is a coin flip on every deploy. (#978 — see
-// scripts/fetch-google-fonts.mjs)
-//
-// The old `preload: false` behaviour carries over for free: plain @font-face CSS
-// emits no <link rel="preload">, so the unicode-range subsets stay off the LCP
-// critical path (they were costing ~1.9s on mobile). `display: swap` still
-// prevents FOIT, so the trade-off remains a brief FOUT on the hero headline.
-// Same reasoning applies to Noto Sans TC in the dashboard layout. (#454 / #572)
-import './fonts/fraunces.css'
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://futari.southern-light.dev'
 
@@ -103,7 +91,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     // suppressHydrationWarning: Android 殼的 SystemBars 原生 plugin 在 hydrate 前
     // 就把 --safe-area-inset-* 寫進 document.documentElement.style（見 #1424）。
     // 只影響 <html> 這一層自己的屬性，不會蓋掉子樹的 hydration mismatch 偵測。
-    <html lang={locale} className="font-fraunces" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <head>
         {/* application-name lets Google Search Console and OS install prompts
             associate this PWA with the "雙人記帳" category rather than just

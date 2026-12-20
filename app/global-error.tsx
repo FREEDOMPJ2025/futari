@@ -8,9 +8,6 @@ import { sanitizeAnalyticsUrl } from '@/lib/analytics/urlSanitizer'
 import { isCancelledFetchError, isNavigatingAway } from '@/lib/observability/navigatingAway'
 import { useCancelledFetchRecovery } from '@/lib/observability/useCancelledFetchRecovery'
 import './globals.css'
-// 根 layout 被整個取代，Fraunces 的 @font-face 與 `.font-fraunces`（定義 --font-fraunces）
-// 也要自己帶；少了它 `font-serif` 會靜默退回內文字體，不會報錯。
-import './fonts/fraunces.css'
 
 /** How long a "navigating away" error page stays blank before it gives up and shows itself (#1768). */
 const LEAVING_GRACE_MS = 4000
@@ -74,7 +71,7 @@ export default function GlobalError({
 
   if (leaving || recovering) {
     return (
-      <html lang={locale} className="font-fraunces" suppressHydrationWarning>
+      <html lang={locale} suppressHydrationWarning>
         <body className="min-h-dvh bg-bg" />
       </html>
     )
@@ -83,11 +80,11 @@ export default function GlobalError({
   return (
     // suppressHydrationWarning: 同 app/layout.tsx（#1424）——Android 殼在 hydrate
     // 前寫入的 --safe-area-inset-* 只影響 <html> 自己的屬性。
-    <html lang={locale} className="font-fraunces" suppressHydrationWarning>
+    <html lang={locale} suppressHydrationWarning>
       <body>
         <main className="min-h-dvh flex flex-col items-center justify-center px-6 py-16 text-center bg-bg">
           <div className="max-w-md w-full">
-            <h1 className="font-serif font-medium text-ink text-page mb-3">
+            <h1 className="font-serif font-black text-ink text-page mb-3">
               {t.title}
             </h1>
             <p className="text-sm leading-relaxed mb-8 text-ink-2">

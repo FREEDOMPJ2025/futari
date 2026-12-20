@@ -46,7 +46,7 @@ export async function SettingsContent({
         {/* The page's only h1 — sibling subroutes (trust / import / currency)
           * already have one; this was a styled div (#1172). */}
         <h1
-          className="text-page font-medium tracking-tight"
+          className="text-page font-black tracking-tight"
           style={{ color: 'var(--ink)' }}
         >
           {t.settings.title}

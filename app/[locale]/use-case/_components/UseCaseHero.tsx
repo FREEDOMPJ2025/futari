@@ -27,7 +27,7 @@ export function UseCaseHero({
         style={{
           fontFamily: 'var(--font-fraunces)',
           color: 'var(--ink)',
-          fontWeight: 500,
+          fontWeight: 900,
           letterSpacing: '-0.8px',
           lineHeight: 1.18,
         }}

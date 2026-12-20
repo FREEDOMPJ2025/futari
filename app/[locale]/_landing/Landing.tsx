@@ -176,7 +176,7 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
               className="md:hidden m-0 text-center text-display-wordmark"
               style={{
                 fontFamily: 'var(--font-fraunces)',
-                fontWeight: 500,
+                fontWeight: 900,
                 letterSpacing: '-1.5px',
                 lineHeight: 1,
               }}
@@ -199,12 +199,12 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
               className="cjk-h cjk-d m-0 leading-none md:leading-[1]"
               style={{
                 fontFamily: 'var(--font-fraunces)',
-                fontWeight: 500,
+                fontWeight: 900,
                 letterSpacing: '-1.5px',
               }}
             >
               <span
-                className="cjk-h cjk-d ph block text-display-tagline font-normal leading-[1.15] tracking-[-1px] md:inline md:text-display-tagline-lg md:font-medium md:leading-[1] md:tracking-[-3.5px]"
+                className="cjk-h cjk-d ph block text-display-tagline font-black leading-[1.15] tracking-[-1px] md:inline md:text-display-tagline-lg md:leading-[1] md:tracking-[-3.5px]"
                 dangerouslySetInnerHTML={{ __html: phraseHtml(t.taglineHtml) }}
               />
             </h1>
@@ -359,7 +359,7 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
                 className="cjk-h m-0 mt-1.5 text-xl md:text-page"
                 style={{
                   fontFamily: 'var(--font-fraunces)',
-                  fontWeight: 500,
+                  fontWeight: 900,
                   letterSpacing: '-0.5px',
                 }}
               >
@@ -573,7 +573,7 @@ function MigrateLinksSection({
               className="cjk-h m-0 mt-1.5 text-xl md:text-page"
               style={{
                 fontFamily: 'var(--font-fraunces)',
-                fontWeight: 500,
+                fontWeight: 900,
                 letterSpacing: '-0.3px',
               }}
             >
@@ -699,7 +699,7 @@ function UseCaseLinksSection({
               className="cjk-h m-0 mt-1.5 text-xl md:text-page"
               style={{
                 fontFamily: 'var(--font-fraunces)',
-                fontWeight: 500,
+                fontWeight: 900,
                 letterSpacing: '-0.3px',
               }}
             >
@@ -732,7 +732,7 @@ function UseCaseLinksSection({
                   className="flex items-baseline justify-between gap-3 text-xl md:text-title"
                   style={{
                     fontFamily: 'var(--font-fraunces)',
-                    fontWeight: 500,
+                    fontWeight: 900,
                     letterSpacing: '-0.3px',
                   }}
                 >
@@ -788,7 +788,7 @@ function StepsSection({ t }: { t: LandingStrings }) {
       <div className="max-w-md md:max-w-[1080px] mx-auto">
         <h2
           className="m-0 mb-7 md:mb-9 text-xl md:text-page"
-          style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 500, letterSpacing: '-0.3px' }}
+          style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 900, letterSpacing: '-0.3px' }}
         >
           <Phrase text={t.stepsTitle} />
         </h2>
@@ -834,7 +834,7 @@ function FaqSection({ t }: { t: LandingStrings }) {
       <div className="max-w-md md:max-w-[1080px] mx-auto">
         <h2
           className="m-0 mb-7 md:mb-9 text-xl md:text-page"
-          style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 500, letterSpacing: '-0.3px' }}
+          style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 900, letterSpacing: '-0.3px' }}
         >
           <Phrase text={t.faqTitle} />
         </h2>

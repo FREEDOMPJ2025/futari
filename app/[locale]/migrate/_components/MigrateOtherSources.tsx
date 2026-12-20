@@ -50,7 +50,7 @@ export function MigrateOtherSources({
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListLd) }}
       />
-      <h2 className={`${s.h2} m-0 text-xl md:text-title font-medium`}>
+      <h2 className={`${s.h2} m-0 text-xl md:text-title font-black`}>
         <Phrase text={copy.heading} />
       </h2>
       <ul className={s.rows}>

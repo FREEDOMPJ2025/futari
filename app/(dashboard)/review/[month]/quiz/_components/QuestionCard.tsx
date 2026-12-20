@@ -158,7 +158,7 @@ export function QuestionCard({ sessionId, questionKeys, reviewHref }: QuestionCa
           style={{
             fontFamily: 'var(--font-fraunces), Georgia, serif',
             color: 'var(--ink)',
-            fontWeight: 500,
+            fontWeight: 900,
           }}
         >
           {question.prompt}

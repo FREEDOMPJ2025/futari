@@ -39,7 +39,7 @@ export function MigratePrimaryCta({
 }) {
   return (
     <section className={s.band}>
-      <h2 className={`${s.h2} m-0 text-xl md:text-title font-medium`}><Phrase text={title} /></h2>
+      <h2 className={`${s.h2} m-0 text-xl md:text-title font-black`}><Phrase text={title} /></h2>
       <div className={s.rows}>
         <div className={`${s.row} border-b border-hairline`}>
           <Ember />

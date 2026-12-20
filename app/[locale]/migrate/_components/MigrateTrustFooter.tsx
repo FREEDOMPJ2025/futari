@@ -20,7 +20,7 @@ export function MigrateTrustBlock({
 }) {
   return (
     <section className={s.band}>
-      <h2 className={`${s.h2} m-0 text-xl md:text-title font-medium`}>
+      <h2 className={`${s.h2} m-0 text-xl md:text-title font-black`}>
         <Phrase text={heading} />
       </h2>
       <ul className={s.rows}>

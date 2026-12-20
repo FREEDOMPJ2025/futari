@@ -35,7 +35,7 @@ export function MigrateComparison({
   return (
     <section className="space-y-5">
       <h2
-        className="m-0 text-xl md:text-title font-medium"
+        className="m-0 text-xl md:text-title font-black"
         style={{ color: 'var(--ink)', letterSpacing: '-0.2px' }}
       >
         <Phrase text={heading} />

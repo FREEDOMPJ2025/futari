@@ -51,7 +51,7 @@ export default async function PrivacyPage({ params }: { params: Params }) {
       <div className="max-w-md md:max-w-2xl mx-auto">
         <h1
           className="text-page leading-tight mb-2"
-          style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 500 }}
+          style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
         >
           {t.privacyPage.heading}
         </h1>

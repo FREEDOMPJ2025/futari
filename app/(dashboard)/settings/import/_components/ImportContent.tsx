@@ -252,7 +252,7 @@ export function ImportContent({ viewer, partner, hasPartner, viewerIsMemberA, hi
       <div className="px-5 pt-6 pb-2">
         <h1
           className="text-page leading-tight"
-          style={{ color: 'var(--ink)', fontWeight: 500 }}
+          style={{ color: 'var(--ink)', fontWeight: 900 }}
         >
           {t.settings.import.pageTitle}
         </h1>

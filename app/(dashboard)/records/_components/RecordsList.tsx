@@ -544,7 +544,7 @@ export function RecordsList({
         ) : (
         <div className="px-5 pt-[max(var(--safe-top),24px)] pb-3 flex items-center justify-between">
           <h1
-            className="text-page font-medium tracking-tight"
+            className="text-page font-black tracking-tight"
             style={{ color: 'var(--ink)' }}
           >
             {t.records.title}

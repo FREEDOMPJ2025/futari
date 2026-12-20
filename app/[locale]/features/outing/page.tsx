@@ -84,7 +84,7 @@ export default async function FeatureOutingPage({ params }: { params: Params }) 
     tpl.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
 
   const scenarioArt = [<CampingArt key="a" />, <BirthdayArt key="b" />, <CouplesArt key="c" />, <LatecomerArt key="d" />]
-  const h2 = `${s.h2} m-0 text-xl md:text-title font-medium`
+  const h2 = `${s.h2} m-0 text-xl md:text-title font-black`
 
   return (
     <div className={s.flow}>

@@ -96,7 +96,7 @@ function FullScreenSurface({
       >
         <h1
           className="text-page leading-tight mb-4"
-          style={{ fontFamily: 'var(--font-fraunces), Georgia, serif', fontWeight: 500 }}
+          style={{ fontFamily: 'var(--font-fraunces), Georgia, serif', fontWeight: 900 }}
         >
           {title}
         </h1>

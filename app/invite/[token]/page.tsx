@@ -108,7 +108,7 @@ export default async function InvitePage({ params }: Props) {
       >
         <h1
           className="text-title leading-tight mb-3"
-          style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 500 }}
+          style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
         >
           {t.invite.errorTitle}
         </h1>

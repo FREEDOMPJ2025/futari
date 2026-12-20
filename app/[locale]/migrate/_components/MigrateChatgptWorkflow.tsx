@@ -56,7 +56,7 @@ export function MigrateChatgptWorkflow({
       onToggle={handleToggle}
     >
       <summary className="list-none [&::-webkit-details-marker]:hidden cursor-pointer p-5 md:p-6 flex items-start justify-between gap-4">
-        <h2 className="m-0 flex-1 min-w-0 text-xl md:text-title font-medium text-ink">
+        <h2 className="m-0 flex-1 min-w-0 text-xl md:text-title font-black text-ink">
           {copy.heading}
           <span className="block mt-1.5 text-sm font-normal leading-[1.7] text-ink-3">
             {copy.toggleHint}

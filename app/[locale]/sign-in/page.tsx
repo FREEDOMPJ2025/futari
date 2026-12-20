@@ -195,7 +195,7 @@ export default async function SignInPage({
             {/* The wordmark is the way home (#1523, #1524): one wordmark on the
                 page, not a small one above the big one. The sr-only suffix stays
                 outside the link so the link's name is just "Futari". */}
-            <h1 className="font-serif font-medium text-ink text-amount-md leading-none tracking-[-1px] m-0">
+            <h1 className="font-serif font-black text-ink text-amount-md leading-none tracking-[-1px] m-0">
               <Link
                 href={localizedHref('/', locale)}
                 aria-label={t.brand.homeLabel}
@@ -300,7 +300,7 @@ function AboutNarrative({
             `--tracking-*` token: each value here appears once on this surface,
             the same reasoning DESIGN.md §3 gives for the landing page's
             one-offs. -0.3px is the Display tier's documented tracking. (#1160) */}
-        <h2 className="m-0 font-serif font-medium text-ink text-lg lg:text-title leading-snug tracking-[-0.3px]">
+        <h2 className="m-0 font-serif font-black text-ink text-lg lg:text-title leading-snug tracking-[-0.3px]">
           <Phrase text={featured.heading} />
         </h2>
         {featured.body.map((p, j) => {

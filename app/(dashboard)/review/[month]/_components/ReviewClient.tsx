@@ -108,7 +108,7 @@ export function ReviewClient({
       <div className="px-5 pt-4 pb-6">
         <h1
           className="text-page leading-tight font-serif"
-          style={{ color: 'var(--ink)', fontWeight: 500 }}
+          style={{ color: 'var(--ink)', fontWeight: 900 }}
         >
           {/* CJK templates read `{month} 月`, so they take the number; en needs
               a month name — its template uses `{monthName}` instead (#1178). */}

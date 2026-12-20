@@ -186,34 +186,8 @@
   --color-debit: var(--debit);
   --color-destructive: var(--destructive);
   --color-hairline: var(--hairline);
-  --font-serif: var(--font-fraunces);
-  /* CJK fallback chain. TC system fonts first (primary locale: PingFang TC on
-   * iOS/macOS → Microsoft JhengHei on Windows), then JP and SC system fonts so
-   * the ja / zh-CN locales fall back to a native CJK face instead of tofu when
-   * the Noto Sans TC web font lacks a glyph, then Noto Sans CJK TC (Android/Linux).
-   * Keeps Chinese rendering crisp while the Noto Sans TC web font (~190KB CSS at
-   * 2 weights) is loading or if blocked. On non-dashboard routes (landing,
-   * sign-in) `--font-noto-tc` is unset entirely (#572) — the inline `var(...)`
-   * fallback ensures `--font-sans` stays valid.
-   *
-   * Weights: text speaks 400 and 500 only (#1167). Weight 600 was dropped from
-   * the self-hosted faces to cut render-blocking CSS (#289, #713), and `body`
-   * sets `font-synthesis-weight: none` so a browser can never fake a bold from
-   * the 500 face. Do not write 600 / font-semibold / font-bold on text —
-   * tests/font-weight-loaded.test.ts fails on any request outside the weights
-   * declared in app/fonts/*.css. Build hierarchy with size, color and the
-   * 400/500 contrast instead.
-   * The numbers font has 600; the text font does not. `--font-numeric` below
-   * is a *system* family (SF Pro / system-ui), which ships a real Semibold, so
-   * amounts set in it may use 600 — the test allows 600 only on an element
-   * that names font-numeric itself, not on one inheriting it.
-   * What breaking this looks like, with no error anywhere: a selected tab or
-   * chip that only differed by `sel ? 600 : 500` looks unselected (both states
-   * resolve to the same 500 face); or, if synthesis is ever re-enabled, CJK
-   * labels render with smeared, blobby strokes on some platforms and crisp on
-   * others. Re-adding a weight means editing scripts/fetch-google-fonts.mjs,
-   * not just the component. */
-  --font-sans: var(--font-noto-tc, 'PingFang TC'), 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', 'Noto Sans JP', 'Hiragino Sans', 'Yu Gothic', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK TC', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "PingFang HK", "PingFang SC", "Hiragino Sans", "Noto Sans TC", "Noto Sans HK", "Noto Sans SC", "Noto Sans JP", "Noto Sans CJK TC", "Noto Sans CJK SC", "Noto Sans CJK JP", "Source Han Sans TC", "Source Han Sans SC", "Source Han Sans JP", "Microsoft JhengHei", "Microsoft YaHei", "Yu Gothic", "Segoe UI", system-ui, sans-serif;
+  --font-serif: var(--font-sans);
   --font-numeric: -apple-system, "SF Pro Display", system-ui;
 
   /* Body-text tiers follow the system text size on iOS (#1490).
@@ -362,14 +336,14 @@ html, body {
    * a fixed mobile shell, not a document that should rubber-band. (#713) */
   overscroll-behavior: none;
 }
+:root {
+  --font-fraunces: var(--font-sans);
+  --font-noto-tc: var(--font-sans);
+}
 body {
   color: var(--ink);
   font-family: var(--font-sans);
-  /* Never synthesize bold (#1167). Weight-only, not the `font-synthesis`
-   * shorthand: Fraunces ships no italic face, so the italic serif callouts on
-   * the migrate / use-case pages rely on synthesized oblique — the shorthand
-   * would silently render them upright. Inherited, so portals under body are
-   * covered. See the weights note on --font-sans above. */
+  font-weight: 500;
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
 }
@@ -378,8 +352,7 @@ body {
  * the dashboard. `auto-phrase` (Chrome 119+; other engines keep per-character
  * breaks) rather than `keep-all`, which would make a whole CJK sentence one
  * unbreakable word and overflow at 320px. `balance` rather than `pretty`:
- * pretty leaves a 2-3 character last line like 「什麼。」 alone. No synthetic
- * italic: Fraunces has no italic and no CJK glyphs.
+ * pretty leaves a 2-3 character last line like 「什麼。」 alone.
  * Keep this block minimal. This file is the render-blocking stylesheet of
  * every route, and ~230 extra bytes here (13.06 -> 13.30 KB) pushed /zh-TW's
  * simulated mobile LCP from 2.47 s to 2.62 s: one extra round trip, no error,
@@ -388,11 +361,11 @@ body {
  * transferSize), raised from 13.30 KiB (13,619 B) in #1859 after an A/B
  * Lighthouse run (main vs the CJK heading PR, 13,617 B vs 13,836 B) showed the
  * LCP gap inside run-to-run noise. Nothing enforces it: measure after a build. */
-@layer base{:is(h1,h2,h3).font-serif:is(:lang(zh),:lang(ja)){font-weight:500;line-height:1.35}}
-/* .cjk-h: serif titles whose font is set inline (landing, dashboard cards), so
+@layer base{:is(h1,h2,h3).font-serif:is(:lang(zh),:lang(ja)){font-weight:900;line-height:1.35}}
+/* .cjk-h: titles whose font is set inline (landing, dashboard cards), so
  * no .font-serif. Unlayered so it beats leading-* and font-* utilities.
  * .cjk-d: the landing display headline keeps a tight 1.15 (Daphne, #1859). */
-.cjk-h:is(:lang(zh),:lang(ja)){font-weight:500;line-height:1.35}
+.cjk-h:is(:lang(zh),:lang(ja)){font-weight:900;line-height:1.35}
 .cjk-d:is(:lang(zh),:lang(ja)){line-height:1.15}
 .brand{display:contents}
 :is(.brand,.font-serif,.cjk-h):is(:lang(zh),:lang(ja)){line-break:strict;word-break:auto-phrase;font-synthesis-style:none}

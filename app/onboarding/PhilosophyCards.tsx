@@ -119,7 +119,7 @@ function CardBody({ index, copy, tone, motif }: CardBodyProps) {
           {pad(index + 1)} / {pad(TOTAL)} · {card.eyebrow}
         </p>
         {/* Focus lands here when the card changes (see PhilosophyCards). */}
-        <h2 tabIndex={-1} className="font-serif text-page font-medium leading-[1.45] tracking-[-0.3px] text-ink outline-none">
+        <h2 tabIndex={-1} className="font-serif text-page font-black leading-[1.45] tracking-[-0.3px] text-ink outline-none">
           {renderQuote(card.quote)}
         </h2>
         <p className="mt-4 max-w-[300px] text-sm leading-[1.7] text-ink-2">

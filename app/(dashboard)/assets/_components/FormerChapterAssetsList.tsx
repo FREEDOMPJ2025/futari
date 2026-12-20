@@ -31,7 +31,7 @@ export function FormerChapterAssetsList({ items }: { items: FormerChapterAsset[]
   return (
     <div className="relative min-h-screen pb-[var(--bottom-nav-offset)]">
       <div className="px-5 pt-[max(var(--safe-top),24px)] pb-3">
-        <h1 className="text-page font-medium tracking-tight text-ink">
+        <h1 className="text-page font-black tracking-tight text-ink">
           {t.assets.title}
         </h1>
       </div>

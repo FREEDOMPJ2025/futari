@@ -112,7 +112,7 @@ export default async function FeatureShortcutsPage({ params }: { params: Params 
   const locale = rawLocale as Locale
   const dict = dictionaries[locale]
   const t = dict.featureShortcuts
-  const h2 = `${s.h2} m-0 text-xl md:text-title font-medium`
+  const h2 = `${s.h2} m-0 text-xl md:text-title font-black`
   const { applePay, applePayUrl, flow, linePay, web, params: p, whenNot, trouble } = t
   const action = applePay.steps.flatMap((step) => (step.art.kind === 'action' ? [step.art.action] : []))[0]
 

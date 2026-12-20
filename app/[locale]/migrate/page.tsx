@@ -100,7 +100,7 @@ export default async function MigrateHubPage({ params }: { params: Params }) {
       </div>
 
       <section className={s.band}>
-        <h2 className={`${s.h2} m-0 text-xl md:text-title font-medium`}>
+        <h2 className={`${s.h2} m-0 text-xl md:text-title font-black`}>
           <Phrase text={hub.heading} />
         </h2>
         <ul className={s.rows}>
