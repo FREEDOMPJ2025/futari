@@ -48,7 +48,7 @@ export function SubpageHeader({ title, backLabel, onBack, titleAs: Title = 'div'
         {backLabel}
       </button>
 
-      <Title className="text-base font-medium" style={{ color: 'var(--ink)' }}>
+      <Title className={Title === 'h1' ? 'text-base font-black' : 'text-base font-medium'} style={{ color: 'var(--ink)' }}>
         {title}
       </Title>
 

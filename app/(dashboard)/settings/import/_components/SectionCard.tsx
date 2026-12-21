@@ -18,7 +18,7 @@ export function SectionCard({ title, subtitle, className, children }: Props) {
         // and focusable (tabIndex -1, never in the tab order) so ImportContent
         // can move focus here when the step changes — otherwise the Next
         // button unmounts under the user and focus silently falls to <body>.
-        <h2 tabIndex={-1} className="text-sm font-medium mb-1 focus:outline-none" style={{ color: 'var(--ink)' }}>
+        <h2 tabIndex={-1} className="text-sm font-black mb-1 focus:outline-none" style={{ color: 'var(--ink)' }}>
           {title}
         </h2>
       )}

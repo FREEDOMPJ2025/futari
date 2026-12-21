@@ -23,7 +23,7 @@ export default async function OfflinePage() {
       <div className="max-w-md mx-auto">
         <h1
           className="text-2xl mb-3"
-          style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+          style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)', fontWeight: 900 }}
         >
           {t.offlinePage.title}
         </h1>

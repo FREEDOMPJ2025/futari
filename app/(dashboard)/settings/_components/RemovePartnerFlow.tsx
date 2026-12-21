@@ -157,7 +157,7 @@ export function RemovePartnerFlow({ open, onClose, partnerName }: Props) {
           <h2
             id={titleId}
             className="text-base mb-3 leading-tight"
-            style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+            style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)', fontWeight: 900 }}
           >
             {flow.title.replaceAll('{partner}', partnerName)}
           </h2>

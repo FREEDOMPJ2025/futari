@@ -74,7 +74,7 @@ export function MigrateHero({
       <h1
         className="text-page md:text-amount-md text-balance m-0"
         style={{
-          fontFamily: 'var(--font-fraunces)',
+          fontFamily: 'var(--font-title)',
           color: 'var(--ink)',
           fontWeight: 900,
           letterSpacing: '-0.8px',

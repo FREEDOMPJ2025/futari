@@ -156,7 +156,7 @@ export function QuestionCard({ sessionId, questionKeys, reviewHref }: QuestionCa
           // slid-in; the `key` swap already makes the change obvious. (#1022)
           className="text-2xl leading-snug mb-6 animate-[cardIn_0.28s_ease] motion-reduce:animate-none"
           style={{
-            fontFamily: 'var(--font-fraunces), Georgia, serif',
+            fontFamily: 'var(--font-title)',
             color: 'var(--ink)',
             fontWeight: 900,
           }}

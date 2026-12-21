@@ -106,7 +106,7 @@ export function MessageEditor({
   return (
     <section>
       <h3
-        className="text-base font-medium px-2 mb-3 font-serif"
+        className="text-base font-black px-2 mb-3 font-serif"
         style={{ color: 'var(--ink)' }}
       >
         {isSolo ? tr.editorTitleSolo : tr.editorTitle}

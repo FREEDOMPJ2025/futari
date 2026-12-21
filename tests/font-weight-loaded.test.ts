@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import ts from 'typescript'
 
 const REPO_ROOT = process.cwd()
 const GLOBALS = 'app/globals.css'
@@ -79,7 +80,10 @@ function scanWeights(): WeightRequest[] {
   const requests: WeightRequest[] = []
   for (const file of files) {
     const raw = readFileSync(file, 'utf8')
-    const source = file.endsWith('.css') ? stripCssComments(raw) : raw
+    // Font-face descriptors declare available weights, not rendered requests.
+    const source = file.endsWith('.css')
+      ? stripCssComments(raw).replace(/@font-face\s*\{[^}]*\}/g, (face) => face.replace(/[^\n]/g, ' '))
+      : raw
     const rel = relative(REPO_ROOT, file)
 
     for (const [index, line] of source.split('\n').entries()) {
@@ -109,23 +113,52 @@ function scanWeights(): WeightRequest[] {
   return requests
 }
 
+function headingTags(file: string) {
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true)
+  const headings: Array<{ tag: string; attributes: string; line: number }> = []
+  function visit(node: ts.Node) {
+    if (ts.isJsxOpeningElement(node) && /^h[1-6]$/.test(node.tagName.getText(source))) {
+      headings.push({
+        tag: node.tagName.getText(source),
+        attributes: node.attributes.getText(source),
+        line: source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1,
+      })
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return headings
+}
+
 describe('system typography', () => {
-  it('keeps the Shunxintang stack in order for every text token', () => {
-    const stack = declaration(css, '--font-sans')
-    expect(stack).toBeDefined()
-    const families = stack!.split(',').map((family) => family.trim().replace(/^(['"])(.*)\1$/, '$2'))
-    expect(families).toEqual([
-      '-apple-system', 'BlinkMacSystemFont', 'SF Pro Text', 'SF Pro Display',
-      'PingFang TC', 'PingFang HK', 'PingFang SC', 'Hiragino Sans',
-      'Noto Sans TC', 'Noto Sans HK', 'Noto Sans SC', 'Noto Sans JP',
-      'Noto Sans CJK TC', 'Noto Sans CJK SC', 'Noto Sans CJK JP',
-      'Source Han Sans TC', 'Source Han Sans SC', 'Source Han Sans JP',
-      'Microsoft JhengHei', 'Microsoft YaHei', 'Yu Gothic', 'Segoe UI',
-      'system-ui', 'sans-serif',
-    ])
+  it('keeps the legacy font tokens on the locale body stack', () => {
+    expect(declaration(css, '--font-sans')).toBe('var(--font-locale)')
     for (const token of ['--font-serif', '--font-fraunces', '--font-noto-tc']) {
       expect(declaration(css, token), token).toBe('var(--font-sans)')
     }
+  })
+
+  it('keeps explicit heading weights at 900 across app and shared components', () => {
+    const lightHeadings = ['app', 'components']
+      .flatMap((dir) => walk(join(REPO_ROOT, dir)))
+      .filter((file) => file.endsWith('.tsx'))
+      .flatMap((file) => headingTags(file).flatMap(({ tag, attributes, line }) => {
+        const utilities = [...attributes.matchAll(/\bfont-(normal|medium|semibold|bold|extrabold|black)\b/g)]
+        const inline = attributes.match(/\bfontWeight:\s*([^,}]+)/)
+        const weights = utilities.map((match) => TAILWIND_WEIGHTS[match[1]])
+        const inlineWeights = inline ? weightsInExpression(inline[1]) : []
+        return inlineWeights === null || [...weights, ...inlineWeights].some((weight) => weight !== 900)
+          ? [`${relative(REPO_ROOT, file)}:${line} <${tag}>`]
+          : []
+      }))
+    expect(lightHeadings, lightHeadings.join('\n')).toEqual([])
+  })
+
+  it('requests 900 on the dashboard h1 and the confirmation modal title', () => {
+    const dashboard = headingTags('app/(dashboard)/dashboard/_components/BrandHeader.tsx')
+    expect(dashboard.find(({ tag }) => tag === 'h1')?.attributes).toMatch(/\bfont-black\b/)
+    const confirmModal = headingTags('app/(dashboard)/_components/ConfirmModal.tsx')
+    expect(confirmModal.find(({ tag }) => tag === 'h2')?.attributes).toMatch(/\bfontWeight:\s*900\s*[,}]/)
   })
 
   it('sets body to medium and disables faux bold', () => {
@@ -157,9 +190,10 @@ describe('system typography', () => {
     const hero = landing.match(/<h1\b[^>]*>/)?.[0]
     const tagline = landing.match(/className="([^"]*\btext-display-tagline\b[^"]*)"/)?.[1]
     const wordmark = landing.match(/<p\b[^>]*\btext-display-wordmark\b[^>]*>/)?.[0]
-    expect(Number(hero?.match(/\bfontWeight:\s*(\d+)\s*[,}]/)?.[1]), 'Landing hero h1').toBeGreaterThanOrEqual(800)
+    expect(Number(hero?.match(/\bfontWeight:\s*(\d+)\s*[,}]/)?.[1]), 'Landing hero h1').toBe(900)
     expect(Number(wordmark?.match(/\bfontWeight:\s*(\d+)\s*[,}]/)?.[1]), 'Landing mobile wordmark').toBe(900)
     expect(tagline?.match(/\bfont-(?:normal|medium|semibold|bold|extrabold|black)\b/g)).toEqual(['font-black'])
+    expect(landing.match(/<dt\b[^>]*\blanding-faq-title\b[^>]*>/)?.[0]).toMatch(/\bfont-black\b/)
   })
 
   it('preserves the even-px size tokens in DESIGN.md', () => {

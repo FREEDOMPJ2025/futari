@@ -87,7 +87,7 @@ export function InviteConfirm({ token, groupName, inviterName, hasSoloLedger, gr
           </p>
           <h1
             className="text-page leading-tight mt-2"
-            style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+            style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)', fontWeight: 900 }}
           >
             {heading}
           </h1>

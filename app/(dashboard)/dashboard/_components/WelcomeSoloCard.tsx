@@ -91,7 +91,7 @@ export function WelcomeSoloCard({ epochId }: Props) {
         <div className="flex-1">
           <div
             className="cjk-h text-base leading-tight"
-            style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+            style={{ color: 'var(--ink)', fontWeight: 900 }}
           >
             {t.postLeave.welcomeSoloHeading}
           </div>

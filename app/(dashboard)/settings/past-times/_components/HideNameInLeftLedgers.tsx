@@ -52,7 +52,7 @@ export function HideNameInLeftLedgers({ chapters, outings }: { chapters: number;
 
   return (
     <section className="px-4 mt-6" aria-labelledby="hide-name-left-ledgers-title">
-      <h2 id="hide-name-left-ledgers-title" className="text-sm font-medium text-ink">{copy.title}</h2>
+      <h2 id="hide-name-left-ledgers-title" className="text-sm font-black text-ink">{copy.title}</h2>
       <p className="text-sm mt-1 mb-3 text-ink-3">{copy.hint}</p>
       <Button variant="secondary" fullWidth onClick={() => setConfirming(true)} disabled={pending}>
         {pending ? copy.pending : copy.cta}

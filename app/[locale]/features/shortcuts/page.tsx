@@ -87,7 +87,7 @@ function Steps({
           id={`${idPrefix}${i + 1}`}
           className="flex flex-col gap-3 rounded-card border border-hairline bg-surface p-5"
         >
-          <h3 className="m-0 flex items-baseline gap-3 text-base font-medium text-ink">
+          <h3 className="m-0 flex items-baseline gap-3 text-base font-black text-ink">
             <span className="text-sm tabular-nums text-ink-3">{i + 1}</span>
             {step.title}
           </h3>
@@ -177,7 +177,7 @@ export default async function FeatureShortcutsPage({ params }: { params: Params 
         <h2 id="reference-heading" className={h2}>{t.referenceHeading}</h2>
         <div>
           <details id="trouble" className={fs.ref}>
-            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-medium text-ink">
+            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-black text-ink">
               <Phrase text={trouble.heading} />
             </h3></summary>
             <table className="w-full border-collapse text-sm text-ink-2">
@@ -198,7 +198,7 @@ export default async function FeatureShortcutsPage({ params }: { params: Params 
             </table>
           </details>
           <details id="when-not" className={fs.ref}>
-            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-medium text-ink">
+            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-black text-ink">
               <Phrase text={whenNot.heading} />
             </h3></summary>
             <div className="flex flex-col gap-4 text-base leading-[1.7] text-ink-2">
@@ -212,7 +212,7 @@ export default async function FeatureShortcutsPage({ params }: { params: Params 
           </details>
           {linePay.heading && (
             <details id="line-pay" className={fs.ref}>
-              <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-medium text-ink">
+              <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-black text-ink">
                 <Phrase text={linePay.heading} />
               </h3></summary>
               <div className="flex flex-col gap-6">
@@ -226,7 +226,7 @@ export default async function FeatureShortcutsPage({ params }: { params: Params 
             </details>
           )}
           <details id="apple-pay-url" className={fs.ref}>
-            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-medium text-ink">
+            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-black text-ink">
               <Phrase text={applePayUrl.heading} />
             </h3></summary>
             <div className="flex flex-col gap-6">
@@ -239,7 +239,7 @@ export default async function FeatureShortcutsPage({ params }: { params: Params 
             </div>
           </details>
           <details id="web" className={fs.ref}>
-            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-medium text-ink">
+            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-black text-ink">
               <Phrase text={web.heading} />
             </h3></summary>
             <div className="flex flex-col gap-4">
@@ -248,7 +248,7 @@ export default async function FeatureShortcutsPage({ params }: { params: Params 
             </div>
           </details>
           <details id="params" className={fs.ref}>
-            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-medium text-ink">
+            <summary className="text-base text-ink"><h3 className="m-0 inline text-base font-black text-ink">
               <Phrase text={p.heading} />
             </h3></summary>
             <div className="flex flex-col gap-6 text-base leading-[1.7] text-ink-2">
@@ -271,7 +271,7 @@ export default async function FeatureShortcutsPage({ params }: { params: Params 
                   ))}
                 </tbody>
               </table>
-              <h3 className="m-0 text-base font-medium text-ink">{p.categoriesHeading}</h3>
+              <h3 className="m-0 text-base font-black text-ink">{p.categoriesHeading}</h3>
               <table className="w-full border-collapse text-sm">
                 <thead>
                   <tr className="border-b border-hairline text-ink-3">

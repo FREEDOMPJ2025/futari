@@ -134,7 +134,7 @@ export function ConfirmModal({
           <h2
             id={titleId}
             className="text-base mb-2 leading-tight"
-            style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+            style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)', fontWeight: 900 }}
           >
             {title}
           </h2>

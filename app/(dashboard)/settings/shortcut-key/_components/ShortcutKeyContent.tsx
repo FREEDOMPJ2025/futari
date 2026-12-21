@@ -98,7 +98,7 @@ export function ShortcutKeyContent({ current }: { current: ShortcutKeyView | nul
       {freshKey && (
         <section className="px-4 pb-6" aria-labelledby={`${inputId}-heading`}>
           <div className="rounded-card p-4 bg-surface border border-hairline">
-            <h2 id={`${inputId}-heading`} className="text-base font-medium text-ink">
+            <h2 id={`${inputId}-heading`} className="text-base font-black text-ink">
               {tk.fresh.heading}
             </h2>
             <p className="text-sm mt-1.5 leading-relaxed text-ink-2">{tk.fresh.body}</p>
@@ -130,7 +130,7 @@ export function ShortcutKeyContent({ current }: { current: ShortcutKeyView | nul
       <section className="px-4 pb-6">
         {current ? (
           <div className="rounded-card p-4 bg-surface border border-hairline">
-            <h2 className="text-base font-medium text-ink">{tk.current.heading}</h2>
+            <h2 className="text-base font-black text-ink">{tk.current.heading}</h2>
             <dl className="mt-2 text-sm text-ink-2">
               <div className="flex justify-between gap-3 py-1">
                 <dt>{tk.current.hintLabel}</dt>

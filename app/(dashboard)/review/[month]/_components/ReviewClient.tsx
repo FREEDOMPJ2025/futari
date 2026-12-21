@@ -148,7 +148,7 @@ export function ReviewClient({
           {/* h2 keeps the outline h1 → h2 → h3 when the cards (whose titles are
               the h2s) aren't rendered (#1178). */}
           <h2
-            className="rounded-card px-5 py-6 text-sm font-normal"
+            className="rounded-card px-5 py-6 text-sm font-black"
             style={{
               background: 'var(--surface)',
               border: '1px solid var(--hairline)',

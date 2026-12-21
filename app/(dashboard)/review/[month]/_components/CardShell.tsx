@@ -33,7 +33,7 @@ export function CardShell({
         aria-hidden="true"
       />
       <div className="px-5 pt-4 pb-5 flex-1 flex flex-col">
-        <h2 className="text-sm font-medium tracking-wide" style={{ color: 'var(--ink-3)' }}>
+        <h2 className="text-sm font-black tracking-wide" style={{ color: 'var(--ink-3)' }}>
           {title}
         </h2>
         <div className="mt-3 flex-1 flex flex-col">{children}</div>

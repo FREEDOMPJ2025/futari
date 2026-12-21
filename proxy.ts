@@ -249,7 +249,9 @@ export const config = {
   // the auth gate.
   // #1910: the landing's launch film (`public/videos/…`): its .mp4 and .vtt
   // were 307'd to /sign-in, so the <video> got an HTML page and never played.
+  // #1661: title.css is not a woff2, so the extension skip did not cover it.
+  // The zh-TW title subset then never applied and headings stayed on PingFang.
   matcher: [
-    '/((?!_next/static|_next/image|favicon\\.ico|icons/|sw\\.js|sw-basic\\.js$|offline-basic\\.html$|service-worker\\.js|manifest\\.(?:json|webmanifest)|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|xlsx?|mp4|vtt)$).*)',
+    '/((?!_next/static|_next/image|favicon\\.ico|icons/|fonts/|sw\\.js|sw-basic\\.js$|offline-basic\\.html$|service-worker\\.js|manifest\\.(?:json|webmanifest)|robots\\.txt|sitemap\\.xml|llms\\.txt|llms-full\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|xlsx?|mp4|vtt)$).*)',
   ],
 }

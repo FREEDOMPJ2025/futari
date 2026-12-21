@@ -186,7 +186,7 @@
   --color-debit: var(--debit);
   --color-destructive: var(--destructive);
   --color-hairline: var(--hairline);
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "PingFang TC", "PingFang HK", "PingFang SC", "Hiragino Sans", "Noto Sans TC", "Noto Sans HK", "Noto Sans SC", "Noto Sans JP", "Noto Sans CJK TC", "Noto Sans CJK SC", "Noto Sans CJK JP", "Source Han Sans TC", "Source Han Sans SC", "Source Han Sans JP", "Microsoft JhengHei", "Microsoft YaHei", "Yu Gothic", "Segoe UI", system-ui, sans-serif;
+  --font-sans: var(--font-locale);
   --font-serif: var(--font-sans);
   --font-numeric: -apple-system, "SF Pro Display", system-ui;
 
@@ -336,9 +336,23 @@ html, body {
    * a fixed mobile shell, not a document that should rubber-band. (#713) */
   overscroll-behavior: none;
 }
-:root {
+@font-face{font-family:"Futari System Latin";font-style:normal;font-weight:100 900;src:local("SF Pro Text"),local("SF Pro Display"),local(".SF NS Text"),local("Segoe UI");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root, html:lang(en) {
+  --font-locale: "Futari System Latin", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-title: var(--font-sans);
   --font-fraunces: var(--font-sans);
   --font-noto-tc: var(--font-sans);
+}
+html:lang(zh-TW) {
+  --font-cjk-tc: "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-locale: "Futari System Latin", var(--font-cjk-tc);
+  --font-title: "Noto Sans TC Title", var(--font-cjk-tc);
+}
+html:lang(zh-CN) {
+  --font-locale: "Futari System Latin", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+}
+html:lang(ja) {
+  --font-locale: "Futari System Latin", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, Meiryo, "Noto Sans CJK JP", "Noto Sans JP", "Source Han Sans JP", sans-serif;
 }
 body {
   color: var(--ink);
@@ -347,6 +361,8 @@ body {
   font-synthesis-weight: none;
   -webkit-font-smoothing: antialiased;
 }
+h1,h2,h3,h4,h5,h6,.cjk-h,.landing-faq-title{font-family:var(--font-title)}
+@layer base{h1,h2,h3,h4,h5,h6{font-weight:900}}
 /* Brand pages only (#1522): CJK / Latin line breaking. `.brand` is the
  * display:contents wrapper in app/[locale]/layout.tsx, so none of this reaches
  * the dashboard. `auto-phrase` (Chrome 119+; other engines keep per-character
@@ -362,8 +378,8 @@ body {
  * Lighthouse run (main vs the CJK heading PR, 13,617 B vs 13,836 B) showed the
  * LCP gap inside run-to-run noise. Nothing enforces it: measure after a build. */
 @layer base{:is(h1,h2,h3).font-serif:is(:lang(zh),:lang(ja)){font-weight:900;line-height:1.35}}
-/* .cjk-h: titles whose font is set inline (landing, dashboard cards), so
- * no .font-serif. Unlayered so it beats leading-* and font-* utilities.
+/* .cjk-h: opt-in CJK title leading (landing, dashboard cards).
+ * Unlayered so it beats leading-* and font-* utilities.
  * .cjk-d: the landing display headline keeps a tight 1.15 (Daphne, #1859). */
 .cjk-h:is(:lang(zh),:lang(ja)){font-weight:900;line-height:1.35}
 .cjk-d:is(:lang(zh),:lang(ja)){line-height:1.15}

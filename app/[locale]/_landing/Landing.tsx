@@ -198,7 +198,7 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
             <h1
               className="cjk-h cjk-d m-0 leading-none md:leading-[1]"
               style={{
-                fontFamily: 'var(--font-fraunces)',
+                fontFamily: 'var(--font-title)',
                 fontWeight: 900,
                 letterSpacing: '-1.5px',
               }}
@@ -358,7 +358,7 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
               <h2
                 className="cjk-h m-0 mt-1.5 text-xl md:text-page"
                 style={{
-                  fontFamily: 'var(--font-fraunces)',
+                  fontFamily: 'var(--font-title)',
                   fontWeight: 900,
                   letterSpacing: '-0.5px',
                 }}
@@ -572,7 +572,7 @@ function MigrateLinksSection({
             <h2
               className="cjk-h m-0 mt-1.5 text-xl md:text-page"
               style={{
-                fontFamily: 'var(--font-fraunces)',
+                fontFamily: 'var(--font-title)',
                 fontWeight: 900,
                 letterSpacing: '-0.3px',
               }}
@@ -698,7 +698,7 @@ function UseCaseLinksSection({
             <h2
               className="cjk-h m-0 mt-1.5 text-xl md:text-page"
               style={{
-                fontFamily: 'var(--font-fraunces)',
+                fontFamily: 'var(--font-title)',
                 fontWeight: 900,
                 letterSpacing: '-0.3px',
               }}
@@ -731,7 +731,7 @@ function UseCaseLinksSection({
                 <span
                   className="flex items-baseline justify-between gap-3 text-xl md:text-title"
                   style={{
-                    fontFamily: 'var(--font-fraunces)',
+                    fontFamily: 'var(--font-title)',
                     fontWeight: 900,
                     letterSpacing: '-0.3px',
                   }}
@@ -788,7 +788,7 @@ function StepsSection({ t }: { t: LandingStrings }) {
       <div className="max-w-md md:max-w-[1080px] mx-auto">
         <h2
           className="m-0 mb-7 md:mb-9 text-xl md:text-page"
-          style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 900, letterSpacing: '-0.3px' }}
+          style={{ fontFamily: 'var(--font-title)', fontWeight: 900, letterSpacing: '-0.3px' }}
         >
           <Phrase text={t.stepsTitle} />
         </h2>
@@ -810,7 +810,7 @@ function StepsSection({ t }: { t: LandingStrings }) {
                 {i + 1}
               </span>
               <div className="flex-1 min-w-0">
-                <h3 className="m-0 mb-2 text-lg md:text-xl font-medium" style={{ color: 'var(--ink)', letterSpacing: '-0.2px' }}>
+                <h3 className="m-0 mb-2 text-lg md:text-xl font-black" style={{ color: 'var(--ink)', letterSpacing: '-0.2px' }}>
                   <Phrase text={step.title} />
                 </h3>
                 <p className="m-0 text-sm md:text-base leading-[1.65] md:leading-[1.7]" style={{ color: 'var(--ink-2)' }}>
@@ -834,14 +834,14 @@ function FaqSection({ t }: { t: LandingStrings }) {
       <div className="max-w-md md:max-w-[1080px] mx-auto">
         <h2
           className="m-0 mb-7 md:mb-9 text-xl md:text-page"
-          style={{ fontFamily: 'var(--font-fraunces)', fontWeight: 900, letterSpacing: '-0.3px' }}
+          style={{ fontFamily: 'var(--font-title)', fontWeight: 900, letterSpacing: '-0.3px' }}
         >
           <Phrase text={t.faqTitle} />
         </h2>
         <dl className="m-0 border-b border-hairline">
           {t.faq.map(({ question, answer }) => (
             <div key={question} className="border-t border-hairline py-5 text-left">
-              <dt className="text-base font-medium" style={{ color: 'var(--ink)', letterSpacing: '-0.2px' }}>
+              <dt className="landing-faq-title text-base font-black" style={{ color: 'var(--ink)', letterSpacing: '-0.2px' }}>
                 <Phrase body text={question} />
               </dt>
               <dd className="mt-2 text-sm leading-[1.6] text-ink-2">
@@ -903,7 +903,7 @@ function FeatureEntry({
             {glyph}
           </span>
           <h3
-            className="m-0 text-lg md:text-xl font-medium"
+            className="m-0 text-lg md:text-xl font-black"
             style={{ color: 'var(--ink)', letterSpacing: '-0.2px' }}
           >
             {title}

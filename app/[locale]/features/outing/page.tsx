@@ -217,7 +217,7 @@ export default async function FeatureOutingPage({ params }: { params: Params }) 
               <Reveal>
                 <div className={f.card}>
                   {scenarioArt[i]}
-                  <h3 className="m-0 text-base font-medium text-ink">
+                  <h3 className="m-0 text-base font-black text-ink">
                     {sc.title}
                   </h3>
                   <p className="m-0 text-sm leading-[1.7] text-ink-2">

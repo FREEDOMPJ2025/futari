@@ -38,7 +38,7 @@ export function WaitingScreen({
 
         <h1
           className="text-2xl leading-snug mb-4"
-          style={{ fontFamily: 'var(--font-fraunces), Georgia, serif', fontWeight: 900 }}
+          style={{ fontFamily: 'var(--font-title)', fontWeight: 900 }}
         >
           {tq.waitingHeading}
         </h1>

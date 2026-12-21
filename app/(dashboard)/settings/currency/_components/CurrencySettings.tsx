@@ -70,7 +70,7 @@ export function CurrencySettings(props: {
       </div>
 
       <section className="px-4 pb-8">
-        <h2 className="text-base font-medium mb-1.5" style={{ color: 'var(--ink)' }}>
+        <h2 className="text-base font-black mb-1.5" style={{ color: 'var(--ink)' }}>
           {tc.base.sectionTitle}
         </h2>
         <p className="text-sm mb-3" style={{ color: 'var(--ink-2)' }}>

@@ -65,7 +65,7 @@ export function RevealScreen({
         <div className="pt-2 pb-7">
           <h1
             className="text-page leading-tight"
-            style={{ fontFamily: 'var(--font-fraunces), Georgia, serif', fontWeight: 900 }}
+            style={{ fontFamily: 'var(--font-title)', fontWeight: 900 }}
           >
             {tq.revealHeading}
           </h1>

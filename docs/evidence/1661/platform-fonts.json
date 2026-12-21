@@ -1,0 +1,144 @@
+[
+  {
+    "locale": "zh-TW",
+    "lang": "zh-TW",
+    "h1Sample": "兩個人， 一本帳。",
+    "h1Family": "\"Noto Sans TC Title\", \"PingFang TC\", \"Noto Sans CJK TC\", \"Noto Sans TC\", \"Source Han Sans TC\", \"Microsoft JhengHei\", sans-serif",
+    "h1Weight": "900",
+    "titleFamily": "\"Noto Sans TC Title\", \"PingFang TC\", \"Noto Sans CJK TC\", \"Noto Sans TC\", \"Source Han Sans TC\", \"Microsoft JhengHei\", sans-serif",
+    "bodyFamily": "\"Futari System Latin\", \"PingFang TC\", \"Noto Sans CJK TC\", \"Noto Sans TC\", \"Source Han Sans TC\", \"Microsoft JhengHei\", sans-serif",
+    "fontLinks": [
+      {
+        "rel": "stylesheet",
+        "as": "style",
+        "href": "/fonts/noto-sans-tc-title/title.css"
+      }
+    ],
+    "h1Fonts": [
+      {
+        "familyName": "Noto Sans TC Title",
+        "postScriptName": "NotoSansTCTitle-Black",
+        "isCustomFont": true,
+        "glyphCount": 8
+      }
+    ],
+    "titleFonts": [
+      {
+        "familyName": "Noto Sans TC Title",
+        "postScriptName": "NotoSansTCTitle-Black",
+        "isCustomFont": true,
+        "glyphCount": 6
+      }
+    ],
+    "bodyFonts": [
+      {
+        "familyName": "PingFang TC",
+        "postScriptName": "PingFangTC-Medium",
+        "isCustomFont": false,
+        "glyphCount": 6
+      }
+    ]
+  },
+  {
+    "locale": "zh-CN",
+    "lang": "zh-CN",
+    "h1Sample": "两个人， 一本账。",
+    "h1Family": "\"Futari System Latin\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Noto Sans SC\", \"Source Han Sans SC\", \"Microsoft YaHei\", sans-serif",
+    "h1Weight": "900",
+    "titleFamily": "\"Futari System Latin\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Noto Sans SC\", \"Source Han Sans SC\", \"Microsoft YaHei\", sans-serif",
+    "bodyFamily": "\"Futari System Latin\", \"PingFang SC\", \"Noto Sans CJK SC\", \"Noto Sans SC\", \"Source Han Sans SC\", \"Microsoft YaHei\", sans-serif",
+    "fontLinks": [],
+    "h1Fonts": [
+      {
+        "familyName": "PingFang SC",
+        "postScriptName": "PingFangSC-Semibold",
+        "isCustomFont": false,
+        "glyphCount": 8
+      }
+    ],
+    "titleFonts": [
+      {
+        "familyName": "PingFang SC",
+        "postScriptName": "PingFangSC-Semibold",
+        "isCustomFont": false,
+        "glyphCount": 6
+      }
+    ],
+    "bodyFonts": [
+      {
+        "familyName": "PingFang SC",
+        "postScriptName": "PingFangSC-Medium",
+        "isCustomFont": false,
+        "glyphCount": 6
+      }
+    ]
+  },
+  {
+    "locale": "ja",
+    "lang": "ja",
+    "h1Sample": "ふたりで、 ひとつの家計簿。",
+    "h1Family": "\"Futari System Latin\", \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", YuGothic, Meiryo, \"Noto Sans CJK JP\", \"Noto Sans JP\", \"Source Han Sans JP\", sans-serif",
+    "h1Weight": "900",
+    "titleFamily": "\"Futari System Latin\", \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", YuGothic, Meiryo, \"Noto Sans CJK JP\", \"Noto Sans JP\", \"Source Han Sans JP\", sans-serif",
+    "bodyFamily": "\"Futari System Latin\", \"Hiragino Sans\", \"Hiragino Kaku Gothic ProN\", \"Yu Gothic\", YuGothic, Meiryo, \"Noto Sans CJK JP\", \"Noto Sans JP\", \"Source Han Sans JP\", sans-serif",
+    "fontLinks": [],
+    "h1Fonts": [
+      {
+        "familyName": "Hiragino Sans",
+        "postScriptName": "HiraginoSans-W9",
+        "isCustomFont": false,
+        "glyphCount": 13
+      }
+    ],
+    "titleFonts": [
+      {
+        "familyName": "Hiragino Sans",
+        "postScriptName": "HiraginoSans-W9",
+        "isCustomFont": false,
+        "glyphCount": 3
+      }
+    ],
+    "bodyFonts": [
+      {
+        "familyName": "Hiragino Sans",
+        "postScriptName": "HiraginoSans-W5",
+        "isCustomFont": false,
+        "glyphCount": 3
+      }
+    ]
+  },
+  {
+    "locale": "en",
+    "lang": "en",
+    "h1Sample": "Two of you, one ledger.",
+    "h1Family": "\"Futari System Latin\", -apple-system, \"system-ui\", \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif",
+    "h1Weight": "900",
+    "titleFamily": "\"Futari System Latin\", -apple-system, \"system-ui\", \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif",
+    "bodyFamily": "\"Futari System Latin\", -apple-system, \"system-ui\", \"SF Pro Text\", \"SF Pro Display\", \"Segoe UI\", system-ui, sans-serif",
+    "fontLinks": [],
+    "h1Fonts": [
+      {
+        "familyName": ".SF NS",
+        "postScriptName": ".SFNS-Regular_wdth_opsz600000_GRAD_wght3840000",
+        "isCustomFont": false,
+        "glyphCount": 22
+      }
+    ],
+    "titleFonts": [
+      {
+        "familyName": ".SF NS",
+        "postScriptName": ".SFNS-Regular_wdth_opsz300000_GRAD_wght3840000",
+        "isCustomFont": false,
+        "glyphCount": 7
+      }
+    ],
+    "bodyFonts": [
+      {
+        "familyName": ".SF NS",
+        "postScriptName": ".SFNS-Regular",
+        "isCustomFont": false,
+        "glyphCount": 7
+      }
+    ]
+  }
+]

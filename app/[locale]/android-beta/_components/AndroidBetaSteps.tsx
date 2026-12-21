@@ -39,7 +39,7 @@ export function AndroidBetaSteps({ t, playStoreCta, playStoreCtaHint, webHref }:
       <header>
         <h1
           className="text-page leading-tight m-0 mb-3"
-          style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+          style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)', fontWeight: 900 }}
         >
           {t.title}
         </h1>

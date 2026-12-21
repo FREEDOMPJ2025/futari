@@ -192,7 +192,7 @@ export default function SetupForm({ t, intent = null }: { t: Translations; inten
           <div>
             <h1
               className="text-page leading-tight"
-              style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+              style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)', fontWeight: 900 }}
             >
               {trust.bilateral.inviter.heading}
             </h1>
@@ -234,7 +234,7 @@ export default function SetupForm({ t, intent = null }: { t: Translations; inten
           <div>
             <h1
               className="text-page leading-tight"
-              style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+              style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)', fontWeight: 900 }}
             >
               {invite.heading}
             </h1>
@@ -343,7 +343,7 @@ export default function SetupForm({ t, intent = null }: { t: Translations; inten
           <h1
             id={nameHeadingId}
             className="text-page leading-tight"
-            style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)', fontWeight: 900 }}
+            style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)', fontWeight: 900 }}
           >
             {nameT.heading}
           </h1>

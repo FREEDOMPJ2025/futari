@@ -364,7 +364,7 @@ export function RecurringRuleSheet(props: Props) {
           <Button variant="ghost" size="sm" onClick={onClose}>
             {t.common.cancel}
           </Button>
-          <h2 className="text-base font-medium" style={{ color: 'var(--ink)' }}>
+          <h2 className="text-base font-black" style={{ color: 'var(--ink)' }}>
             {isEdit ? tNs.sheet.titleEdit : tNs.sheet.titleNew}
           </h2>
           <Button

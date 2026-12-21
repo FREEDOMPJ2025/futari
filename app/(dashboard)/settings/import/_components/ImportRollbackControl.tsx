@@ -98,7 +98,7 @@ export function ImportRollbackControl({ batchId, onRollbackDone, onRollbackRefus
     : null
   return (
     <div className="mt-3 space-y-2 text-sm text-ink-2 wrap-anywhere">
-      <h3 ref={headingRef} tabIndex={-1} className="font-medium text-ink">{t.title}</h3>
+      <h3 ref={headingRef} tabIndex={-1} className="font-black text-ink">{t.title}</h3>
       <p>{t.fileName.replace('{fileName}', () => summary.fileName)}</p>
       <p>{t.importedAt.replace('{importedAt}', formatImportDateTime(new Date(summary.createdAt), locale))}</p>
       <p>{pickPlural(locale, importedCount, t.importedCount).replace('{count}', String(importedCount))}</p>

@@ -43,8 +43,8 @@ export function ImportResult({ result, onRollbackDone, onRollbackRefused, rollba
           ref={headingRef}
           tabIndex={-1}
           aria-describedby={bodyId}
-          className="text-xl font-medium mb-2 focus:outline-none"
-          style={{ fontFamily: 'var(--font-fraunces)', color: 'var(--ink)' }}
+          className="text-xl font-black mb-2 focus:outline-none"
+          style={{ fontFamily: 'var(--font-title)', color: 'var(--ink)' }}
         >
           {tImport.successHeading}
         </h2>

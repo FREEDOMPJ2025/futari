@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
-import { preload } from 'react-dom'
 import { SUPPORTED_LOCALES, isLocale } from '@/lib/i18n/locales-meta'
 import { dictionaries } from '@/lib/i18n/t'
-
-const FRAUNCES_LATIN =
-  '/fonts/fraunces/6NUu8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58nib14c7qv8oRcTn.woff2'
 
 // Brand-page-only CSS, rendered here rather than in globals.css: that file is
 // the render-blocking stylesheet of every route, and ~230 extra bytes in it
@@ -67,17 +63,6 @@ export default async function LocaleLayout({
   const { locale } = await params
   if (!isLocale(locale)) notFound()
 
-  // Brand pages paint their headline in Fraunces, whose latin subset (one
-  // variable file covers both 400 and 500) is otherwise discovered only after
-  // the CSS is parsed: document → CSS → font is three serial round trips.
-  // Lighthouse's simulated LCP charges that whole chain to text LCP, and it
-  // was the largest single term in the G1 failure (#1520: blocking the font
-  // dropped simulated LCP on /use-case from 3.28 s to 2.26 s). Preloading
-  // this one 36 KB file, rather than every unicode-range chunk, keeps the
-  // #454 / #572 lesson intact — the CJK subsets were the expensive ones.
-  // Scoped to app/[locale] so the dashboard does not pay for it.
-  preload(FRAUNCES_LATIN, { as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' })
-
   // Site-wide identity JSON-LD (#669 M-11). WebSite (sitelinks search box hint)
   // and Organization (brand identity) describe the whole site, so they render
   // once here for every public locale page rather than being duplicated per
@@ -110,6 +95,13 @@ export default async function LocaleLayout({
 
   return (
     <>
+      {locale === 'zh-TW' && (
+        // A native load handler can apply the stylesheet before React hydrates.
+        <div hidden suppressHydrationWarning dangerouslySetInnerHTML={{ __html:
+          '<link rel="preload" as="style" href="/fonts/noto-sans-tc-title/title.css" onload="this.onload=null;this.rel=\'stylesheet\'">' +
+          '<noscript><link rel="stylesheet" href="/fonts/noto-sans-tc-title/title.css"></noscript>',
+        }} />
+      )}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}

@@ -24,7 +24,7 @@ export function UseCaseOtherCases({
 
   return (
     <section className={s.band}>
-      <h2 className={`${s.h2} m-0 text-lg font-medium`}>
+      <h2 className={`${s.h2} m-0 text-lg font-black`}>
         <Phrase text={copy.heading} />
       </h2>
       <ul className={s.pills}>

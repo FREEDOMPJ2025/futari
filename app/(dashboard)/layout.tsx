@@ -209,6 +209,13 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <TranslationsProvider value={t} locale={locale}>
+      {locale === 'zh-TW' && (
+        // A native load handler can apply the stylesheet before React hydrates.
+        <div hidden suppressHydrationWarning dangerouslySetInnerHTML={{ __html:
+          '<link rel="preload" as="style" href="/fonts/noto-sans-tc-title/title.css" onload="this.onload=null;this.rel=\'stylesheet\'">' +
+          '<noscript><link rel="stylesheet" href="/fonts/noto-sans-tc-title/title.css"></noscript>',
+        }} />
+      )}
       <TodayProvider todayYMD={todayYMD}>
         {/* iOS system text size → --text-scale before first paint (#1490).
             Must stay ahead of any content. TextScale below owns re-measure

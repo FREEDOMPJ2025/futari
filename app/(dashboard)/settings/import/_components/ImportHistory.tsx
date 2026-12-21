@@ -27,7 +27,7 @@ export function ImportHistory({ history, onRollbackDone, onRollbackRefused, roll
   if (history.length === 0) {
     return (
       <div className="mt-2">
-        <h2 id="import-history-heading" className="text-xs font-medium px-1 mb-2 text-ink-3">
+        <h2 id="import-history-heading" className="text-xs font-black px-1 mb-2 text-ink-3">
           {tImport.title}
         </h2>
         <div
@@ -43,7 +43,7 @@ export function ImportHistory({ history, onRollbackDone, onRollbackRefused, roll
 
   return (
     <div className="mt-2">
-      <h2 id="import-history-heading" className="text-xs font-medium px-1 mb-2 text-ink-3">
+      <h2 id="import-history-heading" className="text-xs font-black px-1 mb-2 text-ink-3">
         {tImport.title}
       </h2>
       <div className="space-y-2">
