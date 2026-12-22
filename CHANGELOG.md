@@ -42,8 +42,8 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ## [Unreleased]
 
 - **標題改用順心堂字重，繁中標題另載粗體子集（#1661）**
-  使用者：標題改為最粗字重；繁中標題使用 Noto Sans TC 粗體，日文與簡中改用該語系的系統字。
-  技術：依語系分開字型堆疊；標題子集不進全站擋渲染 CSS，也不再 preload Fraunces。
+  使用者：標題改為最粗字重；繁中標題整行使用 Noto Sans TC 粗體，不再夾雜別種字重；切換語言或返回上一頁時字型跟著換。
+  技術：依語系分開字型堆疊並同步 `<html lang>`；標題子集由全站標題字串產生（`npm run fonts:title-subset`）並有缺字測試，頁面載入完才載入標題字型。
 
 ## [1.10.1] - 2026-12-10
 
