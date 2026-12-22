@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from 'next'
+import { HtmlLangSync } from '@/lib/i18n/HtmlLangSync'
 import { getLocale, getTranslations } from '@/lib/i18n/t'
 import { DEPLOY_ENV, IS_PROD_DEPLOY } from '@/lib/deployEnv'
 import { InAppBrowserGuardLazy } from '@/components/InAppBrowserGuardLazy'
@@ -112,6 +113,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             were dead weight. (#921 / #978) */}
       </head>
       <body className="antialiased">
+        <HtmlLangSync fallback={locale} />
         <InAppBrowserGuardLazy strings={t.inAppBrowser} />
         <PostHogProvider>
           <PostHogPageView />
