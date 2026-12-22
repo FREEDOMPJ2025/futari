@@ -2,7 +2,7 @@
  * #1661 P2-3: the zh-TW title stylesheet must attach only after window load,
  * so it never competes with the first render.
  */
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, cleanup } from '@testing-library/react'
 import { TitleFontLoader, TITLE_FONT_CSS } from '@/lib/i18n/TitleFontLoader'
 
@@ -12,7 +12,27 @@ function setReadyState(value: DocumentReadyState) {
   Object.defineProperty(document, 'readyState', { configurable: true, get: () => value })
 }
 
+/** Stub paint timing: `entries` are the paint entries already recorded; returns a callback that fires a new FCP entry. */
+function stubPaintTiming(entries: { name: string }[]) {
+  let callback: ((list: { getEntries: () => { name: string }[] }) => void) | undefined
+  class FakeObserver {
+    static supportedEntryTypes = ['paint']
+    constructor(cb: typeof callback) {
+      callback = cb
+    }
+    observe() {}
+    disconnect() {
+      callback = undefined
+    }
+  }
+  vi.stubGlobal('PerformanceObserver', FakeObserver)
+  vi.spyOn(performance, 'getEntriesByType').mockImplementation(() => entries as unknown as PerformanceEntryList)
+  return () => callback?.({ getEntries: () => [{ name: 'first-contentful-paint' }] })
+}
+
 afterEach(() => {
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
   cleanup()
   document.head.querySelectorAll('link').forEach((l) => l.remove())
   delete (document as unknown as Record<string, unknown>).readyState
@@ -57,6 +77,35 @@ describe('TitleFontLoader', () => {
     setReadyState('interactive')
     render(<TitleFontLoader />)
     expect(document.head.querySelector('link[rel="preload"]')).toBeNull()
+    expect(links()).toHaveLength(0)
+  })
+
+  it('waits for the first contentful paint when the load event fires before it', () => {
+    setReadyState('interactive')
+    const firePaint = stubPaintTiming([])
+    render(<TitleFontLoader />)
+    window.dispatchEvent(new Event('load'))
+    expect(links()).toHaveLength(0)
+    firePaint()
+    expect(links()).toHaveLength(1)
+  })
+
+  it('attaches right after load when the first contentful paint already happened', () => {
+    setReadyState('interactive')
+    stubPaintTiming([{ name: 'first-contentful-paint' }])
+    render(<TitleFontLoader />)
+    expect(links()).toHaveLength(0)
+    window.dispatchEvent(new Event('load'))
+    expect(links()).toHaveLength(1)
+  })
+
+  it('does not attach after unmount while waiting for the first paint', () => {
+    setReadyState('complete')
+    const firePaint = stubPaintTiming([])
+    const { unmount } = render(<TitleFontLoader />)
+    expect(links()).toHaveLength(0)
+    unmount()
+    firePaint()
     expect(links()).toHaveLength(0)
   })
 })
