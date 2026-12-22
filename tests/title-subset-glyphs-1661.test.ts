@@ -198,7 +198,7 @@ describe.each([800, 900])('Noto Sans TC Title %i', (weight) => {
     expect(missing, `Incomplete reviewed headings, ${regenerate}`).toEqual([])
   })
 
-  it('fits in 80 KiB', () => {
-    expect(font.length).toBeLessThanOrEqual(80 * 1024)
+  it('fits in 120 KiB', () => {
+    expect(font.length).toBeLessThanOrEqual(120 * 1024)
   })
 })

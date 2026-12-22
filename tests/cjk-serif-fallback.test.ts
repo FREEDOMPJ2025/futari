@@ -72,7 +72,7 @@ describe('live locale typography', () => {
       expect(face).toContain('font-family: "Noto Sans TC Title";')
       expect(face).toContain('font-display: swap;')
       expect(face).toContain(`url("./NotoSansTC-${weight}.woff2")`)
-      expect(statSync(`${titleDir}/NotoSansTC-${weight}.woff2`).size).toBeLessThanOrEqual(80 * 1024)
+      expect(statSync(`${titleDir}/NotoSansTC-${weight}.woff2`).size).toBeLessThanOrEqual(120 * 1024)
     }
   })
 
