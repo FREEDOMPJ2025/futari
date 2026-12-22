@@ -1,4 +1,5 @@
-import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+import { partner, viewer } from './_mocks/splitFlipForms'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { createFuelLog } from '@/actions/fuelLog'
 import { createRule } from '@/actions/recurringExpense'
@@ -11,70 +12,7 @@ import { formatLedgerAmount } from '@/lib/currency'
 import { zhTW as t } from '@/lib/i18n/locales/zh-TW'
 import { I18nWrapper } from './_mocks/i18n'
 
-const viewer = { id: 'u-1', initial: 'R', avatarUrl: null, defaultSplitType: 'half' }
-const partner = { id: 'u-2', initial: 'S', avatarUrl: null }
 const amount = 1000
-
-vi.mock('next/navigation', () => ({
-  useRouter: () => ({ refresh: vi.fn(), push: vi.fn() }),
-}))
-vi.mock('@/app/(dashboard)/_components/MemberContext', () => ({
-  useMember: () => ({ viewer, partner, viewerIsA: true, isSolo: false, isPast: false, canAccessGuardian: false }),
-  useBaseCurrency: () => 'twd',
-  whoToMemberRole: (who: 'M' | 'T') => (who === 'M' ? 'a' : 'b'),
-}))
-vi.mock('@/actions/transaction', () => ({
-  createTransaction: vi.fn(),
-  editTransaction: vi.fn(),
-  softDeleteTransaction: vi.fn(),
-  getDescriptionSuggestions: vi.fn(async () => ({ ok: true, data: [] })),
-  getMerchantCategory: vi.fn(async () => ({ ok: true, data: null })),
-}))
-vi.mock('@/actions/tripExpense', () => ({
-  createTripExpense: vi.fn(),
-  editTripExpense: vi.fn(),
-  softDeleteTripExpense: vi.fn(),
-}))
-vi.mock('@/actions/shortcutPending', () => ({ confirmShortcutPending: vi.fn() }))
-vi.mock('@/actions/asset', () => ({
-  loadAsset: vi.fn(async () => null),
-  loadAssetsForPicker: vi.fn(async () => []),
-}))
-vi.mock('@/actions/recurringIncome', () => ({}))
-vi.mock('@/actions/recurringExpense', () => ({
-  createRule: vi.fn(),
-  pauseRule: vi.fn(),
-  resumeRule: vi.fn(),
-  softDeleteRule: vi.fn(),
-  editAndConfirmPending: vi.fn(),
-}))
-vi.mock('@/actions/fuelLog', () => ({
-  createFuelLog: vi.fn(),
-  editFuelLog: vi.fn(),
-  softDeleteFuelLog: vi.fn(),
-}))
-
-const scrollToDescriptor = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollTo')
-beforeAll(() => {
-  vi.stubGlobal('ResizeObserver', class { observe() {} unobserve() {} disconnect() {} })
-  if (!Element.prototype.scrollTo) {
-    Object.defineProperty(Element.prototype, 'scrollTo', { configurable: true, value: vi.fn() })
-  }
-})
-afterAll(() => {
-  vi.unstubAllGlobals()
-  if (scrollToDescriptor) {
-    Object.defineProperty(Element.prototype, 'scrollTo', scrollToDescriptor)
-  } else {
-    Reflect.deleteProperty(Element.prototype, 'scrollTo')
-  }
-})
-beforeEach(() => {
-  vi.clearAllMocks()
-  vi.mocked(createTransaction).mockResolvedValue({ ok: true, data: { id: 'tx-1', isFirstTransaction: false } })
-  vi.mocked(createRule).mockResolvedValue({ ok: true, data: { id: 'rule-1', nextOccurrenceAt: '2026-10-05' } })
-  vi.mocked(createFuelLog).mockResolvedValue({ ok: true, data: { id: 'fuel-1' } })
-})
 
 describe.each([
   { title: 'allMine', splitType: 'all_theirs' },

@@ -17,6 +17,7 @@ import { useLocale, useTranslations } from '@/lib/i18n/client'
 import { formatDateAbsolute } from '@/lib/format-date'
 import { describeError } from '@/lib/errors'
 import type { SplitType } from '@/lib/balance'
+import { flipStoredSplitOnPayerChange } from '@/lib/splitPayerFlip'
 import type { FuelType, GasFuelType } from '@/lib/fuel'
 import { unwrapAction } from '@/lib/action-errors'
 
@@ -265,7 +266,14 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
 
         {/* 誰付的 toggle — only when there's a partner */}
         {partner && (
-          <PayerToggle value={payerWho} onChange={setPayerWho} />
+          <PayerToggle
+            value={payerWho}
+            onChange={(w) => {
+              const nextSplit = flipStoredSplitOnPayerChange(payerWho, w, split)
+              if (nextSplit !== 'weighted') setSplit(nextSplit)
+              setPayerWho(w)
+            }}
+          />
         )}
 
         {/* Form */}

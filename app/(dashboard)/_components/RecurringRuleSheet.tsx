@@ -34,6 +34,7 @@ import { useRecurringRuleForm } from '@/lib/hooks/useRecurringRuleForm'
 import type { SplitType } from '@/lib/balance'
 import type { RecurringIncomeRuleView, RecurringExpenseRuleView } from '@/lib/recurringMemberLink'
 import { loadedSplitRatioToViewerShare, toMemberAShare, toViewerShare } from '@/lib/splitRatio'
+import { flipStoredSplitOnPayerChange } from '@/lib/splitPayerFlip'
 
 const INTERVAL_VALUES: (1 | 3 | 6 | 12)[] = [1, 3, 6, 12]
 const P = DEFAULT_INCOME_PALETTE
@@ -484,6 +485,7 @@ export function RecurringRuleSheet(props: Props) {
                 <PayerToggle
                   value={payerWho}
                   onChange={(w) => {
+                    setSplitType(flipStoredSplitOnPayerChange(payerWho, w, splitType))
                     setPayerWho(w)
                     setPayerUnresolved(false)
                   }}

@@ -45,6 +45,7 @@ import { convertViaSnapshot } from '@/lib/trip-currency'
 import { CurrencySelector } from './CurrencySelector'
 import { TripSelector, type TripOption } from './TripSelector'
 import { loadedSplitRatioToViewerShare, toMemberAShare, toViewerShare } from '@/lib/splitRatio'
+import { flipStoredSplitOnPayerChange } from '@/lib/splitPayerFlip'
 import { isActionError, unwrapAction } from '@/lib/action-errors'
 
 export interface AddSheetInitial {
@@ -693,6 +694,7 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
               <PayerToggle
                 value={payerWho}
                 onChange={(w) => {
+                  setSplit(flipStoredSplitOnPayerChange(payerWho, w, split))
                   setPayerWho(w)
                   setPayerUnresolved(false)
                 }}

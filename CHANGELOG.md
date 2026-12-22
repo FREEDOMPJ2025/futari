@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 使用者可見變化
 
+- **換付款人時，「全部我的／全部對方的」的勾選保持不變（#1987）**
+  使用者：改的是誰付的，不是誰承擔；說明小字會跟著更新。
+  技術：三個表單只在手動換付款人時把 all_mine 與 all_theirs 對調，不改結算、不改舊資料。
+
 - **分攤選項的標題、圖示與待確認卡標籤，改以付款人為準（#1984、#1985）**
   使用者：加入費用、定期支出、油耗的分攤選項固定列「全部我的」「全部對方的」，標題與圖示隨付款人翻轉，待確認卡的標籤同步；存檔值與結算金額不變。
   技術：`SplitTypeSelector` 依付款人對應存檔 id（同 `RuleListItem`），`SplitGlyph` 新增 `payerWho`，`PendingExpenseCard` 的分攤標籤同樣翻轉。
