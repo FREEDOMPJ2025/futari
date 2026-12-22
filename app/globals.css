@@ -336,23 +336,22 @@ html, body {
    * a fixed mobile shell, not a document that should rubber-band. (#713) */
   overscroll-behavior: none;
 }
-@font-face{font-family:"Futari System Latin";font-style:normal;font-weight:100 900;src:local("SF Pro Text"),local("SF Pro Display"),local(".SF NS Text"),local("Segoe UI");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root, html:lang(en) {
-  --font-locale: "Futari System Latin", -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display", "Segoe UI", system-ui, sans-serif;
+  --font-locale: "SF Pro Text", "SF Pro Display", "Segoe UI", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
   --font-title: var(--font-sans);
   --font-fraunces: var(--font-sans);
   --font-noto-tc: var(--font-sans);
 }
 html:lang(zh-TW) {
   --font-cjk-tc: "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TC", "Microsoft JhengHei", sans-serif;
-  --font-locale: "Futari System Latin", var(--font-cjk-tc);
+  --font-locale: "SF Pro Text", "SF Pro Display", "Segoe UI", var(--font-cjk-tc);
   --font-title: "Noto Sans TC Title", var(--font-cjk-tc);
 }
 html:lang(zh-CN) {
-  --font-locale: "Futari System Latin", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
+  --font-locale: "SF Pro Text", "SF Pro Display", "Segoe UI", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "Microsoft YaHei", sans-serif;
 }
 html:lang(ja) {
-  --font-locale: "Futari System Latin", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, Meiryo, "Noto Sans CJK JP", "Noto Sans JP", "Source Han Sans JP", sans-serif;
+  --font-locale: "SF Pro Text", "SF Pro Display", "Segoe UI", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", YuGothic, Meiryo, "Noto Sans CJK JP", "Noto Sans JP", "Source Han Sans JP", sans-serif;
 }
 body {
   color: var(--ink);

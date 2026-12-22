@@ -3,6 +3,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 
 const globalsCss = readFileSync('app/globals.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const titleDir = 'public/fonts/noto-sans-tc-title'
+const latinFamilies = ['SF Pro Text', 'SF Pro Display', 'Segoe UI']
 
 function declarations(selector: string) {
   const rule = [...globalsCss.matchAll(/([^{}]+)\{([^{}]*)\}/g)]
@@ -35,34 +36,29 @@ describe('live locale typography', () => {
       'Source Han Sans TC', 'Microsoft JhengHei', 'sans-serif',
     ]
     expect(localeStacks('zh-TW')).toEqual({
-      body: ['Futari System Latin', ...fallbacks],
+      body: [...latinFamilies, ...fallbacks],
       title: ['Noto Sans TC Title', ...fallbacks],
     })
   })
 
   it.each([
     ['zh-CN', [
-      'Futari System Latin', 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC',
+      ...latinFamilies, 'PingFang SC', 'Noto Sans CJK SC', 'Noto Sans SC',
       'Source Han Sans SC', 'Microsoft YaHei', 'sans-serif',
     ]],
     ['ja', [
-      'Futari System Latin', 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
+      ...latinFamilies, 'Hiragino Sans', 'Hiragino Kaku Gothic ProN',
       'Yu Gothic', 'YuGothic', 'Meiryo', 'Noto Sans CJK JP', 'Noto Sans JP',
       'Source Han Sans JP', 'sans-serif',
     ]],
     ['en', [
-      'Futari System Latin', '-apple-system', 'BlinkMacSystemFont',
-      'SF Pro Text', 'SF Pro Display', 'Segoe UI', 'system-ui', 'sans-serif',
+      ...latinFamilies, '-apple-system', 'BlinkMacSystemFont', 'system-ui', 'sans-serif',
     ]],
   ] as const)('uses only the ordered %s system families for body and titles', (locale, families) => {
     expect(localeStacks(locale)).toEqual({ body: families, title: families })
   })
 
-  it('limits the local Latin face to its Unicode range and applies the title stack above utilities', () => {
-    const latin = globalsCss.match(/@font-face\s*\{[^}]*"Futari System Latin"[^}]*\}/)?.[0]
-    expect(latin).toContain('unicode-range:U+0000-00FF,')
-    expect(latin).not.toContain('url(')
-    expect(Buffer.byteLength(latin!)).toBeLessThan(400)
+  it('applies the title stack above utilities', () => {
     expect(globalsCss).toMatch(/\nh1,h2,h3,h4,h5,h6,\.cjk-h,\.landing-faq-title\{font-family:var\(--font-title\)\}/)
   })
 
