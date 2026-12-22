@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { notFound } from 'next/navigation'
 import { SUPPORTED_LOCALES, isLocale } from '@/lib/i18n/locales-meta'
 import { dictionaries } from '@/lib/i18n/t'
+import { TitleFontLoader } from '@/lib/i18n/TitleFontLoader'
 
 // Brand-page-only CSS, rendered here rather than in globals.css: that file is
 // the render-blocking stylesheet of every route, and ~230 extra bytes in it
@@ -95,13 +96,7 @@ export default async function LocaleLayout({
 
   return (
     <>
-      {locale === 'zh-TW' && (
-        // A native load handler can apply the stylesheet before React hydrates.
-        <div hidden suppressHydrationWarning dangerouslySetInnerHTML={{ __html:
-          '<link rel="preload" as="style" href="/fonts/noto-sans-tc-title/title.css" onload="this.onload=null;this.rel=\'stylesheet\'">' +
-          '<noscript><link rel="stylesheet" href="/fonts/noto-sans-tc-title/title.css"></noscript>',
-        }} />
-      )}
+      {locale === 'zh-TW' && <TitleFontLoader />}
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}

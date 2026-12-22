@@ -76,12 +76,11 @@ describe('live locale typography', () => {
     }
   })
 
-  it('loads the title stylesheet asynchronously on zh-TW brand and dashboard pages', () => {
+  it('attaches the title stylesheet only after window load on zh-TW brand and dashboard pages', () => {
     for (const file of ['app/[locale]/layout.tsx', 'app/(dashboard)/layout.tsx']) {
       const source = readFileSync(file, 'utf8')
-      expect(source, file).toMatch(/locale === 'zh-TW'[\s\S]*?rel="preload" as="style" href="\/fonts\/noto-sans-tc-title\/title\.css" onload=/)
-      expect(source, file).toContain('<noscript><link rel="stylesheet" href="/fonts/noto-sans-tc-title/title.css">')
-      expect(source, file).not.toMatch(/as\s*[:=]\s*['"]font['"]|NotoSansTC-\d+\.woff2/)
+      expect(source, file).toMatch(/locale === 'zh-TW' && <TitleFontLoader \/>/)
+      expect(source, file).not.toMatch(/title\.css|rel="preload"|as\s*[:=]\s*['"]font['"]|NotoSansTC-\d+\.woff2/)
     }
   })
 

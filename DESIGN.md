@@ -293,7 +293,7 @@ The root language selects the ordered stacks in `app/globals.css`. `HtmlLangSync
 
 On zh-TW brand and dashboard surfaces, the title stack starts with the self-hosted Noto Sans TC Title subset, with real 800 and 900 faces. Traditional Chinese titles still use 900. The census scans heading elements, title styles, title props and title data across the site, including zh-TW dictionary copy. User-generated names are outside the census. Regenerate with `npm run fonts:title-subset`. The coverage test fails when a title glyph is missing.
 
-The two zh-TW layouts load the title stylesheet asynchronously. Font files are fetched on use. Keep the shared stylesheet within its 13.55 KiB transfer budget and keep the title stylesheet out of `globals.css`. In an earlier test, roughly 230 bytes moved simulated mobile LCP from 2.47s to 2.62s.
+The two zh-TW layouts mount `TitleFontLoader`, which appends the title stylesheet only after the window `load` event (immediately if `document.readyState` is already `complete`), with no preload, so it cannot compete with the first render. A `<noscript>` link covers browsers without JavaScript. Font files are fetched on use. Keep the shared stylesheet within its 13.55 KiB transfer budget and keep the title stylesheet out of `globals.css`. In an earlier test, roughly 230 bytes moved simulated mobile LCP from 2.47s to 2.62s.
 
 **The Even-Px Rule (#876).** Font sizes are even-px only. The 11/13/15px tiers were removed; their callsites merged up into 12/14/16 (`text-xs` / `text-sm` / `text-base`). When a value feels "between" two tiers, round to the nearer even tier. Do not reintroduce an odd size.
 

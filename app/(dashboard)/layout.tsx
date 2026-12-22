@@ -31,6 +31,7 @@ import { parseCurrencyCode } from '@/lib/currency'
 import { maskAvatarUrl } from '@/lib/avatar'
 import { TextScale } from '@/components/TextScale'
 import { TEXT_SCALE_INIT_SCRIPT } from '@/lib/textScale'
+import { TitleFontLoader } from '@/lib/i18n/TitleFontLoader'
 
 // Warm TLS to Supabase before the dashboard's first realtime/auth fetch. Scoped
 // to the authenticated layout (not the root) so the public landing page isn't
@@ -209,13 +210,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
 
   return (
     <TranslationsProvider value={t} locale={locale}>
-      {locale === 'zh-TW' && (
-        // A native load handler can apply the stylesheet before React hydrates.
-        <div hidden suppressHydrationWarning dangerouslySetInnerHTML={{ __html:
-          '<link rel="preload" as="style" href="/fonts/noto-sans-tc-title/title.css" onload="this.onload=null;this.rel=\'stylesheet\'">' +
-          '<noscript><link rel="stylesheet" href="/fonts/noto-sans-tc-title/title.css"></noscript>',
-        }} />
-      )}
+      {locale === 'zh-TW' && <TitleFontLoader />}
       <TodayProvider todayYMD={todayYMD}>
         {/* iOS system text size → --text-scale before first paint (#1490).
             Must stay ahead of any content. TextScale below owns re-measure
