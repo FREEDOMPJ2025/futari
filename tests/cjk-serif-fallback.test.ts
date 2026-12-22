@@ -1,8 +1,10 @@
 import { describe, it, expect } from 'vitest'
 import { readFileSync, readdirSync, statSync } from 'node:fs'
+import titleFont from '../lib/i18n/title-font.json'
 
 const globalsCss = readFileSync('app/globals.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '')
 const titleDir = 'public/fonts/noto-sans-tc-title'
+const css = titleFont.css
 const latinFamilies = ['SF Pro Text', 'SF Pro Display', 'Segoe UI']
 
 function declarations(selector: string) {
@@ -64,15 +66,16 @@ describe('live locale typography', () => {
 
   it('ships two small swap faces outside the shared stylesheet', () => {
     expect(globalsCss).not.toContain('/fonts/noto-sans-tc-title/')
-    const titleCss = readFileSync(`${titleDir}/title.css`, 'utf8')
+    const titleCss = readFileSync(`${titleDir}/${css}`, 'utf8')
     const faces = [...titleCss.matchAll(/@font-face\s*\{([^}]*)\}/g)].map(([, face]) => face)
     expect(faces).toHaveLength(2)
     for (const weight of [800, 900]) {
       const face = faces.find((rule) => rule.includes(`font-weight: ${weight};`))
       expect(face).toContain('font-family: "Noto Sans TC Title";')
       expect(face).toContain('font-display: swap;')
-      expect(face).toContain(`url("./NotoSansTC-${weight}.woff2")`)
-      expect(statSync(`${titleDir}/NotoSansTC-${weight}.woff2`).size).toBeLessThanOrEqual(120 * 1024)
+      const name = face?.match(new RegExp(`url\\("\\./(NotoSansTC-${weight}\\.[0-9a-f]{8}\\.woff2)"\\)`))?.[1]
+      if (!name) throw new Error(`Missing hashed WOFF2 URL for weight ${weight}`)
+      expect(statSync(`${titleDir}/${name}`).size).toBeLessThanOrEqual(120 * 1024)
     }
   })
 
@@ -80,7 +83,7 @@ describe('live locale typography', () => {
     for (const file of ['app/[locale]/layout.tsx', 'app/(dashboard)/layout.tsx']) {
       const source = readFileSync(file, 'utf8')
       expect(source, file).toMatch(/locale === 'zh-TW' && <TitleFontLoader \/>/)
-      expect(source, file).not.toMatch(/title\.css|rel="preload"|as\s*[:=]\s*['"]font['"]|NotoSansTC-\d+\.woff2/)
+      expect(source, file).not.toMatch(/title(?:\.[0-9a-f]{8})?\.css|rel="preload"|as\s*[:=]\s*['"]font['"]|NotoSansTC-\d+(?:\.[0-9a-f]{8})?\.woff2/)
     }
   })
 

@@ -3,7 +3,7 @@
   font-style: normal;
   font-weight: 800;
   font-display: swap;
-  src: url("./NotoSansTC-800.woff2") format("woff2");
+  src: url("./NotoSansTC-800.3c71f09a.woff2") format("woff2");
 }
 
 @font-face {
@@ -11,5 +11,5 @@
   font-style: normal;
   font-weight: 900;
   font-display: swap;
-  src: url("./NotoSansTC-900.woff2") format("woff2");
+  src: url("./NotoSansTC-900.d3cf02e5.woff2") format("woff2");
 }

@@ -1,8 +1,9 @@
 'use client'
 
 import { useEffect } from 'react'
+import titleFont from './title-font.json'
 
-export const TITLE_FONT_CSS = '/fonts/noto-sans-tc-title/title.css'
+export const TITLE_FONT_CSS = '/fonts/noto-sans-tc-title/' + titleFont.css
 
 /**
  * Attach the zh-TW title stylesheet only after the window has finished loading

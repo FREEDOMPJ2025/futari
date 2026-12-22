@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from 'node:fs'
+import { readdirSync, readFileSync } from 'node:fs'
 import { brotliDecompressSync } from 'node:zlib'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { collectTitleCharset, collectTitleStrings } from '../scripts/lib/zh-tw-title-census'
@@ -181,7 +181,10 @@ describe.each([800, 900])('Noto Sans TC Title %i', (weight) => {
   let font: Buffer
   let covered: Set<number>
   beforeAll(() => {
-    font = readFileSync(new URL(`NotoSansTC-${weight}.woff2`, fontDir))
+    const pattern = new RegExp(`^NotoSansTC-${weight}\\.[0-9a-f]{8}\\.woff2$`)
+    const name = readdirSync(fontDir).find((file) => pattern.test(file))
+    if (!name) throw new Error(`Missing hashed title font for weight ${weight}, ${regenerate}`)
+    font = readFileSync(new URL(name, fontDir))
     covered = readCmap(font)
   })
 
