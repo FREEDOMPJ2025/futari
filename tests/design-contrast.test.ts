@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { readFileSync } from 'node:fs'
 import postcss, { type Container } from 'postcss'
+import { THEME_COLORS } from '@/lib/theme'
 
 const css = postcss.parse(readFileSync('app/globals.css', 'utf8'))
 
@@ -43,6 +44,7 @@ function resolve(tokens: Record<string, string>, value: string): Color {
 
   if (value === 'transparent') return { rgb: [0, 0, 0], alpha: 0 }
   if (value === 'black') return { rgb: [0, 0, 0], alpha: 1 }
+  if (value === 'white') return { rgb: [255, 255, 255], alpha: 1 }
   if (/^#[\da-f]{6}$/i.test(value)) {
     return { rgb: [1, 3, 5].map((i) => parseInt(value.slice(i, i + 2), 16)) as RGB, alpha: 1 }
   }
@@ -78,6 +80,9 @@ it('uses identical declarations for explicit and system dark mode', () => {
 const textColors = ['--ink', '--ink-2', '--ink-3', '--accent-text', '--credit-text', '--debit-text',
   '--debit-quiet', '--warning', '--expense', '--balance']
 const mainGrounds = ['--bg', '--surface', '--surface-alt']
+const hintTypes = ['pet', 'child', 'plant', 'house', 'car', 'item']
+const hintCardSource = readFileSync('app/(dashboard)/assets/[id]/_components/AibutsuHintCard.tsx', 'utf8')
+const monthlyReviewBannerSource = readFileSync('app/(dashboard)/dashboard/_components/MonthlyReviewBanner.tsx', 'utf8')
 
 describe.each([['light', light], ['dark', dark]] as const)('%s palette', (name, tokens) => {
   function check(fg: string, bg: string, minimum: number, base?: string) {
@@ -85,6 +90,26 @@ describe.each([['light', light], ['dark', dark]] as const)('%s palette', (name, 
     expect(ratio, `${fg} / ${bg}${base ? ` over ${base}` : ''}`).toBeGreaterThanOrEqual(minimum)
     return ratio.toFixed(2)
   }
+
+  it('matches the browser theme color to the resolved page background', () => {
+    const themeColor = resolve(tokens, THEME_COLORS[name])
+    expect(themeColor).toEqual(resolve(tokens, '--bg'))
+  })
+
+  it.each(hintTypes)('keeps the %s hint title legible on the card surface', (type) => {
+    const accent = hintCardSource.match(new RegExp(`\\b${type}:\\s*\\{\\s*accentColor:\\s*'([^']+)'`))?.[1]
+    if (!accent) throw new Error(`Missing hint accent for ${type}`)
+    check(accent, '--surface', 4.5)
+  })
+
+  it('keeps the monthly review banner text and close icon legible at the tinted end', () => {
+    const end = monthlyReviewBannerSource.match(/linear-gradient\(135deg, var\(--surface\) 0%, ([^']+) 100%\)'/)?.[1]
+    if (!end) throw new Error('Missing monthly review banner gradient end')
+    check('--ink', end, 4.5, '--surface')
+    check('--ink-2', end, 4.5, '--surface')
+    // The heading shares --ink-3 with the close icon and needs the higher ratio.
+    check('--ink-3', end, 4.5, '--surface')
+  })
 
   it('matches the birch contrast figures to two decimals', () => {
     const ground = name === 'light' ? '--washi-ground' : '--washi-sheet2'

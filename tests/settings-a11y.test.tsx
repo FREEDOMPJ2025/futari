@@ -97,6 +97,7 @@ describe('SettingsContent heading', () => {
     const headings = screen.getAllByRole('heading', { level: 1 })
     expect(headings).toHaveLength(1)
     expect(headings[0]).toHaveTextContent('設定')
+    expect(screen.getByRole('group', { name: '外觀' })).toBeInTheDocument()
   })
 })
 

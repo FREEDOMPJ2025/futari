@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { ThemeSelector } from '@/app/(dashboard)/settings/_components/ThemeSelector'
 import { applyThemeToDocument, writeThemeCookie } from '@/lib/theme'
 import { I18nWrapper } from './_mocks/i18n'
@@ -10,6 +11,13 @@ afterEach(() => {
 })
 
 describe('ThemeSelector', () => {
+  it('uses the server preference for the initial HTML', () => {
+    applyThemeToDocument('light')
+    const container = document.createElement('div')
+    container.innerHTML = renderToStaticMarkup(<I18nWrapper><ThemeSelector initialPreference="dark" /></I18nWrapper>)
+    expect(within(container).getByRole('button', { name: '深色' })).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('renders three named options and selects the server preference on first render', () => {
     applyThemeToDocument('light')
     render(<I18nWrapper><ThemeSelector initialPreference="light" /></I18nWrapper>)

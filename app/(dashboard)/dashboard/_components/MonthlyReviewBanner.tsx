@@ -58,9 +58,9 @@ export function MonthlyReviewBanner({
   return (
     <div className="px-4 pt-2">
       <div
-        className="relative rounded-card px-5 py-4"
+        className="relative rounded-card px-5 py-4 bg-surface"
         style={{
-          background: 'linear-gradient(135deg, var(--surface) 0%, rgba(247, 216, 221, 0.4) 100%)',
+          backgroundImage: 'linear-gradient(135deg, var(--surface) 0%, color-mix(in srgb, var(--asset-tint-child) 40%, transparent) 100%)',
           border: '1px solid var(--hairline)',
         }}
       >
