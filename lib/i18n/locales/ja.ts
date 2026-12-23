@@ -1001,6 +1001,12 @@ export const ja: Translations = {
     quickAccessRow: '個人と家計の設定',
     currency: '通貨',
     sectionApp: 'アプリ',
+    appearance: {
+      label: '外観',
+      light: 'ライト',
+      dark: 'ダーク',
+      system: 'システムに合わせる',
+    },
     offlineBrowsing: 'オフライン閲覧',
     offlineHintOff: 'オフライン時には履歴を表示できません。オンにすると、最近閲覧したページがこの端末に保存されます。',
     offlineHintOn: 'オフライン時に最後の接続時の記録を閲覧できます。データはこの端末にのみ保存されます。サインアウトするとオフになり、データも削除されるため、再度サインインしたあとにもう一度オンにしてください。',

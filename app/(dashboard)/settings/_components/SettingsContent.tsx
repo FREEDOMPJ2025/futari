@@ -1,4 +1,7 @@
 import Link from 'next/link'
+import { cookies } from 'next/headers'
+import { parseThemePreference, THEME_COOKIE_NAME } from '@/lib/theme'
+import { ThemeSelector } from './ThemeSelector'
 import { getTranslations } from '@/lib/i18n/t'
 import { DangerZone, type PendingSwap } from './DangerZone'
 import { OfflineBrowsingToggle } from './OfflineBrowsingToggle'
@@ -38,7 +41,8 @@ export async function SettingsContent({
   viewer, partner, appVersion, currentLocale,
   viewerIsMemberA, groupBalance, pendingSwap, tripSummary,
 }: Props) {
-  const t = await getTranslations()
+  const [t, cookieStore] = await Promise.all([getTranslations(), cookies()])
+  const theme = parseThemePreference(cookieStore.get(THEME_COOKIE_NAME)?.value)
 
   return (
     <>
@@ -68,6 +72,9 @@ export async function SettingsContent({
         <InstallGuideRow />
         <div className="mt-3">
           <OfflineBrowsingToggle />
+        </div>
+        <div className="mt-3">
+          <ThemeSelector initialPreference={theme} />
         </div>
         <SupportRow />
         <AppFeedbackRows appVersion={appVersion} locale={currentLocale} />

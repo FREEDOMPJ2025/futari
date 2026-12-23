@@ -125,7 +125,7 @@ export function ConfirmModal({
           style={{
             background: 'var(--surface)',
             border: '1px solid var(--hairline)',
-            boxShadow: '0 20px 60px rgba(31,27,22,0.18)',
+            boxShadow: '0 20px 60px rgba(0,0,0,0.18)',
             opacity: visible ? 1 : 0,
             pointerEvents: visible ? 'auto' : 'none',
             transition: 'opacity 200ms',

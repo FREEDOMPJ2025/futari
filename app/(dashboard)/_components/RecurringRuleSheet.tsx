@@ -333,7 +333,7 @@ export function RecurringRuleSheet(props: Props) {
     .map((d) => formatDateShort(d, locale, { withYear: d.slice(0, 4) !== today.slice(0, 4) }))
     .join(tNs.sheet.nextDatesSeparator)
 
-  const saveColor = isIncome ? P.ink : 'var(--accent)'
+  const saveColor = isIncome ? 'var(--credit-text)' : 'var(--accent-text)'
   const saveDisabled = !amount || pending || (!isSolo && personUnresolved)
 
   return (
@@ -343,8 +343,7 @@ export function RecurringRuleSheet(props: Props) {
         onClose={onClose}
         isDirty={isDirty}
         ariaLabel={isEdit ? tNs.sheet.titleEdit : tNs.sheet.titleNew}
-        background={isIncome ? P.sheetBg : undefined}
-        boxShadow={isIncome ? '0 -10px 40px rgba(58,36,25,0.18)' : undefined}
+        background={isIncome ? 'var(--saving-soft)' : undefined}
         grabberColor="var(--grabber)"
       >
         {isIncome && (
@@ -352,7 +351,7 @@ export function RecurringRuleSheet(props: Props) {
             aria-hidden="true"
             style={{
               position: 'absolute', top: 0, left: 0, right: 0, height: 80,
-              background: `radial-gradient(120% 80% at 50% 0%, ${P.glow} 0%, transparent 70%)`,
+              background: `radial-gradient(120% 80% at 50% 0%, ${P.glow}26 0%, transparent 70%)`,
               opacity: 0.7,
               pointerEvents: 'none',
             }}
@@ -391,8 +390,7 @@ export function RecurringRuleSheet(props: Props) {
             // only element in its row, so no change needed there either.
             <div
               role="alert"
-              className="sticky top-0 z-10 mx-5 mt-2 px-4 py-3 rounded-xl text-sm text-white"
-              style={{ background: 'var(--debit)' }}
+              className="sticky top-0 z-10 mx-5 mt-2 px-4 py-3 rounded-xl text-sm bg-destructive text-[var(--on-fill)]"
             >
               {error}
             </div>
@@ -419,7 +417,7 @@ export function RecurringRuleSheet(props: Props) {
               onChange={(next) => setAmount(next ? parseInt(next, 10) : 0)}
               symbol={currencySymbol(baseCurrency)}
               ariaLabel={tNs.sheet.amountLabel}
-              caretColor={isIncome ? P.ink : undefined}
+              caretColor={isIncome ? 'var(--credit-text)' : undefined}
             />
 
             {/* Payer / recipient toggle. Expense uses the shared PayerToggle's
@@ -524,7 +522,7 @@ export function RecurringRuleSheet(props: Props) {
               {tNs.sheet.categoryLabel}
             </div>
             {isIncome ? (
-              <ScrollFadeRow className="flex gap-2" style={{ padding: '0 20px' }} fadeTo={P.sheetBg}>
+              <ScrollFadeRow className="flex gap-2" style={{ padding: '0 20px' }} fadeTo="var(--saving-soft)">
                 {PICKABLE_INCOME_CATEGORIES.map((c) => (
                   <IncomeChip
                     key={c.id}

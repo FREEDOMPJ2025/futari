@@ -1001,6 +1001,12 @@ export const en: Translations = {
     quickAccessRow: 'Personal & group settings',
     currency: 'Currency',
     sectionApp: 'App',
+    appearance: {
+      label: 'Appearance',
+      light: 'Light',
+      dark: 'Dark',
+      system: 'Match system',
+    },
     offlineBrowsing: 'Offline browsing',
     offlineHintOff: "When offline, history isn't available. Turn this on to keep recently-viewed pages on this device.",
     offlineHintOn: 'When offline, you can view records from your last connection. Data lives on this device only. Signing out turns this off and clears the data, so turn it on again after you sign back in.',

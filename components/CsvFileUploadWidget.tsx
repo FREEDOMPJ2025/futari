@@ -82,7 +82,7 @@ const VARIANTS: Record<'sm' | 'md', Variant> = {
       background: 'var(--btn-primary-bg)',
       color: 'var(--btn-primary-text)',
       letterSpacing: '0.6px',
-      boxShadow: '0 10px 24px -10px rgba(58, 36, 25, 0.4)',
+      boxShadow: '0 10px 24px -10px rgba(0,0,0,0.4)',
     },
     errorWrap: 'rounded-2xl px-5 py-4 text-sm text-center',
     errorStyle: {

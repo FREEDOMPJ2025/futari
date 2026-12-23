@@ -202,7 +202,7 @@ export function CompactRow({ tx, isLast, onClick }: CompactRowProps) {
 
   if (onClick) {
     return (
-      <button onClick={onClick} className={`${cls} cursor-pointer transition-colors duration-100 hover:bg-[rgba(31,27,22,0.03)]`} style={style}>
+      <button onClick={onClick} className={`${cls} cursor-pointer transition-colors duration-100 hover:bg-ink/3`} style={style}>
         <div className={gridCls}>{inner}</div>
       </button>
     )

@@ -1419,6 +1419,12 @@ export type Translations = {
     quickAccessRow: string
     currency: string
     sectionApp: string
+    appearance: {
+      label: string
+      light: string
+      dark: string
+      system: string
+    }
     offlineBrowsing: string
     offlineHintOff: string
     offlineHintOn: string
@@ -4662,6 +4668,12 @@ export const zhTW: Translations = {
     quickAccessRow: '個人與帳本設定',
     currency: '幣別',
     sectionApp: '應用',
+    appearance: {
+      label: '外觀',
+      light: '淺色',
+      dark: '深色',
+      system: '跟隨系統',
+    },
     offlineBrowsing: '離線瀏覽',
     offlineHintOff: '在無網路時看不到歷史記錄。開啟後，最近瀏覽過的頁面會存在這台裝置上。',
     offlineHintOn: '無網路時可看最近一次連線時的記錄。資料只存在這台裝置；登出時會一併關閉並清除，重新登入後需要再開啟一次。',

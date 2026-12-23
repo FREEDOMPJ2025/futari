@@ -30,6 +30,7 @@ vi.mock('@/app/(dashboard)/_components/MemberContext', () => ({
 // SettingsContent is an async server component; stub its server-only
 // translations and the client children that pull in unrelated providers.
 vi.mock('@/lib/i18n/t', () => ({ getTranslations: async () => zhTW }))
+vi.mock('next/headers', () => ({ cookies: async () => new Map() }))
 vi.mock('@/app/(dashboard)/settings/_components/QuickAccessRow', () => ({ QuickAccessRow: () => null }))
 vi.mock('@/app/(dashboard)/settings/_components/InstallGuideRow', () => ({ InstallGuideRow: () => null }))
 vi.mock('@/app/(dashboard)/settings/_components/AppFeedbackRows', () => ({ AppFeedbackRows: () => null }))

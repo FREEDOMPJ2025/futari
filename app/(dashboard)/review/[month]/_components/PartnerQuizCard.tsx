@@ -10,12 +10,12 @@ import type { PartnerQuizQuestionKey, PartnerQuizStatus } from '@/lib/partnerQui
 // would be a silent visual change.
 const C = {
   bg: 'var(--surface)',
-  bgWaiting: 'rgba(122,88,72,0.06)',
+  bgWaiting: 'color-mix(in srgb, var(--ink) 6%, transparent)',
   bgRevealed: 'var(--bg)',
   ink: 'var(--ink)',
   ink2: 'var(--ink-2)',
   accent: 'var(--accent)',
-  hairline: 'rgba(58,36,25,0.12)',
+  hairline: 'color-mix(in srgb, var(--ink) 12%, transparent)',
 }
 
 export interface PartnerQuizCardProps {

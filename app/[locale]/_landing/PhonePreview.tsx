@@ -60,7 +60,7 @@ export function PhonePreview({ t, scale = 1 }: Props) {
         borderRadius: 44,
         background: '#1a1310',
         boxShadow:
-          '0 50px 80px -30px rgba(58, 36, 25, 0.35), 0 0 0 1px rgba(58, 36, 25, 0.06)',
+          '0 50px 80px -30px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,0,0,0.06)',
         transform: scale !== 1 ? `scale(${scale}) rotate(2.5deg)` : 'rotate(2.5deg)',
         ...(scale !== 1 && { transformOrigin: 'bottom right' }),
       }}

@@ -279,8 +279,7 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
         onClose={onClose}
         isDirty={isDirty}
         ariaLabel={isEdit ? t.incomeSheet.titleEdit : t.incomeSheet.title}
-        background={P.sheetBg}
-        boxShadow="0 -10px 40px rgba(58,36,25,0.18)"
+        background="var(--saving-soft)"
       >
         {/* Header — custom 3-column layout (cancel | centred title | save);
             SheetHeader primitive only supports a single trailing slot. */}
@@ -304,8 +303,7 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
             size="sm"
             onClick={handleSave}
             disabled={!amount || pending || (!isSolo && recipientUnresolved)}
-            className="p-1 font-medium"
-            style={{ color: P.ink }}
+            className="p-1 font-medium text-credit-text"
           >
             {pending ? t.common.saving : isEdit ? t.common.update : t.common.save}
           </Button>
@@ -325,7 +323,7 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
               onChange={setAmount}
               symbol={currencySymbol(baseCurrency)}
               ariaLabel={t.incomeSheet.amountLabel}
-              caretColor={P.ink}
+              caretColor="var(--credit-text)"
               inputRef={amountInputRef}
             />
 
@@ -391,7 +389,7 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
             >
               {t.incomeSheet.categoryLabel}
             </div>
-            <ScrollFadeRow className="flex gap-2" style={{ padding: '0 20px' }} fadeTo={P.sheetBg}>
+            <ScrollFadeRow className="flex gap-2" style={{ padding: '0 20px' }} fadeTo="var(--saving-soft)">
               {PICKABLE_INCOME_CATEGORIES.map(c => (
                 <IncomeChip
                   key={c.id}
@@ -424,11 +422,11 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
                 style={{
                   padding: '12px 14px',
                   borderRadius: 14,
-                  border: `1px dashed ${P.ink}40`,
-                  background: assetId ? P.tint : 'rgba(255,255,255,0.5)',
+                  border: '1px dashed var(--input-border)',
+                  background: assetId ? 'var(--surface-alt)' : 'var(--surface)',
                 }}
               >
-                <PolicyIcon color={P.ink} />
+                <PolicyIcon color="var(--credit-text)" />
                 <div className="flex-1">
                   <div className="text-sm font-medium" style={{ color: 'var(--ink)' }}>
                     {selectedPolicyName ?? t.incomeSheet.selectPolicy}
@@ -560,8 +558,7 @@ export function IncomeSheet({ open, onClose, initial, onMutated, onRaceResolved,
 
       {error && open && (
         <div
-          className="fixed left-1/2 top-4 z-modal -translate-x-1/2 w-[calc(100%-32px)] max-w-[calc(28rem-32px)] px-4 py-3 rounded-xl text-sm text-white"
-          style={{ background: 'var(--debit)' }}
+          className="fixed left-1/2 top-4 z-modal -translate-x-1/2 w-[calc(100%-32px)] max-w-[calc(28rem-32px)] px-4 py-3 rounded-xl text-sm bg-destructive text-[var(--on-fill)]"
         >
           {error}
         </div>

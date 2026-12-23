@@ -41,7 +41,11 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
-_Nothing unreleased yet._
+### 使用者可見變化
+
+- **可切換淺色、深色或跟隨系統（#1993）**
+  使用者：在設定的「外觀」選擇顯示方式，切換後立即套用樺色配色。
+  技術：以第一方 Cookie 保存偏好並於伺服器首屏套用，兩套色票皆有對比測試。
 
 ## [1.10.1] - 2026-12-10
 

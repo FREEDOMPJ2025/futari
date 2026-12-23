@@ -2,23 +2,23 @@
 name: Futari
 description: A warm, two-person household ledger that feels like a lamp left on, not a spreadsheet.
 colors:
-  lamplit-cream: "#FBEDE0"
-  committed-cream: "#EFDDC4"
-  frame-sand: "#E8D5B8"
-  surface-white: "#FFFFFF"
-  surface-warm: "#FFF6EC"
-  cocoa-ink: "#3A2419"
-  cocoa-ink-2: "#7A5848"
-  cocoa-ink-3: "#82654F"
-  ember: "#E08856"
-  ember-soft: "#F8D9C2"
-  sage: "#7A9F7E"
-  clay: "#D17561"
-  destructive: "#B85A48"
-  warning: "#B45309"
-  sage-saving: "#5A7A66"
-  saving-soft: "#DDE5DC"
-  realtime-flash: "#FFFBE8"
+  lamplit-cream: "#efe4db"
+  committed-cream: "#e4dbd6"
+  frame-sand: "#cdc5c1"
+  surface-white: "#f4e8e6"
+  surface-warm: "#f5eaea"
+  cocoa-ink: "#2e2319"
+  cocoa-ink-2: "#635246"
+  cocoa-ink-3: "#635246"
+  ember: "#b74326"
+  ember-soft: "#e8d1c5"
+  sage: "#3f5526"
+  clay: "#71521a"
+  destructive: "#972b37"
+  warning: "#71521a"
+  sage-saving: "#3f5526"
+  saving-soft: "#ded6cf"
+  realtime-flash: "#e3d0c6"
   asset-house: "#CB9B79"
   asset-car: "#BDB290"
   asset-child: "#D7A1A6"
@@ -26,6 +26,13 @@ colors:
   asset-plant: "#9BBA8A"
   asset-insurance: "#9EB59B"
   asset-item: "#B7AAA0"
+  on-fill: "#fffada"
+  rule: "#877167"
+  focus: "#240300"
+  expense: "#4b4d63"
+  balance: "#25494d"
+  seal: "#874948"
+  glow: "#a46558"
 typography:
   display:
     fontFamily: "Fraunces, Georgia, 'Times New Roman', serif"
@@ -200,33 +207,39 @@ This system explicitly rejects the things a money app reflexively becomes. No co
 A warm domestic palette lit from one ember source, kept low-chroma so nothing shouts.
 
 ### Primary
-- **Ember** (#E08856): The single brand accent. The switch "on" state, on-state dots and focus rings (at 55% mix); filled CTAs (FAB, invite, monthly-review entry) use its deeper Ember Fill. Used sparingly so its warmth reads as a highlight, not a wash.
-- **Ember Fill** (#A9572A, `--accent-fill`): Ember deepened for filled buttons that carry white text (FAB, invite, monthly-review entry, via `--btn-accent-bg`). White on it is 5.14:1; plain Ember fails at 2.68:1. Plain Ember stays for focus rings, on-state dots, soft fills and illustration (#1850).
-- **Ember Text** (#984E26, `--accent-text`): Ember deepened for small ember text on `--bg` (5.30:1), `--surface` (6.08:1) and `--accent-soft` (4.55:1, the onboarding card 2 band), such as the onboarding eyebrows; plain Ember is 2.34:1 on `--bg`. Small text uses `--accent-text`; `--accent` is only for dots, rails and illustration (#1850).
-- **Ember Soft** (#F8D9C2): The accent's quiet tint for soft fills and accent backgrounds where the full ember would be too loud.
+- **Birch Action** (`--accent`): `#b74326` / `#b8775c`. Values are light / dark. Also `--accent-fill`, `--btn-primary-bg`, `--btn-accent-bg`, and `--toggle-active-bg`.
+- **On Action** (`--on-fill`): `#fffada` / `#1b0f07`.
+- **Accent Text** (`--accent-text`): `#993c23` / `#fdb18d`. Light mixes action with 22% ink. Dark uses glow.
+- **Accent Soft** (`--accent-soft`): `#e8d1c5` / `#301b16`. 12% action over ground.
+- **Focus** (`--focus-ring-color`): `#240300` / `#daffed`.
+- **Glow** (`--washi-glow`): `#a46558` / `#fdb18d`.
+- **Seal** (`--washi-seal`): `#874948` / `#c88c85`.
 
 ### Secondary
-- **Cocoa Ink** (#3A2419): The system's anchor. Primary text and, as a fill, the primary commit button and selected chips/segments. The dark-ink fill is the firmest gesture in the room.
+- **Ink** (`--ink`): `#2e2319` / `#f7e9e6`.
+- **Quiet Ink** (`--ink-2`): `#635246` / `#c3b1a0`. Also `--ink-3` for tertiary text and placeholders.
 
 ### Tertiary
-- **Sage** (#7A9F7E): Credit / income / money-coming-in, for icons, dots and charts. Income *amount text* uses **Sage Text** (#557458, `--credit-text`, 4.54:1 on `--bg`, 5.22:1 on `--surface`), because plain Sage is 2.58:1 on `--bg` (#1850). Also the savings family, with Sage Saving (#5A7A66) for badge text and Saving Soft (#DDE5DC) for its fill.
-- **Clay** (#D17561): Debit / money-going-out, and soft error tints (clay at 10%). Clay has two derived companions that exist purely to hold WCAG AA: `--debit-quiet` (clay mixed 72% with cocoa-ink) for the balance-hero "you owe" amount, so the debtor figure reads as calm earth rather than alarm; and `--debit-text` (clay mixed 60% with cocoa-ink, ~4.87:1) for any alert body sitting on the 10% clay tint, because plain clay fails AA there at ~2.7:1. `--debit-text` (#955544, 5.00:1 on `--bg`) is also the color for expense amount text in ledger rows; plain Clay (2.85:1) is for icons, dots and charts only (#1850).
-- **Warning** (#B45309): Amber for paused and warning states, with a 12% tint for the paused pill badge. Distinct from destructive so "paused" never reads as "broken."
-- **Destructive** (#B85A48): Deeper red reserved for irreversible actions (leave ledger, delete, sign out), with a 25% tint for its outline variant. Deliberately separate from Clay so "leaving" never reads as "an expense."
-- **Realtime Flash** (#FFFBE8): The pale warm yellow that pulses once behind a row when the partner writes from another device. See **The Realtime Flash** in Components.
+- **Income** (`--credit`): `#3f5526` / `#9dc7a4`. Also `--credit-text` and `--saving`. `--saving-soft` mixes 12% saving color into the sheet.
+- **Expense** (`--expense`): `#4b4d63` / `#a3a5bf`.
+- **Owed** (`--debit`): `#71521a` / `#e6bb84`. `--debit-quiet` and `--debit-text` mix owed with 28% and 40% ink respectively.
+- **Balance** (`--balance`): `#25494d` / `#bee2e2`.
+- **Warning** (`--warning`): `#71521a` / `#e6bb84`. Uses owed. `--warning-soft` is a 12% tint.
+- **Alert** (`--destructive`): `#972b37` / `#fba5a5`. `--destructive-soft` is a 25% tint. `--debit-soft` is a 10% alert tint.
+- **Realtime Flash** (`--realtime-flash`): `#e3d0c6` / `#412921`. 16% glow over ground.
 
 ### Neutral
-- **Lamplit Cream** (#FBEDE0): The app ground; the warm room the task surfaces sit in.
-- **Committed Cream** (#EFDDC4): The deepened brand-surface ground. Landing, sign-in, migrate, terms, and privacy only. It is the same room with the lamp turned up, not a different palette.
-- **Frame Sand** (#E8D5B8): The darker frame visible behind the 448px app shell on wider screens, and the `html`/`body` ground everywhere.
-- **Surface White** (#FFFFFF) and **Surface Warm** (#FFF6EC): Card and sheet surfaces; the warm variant adds quiet separation without a border.
-- **Cocoa Ink 2** (#7A5848): Secondary text, ghost-button label.
-- **Cocoa Ink 3** (#82654F): Tertiary text, captions, metadata, placeholders, secondary-button border, disabled fills. Darkened from an earlier, prettier #B89C8B, which sat at 2.24:1 on cream and failed AA. At #82654F it reaches 4.66:1. This is the floor, not a starting point for lightening back toward the old value.
-- **Hairline** (rgba(58,36,25,0.10)): The default separator. This system divides with hairlines, not boxes. The `oik-hairline` utility draws the canonical version, inset by `--sheet-x` on both sides.
-- **Grabber** (rgba(58,36,25,0.18)): The sheet drag-handle bar. The only place a neutral is allowed to be more present than a hairline.
+- **Ground** (`--bg`): `#efe4db` / `#1d0f0d`.
+- **Under** (`--bg-committed`): `#e4dbd6` / `#170d0a`.
+- **Desktop Frame** (`--bg-page`): `#cdc5c1` / `#0f0806`. Under mixed with 10% black in light and 35% black in dark.
+- **Sheet** (`--surface`): `#f4e8e6` / `#2d1714`.
+- **Sheet 2** (`--surface-alt`): `#f5eaea` / `#33271c`. Also `--input-bg`.
+- **Rule** (`--washi-rule`): `#877167` / `#a48d7a`. Used by `--input-border` and `--btn-secondary-border`.
+- **Hairline** (`--hairline`): 10% ink over transparent.
+- **Grabber** (`--grabber`): 18% ink over transparent.
 
 ### Asset Hue Family (signature)
-Per愛物-type identity colors, each muted and emotive, with a tint derived via `color-mix(... 35%, white)` so list rails and charts stay in one hue family per type: House (#CB9B79), Car (#BDB290), Child (#D7A1A6), Pet (#D4AC79), Plant (#9BBA8A), Insurance (#9EB59B), Item (#B7AAA0, the muted generic that sits beneath the emotive types).
+Per愛物-type identity colors, each muted and emotive, with a tint derived via `color-mix(... 35%, var(--asset-tint-base))` (white in light and sheet in dark) so list rails and charts stay in one hue family per type: House (#CB9B79), Car (#BDB290), Child (#D7A1A6), Pet (#D4AC79), Plant (#9BBA8A), Insurance (#9EB59B), Item (#B7AAA0, the muted generic that sits beneath the emotive types).
 
 ### Named Rules
 

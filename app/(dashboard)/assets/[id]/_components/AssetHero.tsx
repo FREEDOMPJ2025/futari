@@ -41,8 +41,7 @@ function EditPencilButton({ onClick, ariaLabel }: { onClick: () => void; ariaLab
     <button
       type="button"
       onClick={onClick}
-      className="relative w-[30px] h-[30px] rounded-chip shrink-0 inline-flex items-center justify-center align-middle ml-1.5 before:absolute before:-inset-[7px] before:content-[''] border-none"
-      style={{ background: 'rgba(58,36,25,0.08)' }}
+      className="relative w-[30px] h-[30px] rounded-chip shrink-0 inline-flex items-center justify-center align-middle ml-1.5 before:absolute before:-inset-[7px] before:content-[''] border-none bg-ink/8"
       aria-label={ariaLabel}
     >
       <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -147,8 +146,7 @@ export function AssetHero({
         </div>
 
         <div
-          className="mt-5 flex rounded-2xl px-4 py-3 gap-2 border border-hairline"
-          style={{ background: 'rgba(58,36,25,0.04)' }}
+          className="mt-5 flex rounded-2xl px-4 py-3 gap-2 border border-hairline bg-ink/4"
         >
           {!isPast && (
             <>

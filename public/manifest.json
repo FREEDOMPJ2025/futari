@@ -7,8 +7,8 @@
   "id": "/",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FBEDE0",
-  "theme_color": "#FBEDE0",
+  "background_color": "#efe4db",
+  "theme_color": "#efe4db",
   "orientation": "portrait",
   "categories": ["finance", "lifestyle"],
   "icons": [

@@ -7,7 +7,7 @@
       "ember": {
         "role": "primary",
         "displayName": "Ember",
-        "canonical": "#E08856",
+        "canonical": "#b74326",
         "tonalRamp": [
           "#5C2E14",
           "#7E3F1C",
@@ -22,7 +22,7 @@
       "cocoa-ink": {
         "role": "secondary",
         "displayName": "Cocoa Ink",
-        "canonical": "#3A2419",
+        "canonical": "#2e2319",
         "tonalRamp": [
           "#1F130C",
           "#2C1B11",
@@ -37,7 +37,7 @@
       "lamplit-cream": {
         "role": "neutral",
         "displayName": "Lamplit Cream",
-        "canonical": "#FBEDE0",
+        "canonical": "#efe4db",
         "tonalRamp": [
           "#6E5E4C",
           "#93826C",
@@ -52,7 +52,7 @@
       "sage": {
         "role": "tertiary",
         "displayName": "Sage",
-        "canonical": "#7A9F7E",
+        "canonical": "#3f5526",
         "tonalRamp": [
           "#2F4633",
           "#3F5C44",
@@ -67,7 +67,7 @@
       "clay": {
         "role": "tertiary",
         "displayName": "Clay",
-        "canonical": "#D17561",
+        "canonical": "#71521a",
         "tonalRamp": [
           "#5A271D",
           "#7A3727",
@@ -82,7 +82,7 @@
       "destructive": {
         "role": "support",
         "displayName": "Destructive",
-        "canonical": "#B85A48",
+        "canonical": "#972b37",
         "tonalRamp": [
           "#4E2018",
           "#682B20",
@@ -97,7 +97,7 @@
       "cocoa-ink-3": {
         "role": "neutral",
         "displayName": "Cocoa Ink 3",
-        "canonical": "#82654F",
+        "canonical": "#635246",
         "note": "Darkened from #B89C8B (2.24:1 on cream, failed AA) to 4.66:1. This is the contrast floor, not a starting point for lightening back.",
         "tonalRamp": [
           "#2A1F16",
@@ -113,7 +113,7 @@
       "committed-cream": {
         "role": "neutral",
         "displayName": "Committed Cream",
-        "canonical": "#EFDDC4",
+        "canonical": "#e4dbd6",
         "note": "Brand-surface ground only (landing, sign-in, migrate, terms, privacy). App surfaces keep lamplit-cream.",
         "tonalRamp": [
           "#4A3E2C",
@@ -129,7 +129,7 @@
       "realtime-flash": {
         "role": "tertiary",
         "displayName": "Realtime Flash",
-        "canonical": "#FFFBE8",
+        "canonical": "#e3d0c6",
         "note": "The single-pulse ground behind a row the partner just wrote from another device. Never loops, never becomes ember.",
         "tonalRamp": [
           "#4A4528",
@@ -145,7 +145,7 @@
       "warning": {
         "role": "tertiary",
         "displayName": "Warning Amber",
-        "canonical": "#B45309",
+        "canonical": "#71521a",
         "note": "Paused and warning states, with a 12% tint for the paused pill. Separate from destructive so \"paused\" never reads as \"broken\".",
         "tonalRamp": [
           "#3A1A03",
@@ -192,17 +192,17 @@
     "shadows": [
       {
         "name": "thumb-lift",
-        "value": "0 1px 3px rgba(58,36,25,0.20)",
+        "value": "0 1px 3px rgba(46, 35, 25, .20)",
         "purpose": "The moving thumb of a switch reads as physical. The only lift on an interactive control."
       },
       {
         "name": "segment-thumb",
-        "value": "0 1px 3px rgba(31,27,22,0.10)",
+        "value": "0 1px 3px rgba(46, 35, 25, .10)",
         "purpose": "Quiet lift under the selected segment of a segmented toggle."
       },
       {
         "name": "focus-ring",
-        "value": "0 0 0 2px color-mix(in srgb, #E08856 55%, transparent)",
+        "value": "0 0 0 2px var(--focus-ring-color)",
         "purpose": "Keyboard focus on buttons, inputs, toggles. Soft ember; pointer clicks stay clean."
       }
     ],

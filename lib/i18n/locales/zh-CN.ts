@@ -998,6 +998,12 @@ export const zhCN: Translations = {
     quickAccessRow: '个人与账本设置',
     currency: '货币',
     sectionApp: '应用',
+    appearance: {
+      label: '外观',
+      light: '浅色',
+      dark: '深色',
+      system: '跟随系统',
+    },
     offlineBrowsing: '离线浏览',
     offlineHintOff: '在无网络时看不到历史记录。开启后，最近浏览过的页面会存在这台设备上。',
     offlineHintOn: '无网络时可查看最近一次连接时的记录。数据只存在这台设备；退出登录时会一并关闭并清除，重新登录后需要再开启一次。',

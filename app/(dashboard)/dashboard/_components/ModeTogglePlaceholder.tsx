@@ -51,7 +51,7 @@ export function ModeTogglePlaceholder({
             <span style={{
               width: 5, height: 5, borderRadius: '50%',
               background: isIncome ? P.ink : 'var(--ink)',
-              boxShadow: isIncome ? `0 0 4px ${P.glow}` : '0 0 4px rgba(31,27,22,0.3)',
+              boxShadow: isIncome ? `0 0 4px ${P.glow}` : '0 0 4px rgba(0,0,0,0.3)',
               flexShrink: 0,
               opacity: 0.8,
             }} />

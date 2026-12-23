@@ -126,8 +126,7 @@ function ProgressBar({
           {label}
         </span>
         <div
-          className="flex-1 h-2.5 rounded-full overflow-hidden"
-          style={{ background: 'rgba(58,36,25,0.08)' }}
+          className="flex-1 h-2.5 rounded-full overflow-hidden bg-ink/8"
         >
           {progress !== null && (
             <div
