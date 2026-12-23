@@ -6,7 +6,7 @@ interface Props {
 
 export function SplitGlyph({ kind, active, ratioA }: Props) {
   const fillMe = active ? 'var(--ink)' : 'var(--ink-3)'
-  const fillThem = active ? 'var(--accent)' : '#C7BFB3'
+  const fillThem = active ? 'var(--accent)' : 'var(--washi-rule)'
   let left: string
   if (kind === 'all_mine') left = '100%'
   else if (kind === 'all_theirs') left = '0%'

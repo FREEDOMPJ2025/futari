@@ -99,15 +99,15 @@ spacing:
   bottom-nav-offset: "112px"
 components:
   button-primary:
-    backgroundColor: "{colors.cocoa-ink}"
-    textColor: "{colors.surface-white}"
+    backgroundColor: "{colors.ember}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.bubble}"
     height: "{spacing.control-md}"
     padding: "0 20px"
     typography: "{typography.button}"
   button-accent:
     backgroundColor: "{colors.ember}"
-    textColor: "{colors.surface-white}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.bubble}"
     height: "{spacing.control-md}"
     padding: "0 20px"
@@ -128,21 +128,21 @@ components:
     typography: "{typography.button}"
   button-danger:
     backgroundColor: "{colors.destructive}"
-    textColor: "{colors.surface-white}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.bubble}"
     height: "{spacing.control-md}"
     padding: "0 20px"
     typography: "{typography.button}"
   button-disabled:
     backgroundColor: "{colors.cocoa-ink-3}"
-    textColor: "{colors.surface-white}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.bubble}"
     height: "{spacing.control-md}"
     padding: "0 20px"
     typography: "{typography.button}"
   chip-selected:
-    backgroundColor: "{colors.cocoa-ink}"
-    textColor: "{colors.surface-white}"
+    backgroundColor: "{colors.ember}"
+    textColor: "{colors.on-fill}"
     rounded: "{rounded.chip}"
     height: "{spacing.chip-h}"
     padding: "0 14px"
@@ -155,7 +155,7 @@ components:
     padding: "0 14px"
     typography: "{typography.label}"
   input:
-    backgroundColor: "{colors.surface-white}"
+    backgroundColor: "{colors.surface-warm}"
     textColor: "{colors.cocoa-ink}"
     rounded: "{rounded.bubble}"
     height: "{spacing.control-md}"
@@ -186,15 +186,15 @@ components:
 
 Futari is a ledger that behaves like a lamp left on for two people. The light is present and warm; it witnesses the day without glaring at it. Everything in this system serves that feeling: a daily accounting chore reframed as companionship (陪伴式記錄框架), where each record is a small point of warm light and the running story matters more than any single number. The palette is hearth-toned, the surfaces sit flat and quiet, and the type carries an editorial calm rather than dashboard urgency.
 
-The register is **product**: design serves the task. But the task is emotional, so restraint is the discipline, not coldness. Controls are confident and unhurried (refined and restrained), surfaces lean on hairlines and tonal warmth instead of drop shadows, and motion is a soft exhale, never a performance. Two gestures carry the system's signature. The first is the **dark-ink fill**: the primary commit button (記下 / 儲存 / 確認) is the firm anchor in a soft, cream-lit room. The second is the **realtime warm flash**: the pale-yellow pulse when the partner records something from somewhere else. One is the user acting; the other is being accompanied. Both earn their weight because everything around them is quiet.
+The register is **product**: design serves the task. But the task is emotional, so restraint is the discipline, not coldness. Controls are confident and unhurried (refined and restrained), surfaces lean on hairlines and tonal warmth instead of drop shadows, and motion is a soft exhale, never a performance. Two gestures carry the system's signature. The first is the **Birch Action fill**: the primary commit button (記下 / 儲存 / 確認) is the firm anchor on Ground. The second is the **realtime warm flash**: the muted warm pulse when the partner records something from somewhere else. One is the user acting; the other is being accompanied. Both earn their weight because everything around them is quiet.
 
-The system runs on two grounds, not one. App surfaces sit on Lamplit Cream (`--bg`); brand surfaces (landing, sign-in, migrate, use-case, features, terms, privacy) sit on the deepened Committed Cream (`--bg-committed`) and let Fraunces speak at full voice. It also ships inside iOS and Android WebView shells, so it deliberately suppresses browser-document behavior (overscroll bounce, tap-highlight flash, visible scrollbars) to stop the shell from feeling like a web page in a frame.
+The system runs on two grounds, not one. App surfaces sit on Ground (`--bg`); brand surfaces (landing, sign-in, migrate, use-case, features, terms, privacy) sit on Under (`--bg-committed`) and let Fraunces speak at full voice. It also ships inside iOS and Android WebView shells, so it deliberately suppresses browser-document behavior (overscroll bounce, tap-highlight flash, visible scrollbars) to stop the shell from feeling like a web page in a frame.
 
 This system explicitly rejects the things a money app reflexively becomes. No cold fintech gravitas (navy-and-gold, dense grids, "wealth management" weight). No hype-SaaS costume (purple gradients, decorative glass, big-number hero metrics, exclamation marks). No surveillance framing (the words 管理 / 追蹤 / 監控 are banned in copy, and nothing should feel audited). No gamified guilt (streaks, red budget alarms, "you overspent" verdicts). The warm-lamp identity exists precisely to escape the teal-and-white budgeting-app cliché, and that cliché is a gravity well, not a single mistake: it is where a screen lands when nobody decided otherwise.
 
 **Key Characteristics:**
-- Hearth-toned warm palette: lamplit cream ground, cocoa-ink text, a single ember accent.
-- Two grounds: app cream (`--bg`) for task surfaces, committed cream (`--bg-committed`) for brand surfaces.
+- Hearth-toned warm palette: Ground, Ink text, and a single Birch Action accent.
+- Two grounds: Ground (`--bg`) for task surfaces and Under (`--bg-committed`) for brand surfaces.
 - Flat by default: hairlines and tonal layers convey depth, not shadows.
 - Editorial serif (Fraunces) for voice; humanist CJK sans (Noto Sans TC) for the work.
 - Generous, friendly radii (10–20px) on a tight, calm, even-px type scale.
@@ -204,7 +204,7 @@ This system explicitly rejects the things a money app reflexively becomes. No co
 
 ## 2. Colors
 
-A warm domestic palette lit from one ember source, kept low-chroma so nothing shouts.
+A warm domestic palette with one Birch Action accent, kept low-chroma so nothing shouts.
 
 ### Primary
 - **Birch Action** (`--accent`): `#b74326` / `#b8775c`. Values are light / dark. Also `--accent-fill`, `--btn-primary-bg`, `--btn-accent-bg`, and `--toggle-active-bg`.
@@ -222,10 +222,10 @@ A warm domestic palette lit from one ember source, kept low-chroma so nothing sh
 ### Tertiary
 - **Income** (`--credit`): `#3f5526` / `#9dc7a4`. Also `--credit-text` and `--saving`. `--saving-soft` mixes 12% saving color into the sheet.
 - **Expense** (`--expense`): `#4b4d63` / `#a3a5bf`.
-- **Owed** (`--debit`): `#71521a` / `#e6bb84`. `--debit-quiet` and `--debit-text` mix owed with 28% and 40% ink respectively.
+- **Owed** (`--debit`): `#71521a` / `#e6bb84`. `--debit-quiet` mixes 72% Owed with 28% Ink.
 - **Balance** (`--balance`): `#25494d` / `#bee2e2`.
 - **Warning** (`--warning`): `#71521a` / `#e6bb84`. Uses owed. `--warning-soft` is a 12% tint.
-- **Alert** (`--destructive`): `#972b37` / `#fba5a5`. `--destructive-soft` is a 25% tint. `--debit-soft` is a 10% alert tint.
+- **Alert** (`--destructive`): `#972b37` / `#fba5a5`. `--destructive-soft` is a 25% tint. `--debit-soft` is a 10% Alert tint. `--debit-text` mixes 60% Alert with 40% Ink.
 - **Realtime Flash** (`--realtime-flash`): `#e3d0c6` / `#412921`. 16% glow over ground.
 
 ### Neutral
@@ -243,15 +243,15 @@ Per愛物-type identity colors, each muted and emotive, with a tint derived via 
 
 ### Named Rules
 
-**The One Ember Rule.** Ember (#E08856) is the only accent, and it stays rare: the FAB, a primary CTA, an on-state. If two embers compete on one screen, one of them is wrong. Its scarcity is what makes it feel warm.
+**The One Ember Rule.** Birch Action (`--accent`, `#b74326` / `#b8775c`) is reserved for a single accent moment such as the FAB, a primary CTA, or an on-state. Its scarcity is what makes it feel warm.
 
-**The Pure-Black-and-White Ban.** Never `#000` or `#fff` as a brand surface. Text is Cocoa Ink (#3A2419); grounds are warm cream. Surface White (#FFFFFF) is permitted only for cards and sheets that need to lift off the cream, never as the page ground. The one sanctioned white is `--on-fill`, the shared foreground for text on ink / ember / destructive fills. **One exception: the Sign in with Apple button** (`app/[locale]/sign-in/SignInButton.tsx`) is pure `#000` / `#fff` because Apple's HIG allows only black, white, or white-with-outline for that button, never a brand color. It is not a violation; do not "fix" it to Cocoa Ink. That file is a native-contract surface, so a change ships straight to every installed shell and only surfaces at the next App Store review.
+**The Pure-Black-and-White Ban.** Never `#000` or `#fff` as a brand surface. Use Ink (`--ink`, `#2e2319` / `#f7e9e6`) for text and Ground or Under for the page. Sheet (`--surface`, `#f4e8e6` / `#2d1714`) lifts cards and sheets off Ground. Use `--on-fill` for text on Ink, Birch Action, and Alert fills. **One exception: the Sign in with Apple button** (`app/[locale]/sign-in/SignInButton.tsx`) is pure `#000` / `#fff` because Apple's HIG allows only black, white, or white-with-outline for that button, never a brand color. Use the Apple colors for that button. That file is a native-contract surface, so a change ships straight to every installed shell and only surfaces at the next App Store review.
 
-**The Quiet-Money Rule.** Sage means in, Clay means out. They never escalate to alarm-red or success-green. Money here is reported, not judged.
+**The Quiet-Money Rule.** Olive is for Income, ochre for Owed, and slate for Expense. Keep each in its own role without escalating to alarm red or success green. Red is reserved for Alert. Money here is reported, not judged.
 
 **The Two-Grounds Rule.** `--bg` is where the couple works; `--bg-committed` is where the product speaks. Brand surfaces take the committed ground and the serif; app surfaces take the app ground and the sans. (§3 names a handful of first-run/connectivity screens — `/setup`, `/onboarding`, `/invite`, `/offline` — that keep the serif while staying on `--bg`; that is a §3 typography exception, not a second ground.) Never mix: a landing section on `--bg` looks unfinished, and a dashboard on `--bg-committed` looks like a marketing page wearing app chrome.
 
-**The Derived-Contrast Rule.** When a warm hue must carry text or sit under text, it gets a cocoa-ink-mixed companion rather than an opacity reduction. `--debit-quiet`, `--debit-text`, `--credit-text`, `--accent-fill` and `--accent-text` exist for exactly this. Never solve a contrast failure by lightening the background or reaching for a new hue.
+**The Derived-Contrast Rule.** When a warm hue must carry text or sit under text, it gets a companion mixed with Ink rather than an opacity reduction. `--debit-quiet`, `--debit-text`, `--credit-text`, `--accent-fill` and `--accent-text` exist for exactly this. Never solve a contrast failure by lightening the background or reaching for a new hue.
 
 ## 3. Typography
 
@@ -333,7 +333,7 @@ The system text size reaches the app two ways, and only one of them is a variabl
 
 ## 4. Elevation
 
-This system is **flat by default**. Depth comes from tonal layering (frame sand → cream ground → warm/white surface → hairline divider), not from drop shadows. There are no ambient card shadows; a card lifts by being Surface White on Lamplit Cream with a hairline, not by casting.
+This system is **flat by default**. Depth comes from tonal layering (Desktop Frame → Ground → Sheet or Sheet 2 → hairline divider), not from drop shadows. There are no ambient card shadows; a card lifts by being Sheet on Ground with a hairline, not by casting.
 
 What the system does have instead of shadows is an explicit **stacking order**, expressed as named `z-*` utilities so nothing reaches for an arbitrary `z-[999]`:
 
@@ -351,22 +351,22 @@ Because the app runs inside iOS and Android WebViews, elevation also means respe
 ### Shadow Vocabulary (two small tiers)
 
 **Functional micro-shadows** (tokens in `app/globals.css`):
-- **Thumb lift** (`--switch-thumb-shadow`, `0 1px 3px rgba(58,36,25,0.20)`): Only on the moving thumb of a switch, so the moving piece reads as physical.
-- **Segment thumb** (`--toggle-segment-thumb-shadow`, `0 1px 3px rgba(31,27,22,0.10)`): The selected segment's quiet lift.
-- **Focus ring** (`--toggle-focus-ring`, `0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent)`; `oik-focus-ring`, `.oik-btn`, and `.oik-input-wrapper` draw the same ring from `--focus-ring-color`): Keyboard focus on buttons, inputs, toggles. Soft ember, and pointer clicks stay clean because every rule uses `:focus-visible`, not `:focus`.
+- **Thumb lift** (`--switch-thumb-shadow`, light `0 1px 3px rgba(46, 35, 25, .20)` / dark `0 1px 3px rgba(247, 233, 230, .20)`): Only on the moving thumb of a switch, so the moving piece reads as physical.
+- **Segment thumb** (`--toggle-segment-thumb-shadow`, light `0 1px 3px rgba(46, 35, 25, .10)` / dark `0 1px 3px rgba(247, 233, 230, .10)`): The selected segment's quiet lift.
+- **Focus ring** (`--toggle-focus-ring`, `0 0 0 2px var(--focus-ring-color)`; `oik-focus-ring`, `.oik-btn`, and `.oik-input-wrapper` draw the same ring from `--focus-ring-color`): Keyboard focus on buttons, inputs, toggles. Pointer clicks stay clean because every rule uses `:focus-visible`, not `:focus`.
 
 **Off-plane elevation** (inline literals, not yet tokens; one value per role, so reuse it rather than adding another):
-- **Sheet top edge** (`0 -10px 40px rgba(0,0,0,0.18)`): the `SheetFrame` default, repeated by sheets and floating cards that render their own frame. The income sheets use the same shape in cocoa (`rgba(58,36,25,0.18)`).
-- **Modal** (`0 20px 60px rgba(31,27,22,0.18)`): `ConfirmModal` and the insurance renew dialog.
+- **Sheet top edge** (`0 -10px 40px rgba(0,0,0,0.18)`): the `SheetFrame` default, repeated by sheets and floating cards that render their own frame.
+- **Modal** (`0 20px 60px rgba(0,0,0,0.18)`): `ConfirmModal` and the insurance renew dialog.
 - **Popover / autocomplete**: `MonthSwitcher`, `AssetSwitcher`, and `DescriptionAutocomplete` each carry a different value today. Three values for one role is drift; a new popover picks one of these, not a fourth.
 - **Toast** (`shadow-lg`): `PartnerActivityToast`.
-- **FAB** (`0 8px 22px rgba(31,27,22,0.28), 0 0 0 5px var(--surface)`): the bottom-nav FAB; the second layer is a surface-colored ring, not extra depth.
+- **FAB** (`0 8px 22px rgba(0,0,0,0.28), 0 0 0 5px var(--surface)`): the bottom-nav FAB; the second layer is a surface-colored ring, not extra depth.
 
 Zero-blur `0 0 0 Npx` values (selected swatch rings, the avatar ring, an inset 1px hairline) are borders drawn with `box-shadow`, not elevation. Judge them as borders. Turning the off-plane values into named tokens is worthwhile and still needs sign-off under the Existing-Token-First Rule.
 
 ### Named Rules
 
-**The Flat-By-Default Rule.** Surfaces are flat at rest. A shadow is allowed in exactly two cases: one of the three functional micro-shadows, or an element that has physically left the page plane (a sheet, modal, popover or autocomplete, toast, fixed floating card, or the FAB), using the value listed above for that role. Anything that scrolls in normal flow with its neighbours (a card, a list row, an in-sheet CTA, an inline button) gets no shadow; separate it with a hairline or a tonal step. An earlier version of this rule said the three micro-shadows were the only box-shadows in the system. Shipped code never matched that (#1157), and a test that flags every sheet gets ignored, which is how decorative shadows slipped in beside the legitimate ones. That is also what the failure looks like: a soft ember or cocoa glow under an in-flow button reads as polish in review, passes every check, and nudges the screen toward the hype-SaaS costume without anyone deciding it should.
+**The Flat-By-Default Rule.** Surfaces are flat at rest. A shadow is allowed in exactly two cases: one of the three functional micro-shadows, or an element that has physically left the page plane (a sheet, modal, popover or autocomplete, toast, fixed floating card, or the FAB), using the value listed above for that role. Anything that scrolls in normal flow with its neighbours (a card, a list row, an in-sheet CTA, an inline button) gets no shadow; separate it with a hairline or a tonal step. An earlier version of this rule said the three micro-shadows were the only box-shadows in the system. Shipped code never matched that (#1157), and a test that flags every sheet gets ignored, which is how decorative shadows slipped in beside the legitimate ones. That is also what the failure looks like: an action-colored or Ink glow under an in-flow button reads as polish in review, passes every check, and nudges the screen toward the hype-SaaS costume without anyone deciding it should.
 
 **The Named-Layer Rule.** Every stacking decision uses a `z-*` utility from the scale above. An arbitrary `z-[N]` in new code means either the layer already exists under a name, or a new layer needs sign-off. There is no third case.
 
@@ -379,49 +379,49 @@ The vocabulary is deliberately tiny. `components/ui/` holds five primitives: `Bu
 ### Buttons
 - **Shape:** Friendly rounded (`--radius-bubble`, 14px). Heights via control tokens: sm 36px, md 44px, lg 52px. Font weight 500, label truncates rather than wraps.
 - **Height by role (#1250):** the full-width commit button that closes a sheet or ends a standalone flow (sheet footer 記下, setup / invite / sign-in, leave-ledger, remove-partner, log out, delete account, public-page CTAs) is **48px, Tailwind-native `h-12`**. That is the primary-button default in shipped code, about 30 sites. `--control-md` (44px) is the `Button` primitive's `md`, used for inline and secondary buttons and for every text input. `--control-lg` (52px) is reserved for the hero CTA. An earlier token comment called 44px the "primary button default". Shipped code never matched it, and the failure looks like this: a reviewer "corrects" a 48px commit button down to `h-11`, and that one screen's anchor comes out 4px shorter than every other flow's. Don't shrink the `h-12` sites to match the token.
-- **Primary:** Cocoa Ink fill (#3A2419) with `--on-fill` text. The firm commit anchor (記下 / 儲存 / 繼續 / 確認).
-- **Accent:** Ember Fill (`--accent-fill`) with `--on-fill` text. The rare ember commit (empty-state "add first record", invite, monthly-review entry). Subject to the One Ember Rule. Flat: no drop shadow; the fill carries it.
-- **Secondary:** Surface White with Cocoa Ink text and a Cocoa Ink 3 (#82654F) hairline border. The calm alternative (取消 / 輔助).
-- **Ghost:** Transparent with Cocoa Ink 2 (#7A5848) text, no border.
-- **Danger:** Destructive fill (#B85A48) with white text (離開帳本 / 刪除). Distinct from Clay debit so "leaving" never reads as "an expense."
-- **Disabled:** Cocoa Ink 3 fill at opacity 0.50. Never a grey from outside the palette.
-- **States:** `transition-opacity 150ms`. Focus shows the 2px ember ring via `.oik-btn:focus-visible`.
+- **Primary:** Birch Action fill (`--btn-primary-bg: var(--accent-fill)`) with `--on-fill` text. The firm commit anchor (記下 / 儲存 / 繼續 / 確認).
+- **Accent:** Birch Action fill (`--accent-fill`) with `--on-fill` text. The accent action (empty-state "add first record", invite, monthly-review entry). Subject to the One Ember Rule. Flat: no drop shadow; the fill carries it.
+- **Secondary:** Sheet (`--surface`) with Ink text and a Rule border (`--btn-secondary-border`). The calm alternative (取消 / 輔助).
+- **Ghost:** Transparent with Quiet Ink (`--ink-2`) text, no border.
+- **Danger:** Alert fill (`--destructive`) with `--on-fill` text (離開帳本 / 刪除).
+- **Disabled:** Quiet Ink fill (`--ink-3`) at opacity 0.50. Never a grey from outside the palette.
+- **States:** `transition-opacity 150ms`. Focus shows the 2px Focus ring via `.oik-btn:focus-visible`.
 
 ### Chips / Toggles
-- **`SegmentedToggle`** (`components/ui/SegmentedToggle.tsx`): the shared primitive for every pill toggle (mode toggle, balance-view, payer/split L3 filters). Presentational and selection-agnostic, so single-select and the dual-select (≥1) member toggles share one surface without sharing one selection rule. `size` `sm` (28px, dense rows) / `md` (32px, mode toggle); per-segment `fillColor` override (member `--ink`/`--accent`, income mint); `.oik-segment` focus ring; `--toggle-*` tokens throughout. Action toggles (`SettleButton`) and the +/− collapse (`ToggleButton`) stay separate by intent.
-- **Selected:** Cocoa Ink fill, `--on-fill` text. **Unselected:** Surface White, Cocoa Ink 2 text, hairline border. Compact at 34px tall (`h-chip`), `--radius-chip` (10px).
-- **Segmented selector:** A track at `rgba(58,36,25,0.05)` with a Surface White thumb (one of the three functional micro-shadows).
-- **Switch (settings):** iOS-style, 44×26px with a 22px thumb. Ember "on", hairline "off", white thumb with the thumb-lift shadow. Track and thumb colors live in `.oik-switch` CSS rather than inline style, so Tailwind preflight's `button { background-color: transparent }` cannot override them; `data-state` swaps the fill without a React re-mount.
+- **`SegmentedToggle`** (`components/ui/SegmentedToggle.tsx`): the shared primitive for every pill toggle (mode toggle, balance-view, payer/split L3 filters). Presentational and selection-agnostic, so single-select and the dual-select (≥1) member toggles share one surface without sharing one selection rule. `size` `sm` (28px, dense rows) / `md` (32px, mode toggle); per-segment `fillColor` override (member `--ink`/`--accent`, Income tint (`--saving-soft`)); `.oik-segment` focus ring; `--toggle-*` tokens throughout. Action toggles (`SettleButton`) and the +/− collapse (`ToggleButton`) stay separate by intent.
+- **Selected:** Birch Action fill (`--toggle-active-bg`) and `--on-fill` text. **Unselected:** Sheet, Quiet Ink text, and a hairline border. Compact at 34px tall (`h-chip`), `--radius-chip` (10px).
+- **Segmented selector:** A `--toggle-segment-track` track with a Sheet thumb (one of the three functional micro-shadows).
+- **Switch (settings):** iOS-style, 44×26px with a 22px thumb. Birch Action "on", Rule "off", and an `--on-fill` thumb with the thumb-lift shadow. Track and thumb colors live in `.oik-switch` CSS rather than inline style, so Tailwind preflight's `button { background-color: transparent }` cannot override them; `data-state` swaps the fill without a React re-mount.
 
 ### Cards / Containers
 - **Corner style:** `--radius-card` (20px) for primary surfaces; `--radius-tile` (18px) for tiles and previews.
-- **Background:** Surface White or Surface Warm on the Lamplit Cream ground.
+- **Background:** Sheet or Sheet 2 on Ground.
 - **Shadow strategy:** None. See Elevation; separation is a hairline and a tonal step.
 - **Internal padding:** Sheets use `--sheet-x` 20px, top 16px, bottom 24px. Vary padding for rhythm; do not pad everything identically.
 - **Dividers:** `oik-hairline`, a 1px rule inset by `--sheet-x` on both sides. Prefer it to wrapping two pieces of content in separate containers.
 
 ### Inputs / Fields
-- **Style:** `--input-bg` (Surface White, kept as its own token so inputs can be themed independently), Cocoa Ink text, `--radius-bubble` (14px), 44px tall.
-- **Focus:** The `.oik-input-wrapper` shows the 2px ember ring on `:focus-within`. No glow, no border-color flip.
-- **Error:** `--debit-text` on a `--debit-soft` tint. Never an alarm red, never an exclamation mark.
+- **Style:** `--input-bg` (Sheet 2, with a separate alias for independent theming), Ink text, `--radius-bubble` (14px), 44px tall.
+- **Focus:** The `.oik-input-wrapper` shows the 2px Focus ring on `:focus-within`. No glow, no border-color flip.
+- **Error:** Alert text (`--debit-text`) on a `--debit-soft` tint. Skip exclamation marks.
 - **Keyboard:** Inside the native shells the software keyboard covers content without warning and `100vh` overreports. Forms and sheets must stay usable and scrollable with the keyboard open.
-- **`TextInput`** (`components/ui/TextInput.tsx`) is that style as a primitive: `--input-bg`, hairline border, `--radius-bubble`, `--control-md` (44px), 16px Cocoa Ink text, ember ring via `.oik-input-wrapper`. Optional `leftAddon` / `rightAddon` for a unit or counter, `error` for the destructive border. Every native attribute and `ref` lands on the `<input>`, so label association behaves exactly as on a bare field. Don't reach for it when the control is not a text field (`range`, `file`, `checkbox`) or when the input *is* the display — the amount fields (`AmountInput`, `SettlementForm`) are typographic objects that happen to accept typing, and boxing them would turn the record's headline into a form row.
+- **`TextInput`** (`components/ui/TextInput.tsx`) is that style as a primitive: `--input-bg`, hairline border, `--radius-bubble`, `--control-md` (44px), 16px Ink text, Focus ring via `.oik-input-wrapper`. Optional `leftAddon` / `rightAddon` for a unit or counter, `error` for the destructive border. Every native attribute and `ref` lands on the `<input>`, so label association behaves exactly as on a bare field. Don't reach for it when the control is not a text field (`range`, `file`, `checkbox`) or when the input *is* the display — the amount fields (`AmountInput`, `SettlementForm`) are typographic objects that happen to accept typing, and boxing them would turn the record's headline into a form row.
 - **`TextArea`** (`components/ui/TextArea.tsx`) is the same field in its multi-line shape, on the same tokens: `--input-bg`, hairline border, `--radius-bubble`, minimum `--control-md`, 16px text, the same `:focus-within` ring, and `resize-y` so a long note can be opened up. Height comes from `rows`. It carries no label of its own — pass `id` with an external `<label htmlFor>`. Don't use it inside a container that already has its own border (a bordered card), where a second box reads as a nested frame rather than a field; there, a borderless textarea on the card ground is correct.
 
 ### Navigation
-- **Bottom nav + FAB** (mobile shell): a fixed band at `z-nav` (80–89), 78px tall. The FAB is the one ember element, the round invitation to record. Scroll containers reserve `--bottom-nav-offset` (112px) so the last row never hides behind the FAB. Both must clear the bottom safe-area inset.
+- **Bottom nav + FAB** (mobile shell): a fixed band at `z-nav` (80–89), 78px tall. The FAB is a Birch Action element, the round invitation to record. Scroll containers reserve `--bottom-nav-offset` (112px) so the last row never hides behind the FAB. Both must clear the bottom safe-area inset.
 - **Document behavior is suppressed on purpose.** `overscroll-behavior: none` blocks Android Chrome pull-to-refresh and edge bounce; `-webkit-tap-highlight-color: transparent` kills the grey tap flash; scrollbars are hidden. The shell is a fixed app surface, not a scrolling document. Do not reintroduce these behaviors, and do not go the other way by simulating native choreography (spring page pushes, interactive swipe-back) to disguise the WebView.
 
 ### Signature: The Amount Hero
-Large `tnum` numerics (44–56px) for the dashboard balance and entry amount. This is the deliberate exception to the system's restraint: the number gets to be big because, in this moment, the number is the point. Pair it with quiet labels, never with a supporting grid of stats (that is the hero-metric cliché this system bans). When the figure is a debt owed, it uses `--debit-quiet`, not full Clay.
+Large `tnum` numerics (44–56px) for the dashboard balance and entry amount. This is the deliberate exception to the system's restraint: the number gets to be big because, in this moment, the number is the point. Pair it with quiet labels, never with a supporting grid of stats (that is the hero-metric cliché this system bans). When the figure is a debt owed, it uses `--debit-quiet`, the softened Owed color.
 
 ### Signature: The Realtime Flash
-The second signature, and the only place the system animates something the user did not do. When the partner writes from another device, the arriving row pulses once from Realtime Flash (#FFFBE8) to transparent over 1s ease-out (`.rt-flash`); a removed row collapses via `.rt-fading` (opacity and max-height, 0.5s ease-out); and a `partner-toast` fades and slides 8px in, holds, and fades out across a 3s lifetime with `cubic-bezier` ease-out.
+The second signature, and the only place the system animates something the user did not do. When the partner writes from another device, the arriving row pulses once from Realtime Flash (`--realtime-flash`, `#e3d0c6` / `#412921`) to transparent over 1s ease-out (`.rt-flash`); a removed row collapses via `.rt-fading` (opacity and max-height, 0.5s ease-out); and a `partner-toast` fades and slides 8px in, holds, and fades out across a 3s lifetime with `cubic-bezier` ease-out.
 
-This is 陪伴 made literal: the other person is not here, but they just moved. It earns signature status for the same reason the ember does, by being rare. Rules:
+This is 陪伴 made literal: the other person is not here, but they just moved. It earns signature status for the same reason Birch Action does, by being rare. Rules:
 
 - **One flash per arrival.** Never loop, never repeat, never stack flashes when several rows arrive together.
-- **Warm, not alert.** The flash color is a pale warm yellow that reads as a lamp flickering, not a notification badge. It never becomes ember, sage, or clay.
+- **Warm, not alert.** The flash uses a muted warm tint that reads as a lamp flickering.
 - **Under one second, then gone.** It must be finished before the user can react to it. If a user has time to look at the flash, it is too slow.
 - **Never for the user's own writes.** The user already knows what they did; flashing it back is a machine congratulating them.
 - **Never a count.** No "3 new records" badge, no unread state, no tally. It is a presence signal, not an inbox.
@@ -443,22 +443,22 @@ The mark is a lantern (提燈), drawn once in `components/FutariMark.tsx`. Every
 Each Don't carries a one-sentence audit test. Run the test on the screen; if it fails, the Don't applies.
 
 ### Do:
-- **Do** keep Ember (#E08856) rare: one accent moment per screen (the One Ember Rule).
-- **Do** separate surfaces with hairlines (rgba(58,36,25,0.10)) and tonal steps (sand → cream → warm → white), not shadows. Reach for `oik-hairline` before reaching for a container.
+- **Do** keep Birch Action (`--accent`) to one accent moment per screen (the One Ember Rule).
+- **Do** separate surfaces with hairlines (`--hairline`) and tonal steps (Desktop Frame → Ground → Sheet → Sheet 2), not shadows. Reach for `oik-hairline` before reaching for a container.
 - **Do** set brand-surface headings in Fraunces 500 on `--bg-committed`; set the working ledger in Noto Sans TC on `--bg`.
-- **Do** use the dark Cocoa Ink fill for the primary commit, so the one firm action is unmistakable.
+- **Do** use the Birch Action fill (`--btn-primary-bg`) for the primary commit, so the one firm action is unmistakable.
 - **Do** give amounts room to be big with `tnum`, paired with a quiet label.
 - **Do** give every new animation a `prefers-reduced-motion: reduce` branch, matching `.partner-toast` and `.about-article`.
 - **Do** keep transitions near 150ms and ease-out (the about fade-up uses `cubic-bezier(0.22, 1, 0.36, 1)`).
-- **Do** pair the Sage/Clay credit-debit distinction with a non-color cue (sign, label, icon) for color-blind legibility.
-- **Do** solve a warm-hue contrast failure with a cocoa-ink-mixed companion (`--debit-text`, `--debit-quiet`, `--credit-text`, `--accent-fill`, `--accent-text`), never by lightening the ground.
+- **Do** pair the Income, Expense, and Owed distinctions with a non-color cue (sign, label, icon) for color-blind legibility.
+- **Do** solve a warm-hue contrast failure with a companion mixed with Ink (`--debit-text`, `--debit-quiet`, `--credit-text`, `--accent-fill`, `--accent-text`), never by lightening the ground.
 - **Do** treat both partners as equals, and treat solo mode as a complete state rather than a half-finished setup.
 - **Do** clear `env(safe-area-inset-*)` on every fixed or sticky element, and verify it in the native shell rather than the browser.
 - **Do** reach for an existing token first: `text-*` for type, Tailwind spacing utilities plus `--sheet-*` for padding, `--radius-*` for corners, `--color-*` / `var(--ink*)` for color, `z-*` for stacking.
 - **Do** keep every font size even-px, mapped to a `text-*` class (The Even-Px Rule).
 
 ### Don't:
-- **Don't** use `#000` or `#fff` as a brand surface; text is Cocoa Ink, grounds are warm cream. *Test: search the diff for `#fff`, `#ffffff`, `white`, and `black`; every hit that is not `--on-fill` on a filled control, or the Sign in with Apple button, is wrong.*
+- **Don't** use pure black or white as a brand surface. Use Ink for text and Ground or Under for the page. *Test: verify that brand surfaces use the ground tokens and filled controls use `--on-fill`. The Sign in with Apple button follows Apple’s palette.*
 - **Don't** ship cold fintech (navy-and-gold, dense data grids, "wealth management" gravitas). *Test: if the screen would look at home with a stock-ticker strip added to it, it is too institutional.*
 - **Don't** ship hype-SaaS costume: purple gradients, decorative glassmorphism, gradient text, or the big-number hero-metric dashboard template. *Test: if there is more than one big number on the screen, none of them is the moment.*
 - **Don't** let the screen drift back to the generic budgeting app. *Test: screenshot it and desaturate to greyscale; if you can still count discrete rectangular blocks, there are too many containers, and the hairline should be doing that work.*
@@ -472,7 +472,7 @@ Each Don't carries a one-sentence audit test. Run the test on the screen; if it 
 - **Don't** put token-covered values in inline `style={{ … }}`; static `fontSize` / `padding` / `margin` / `borderRadius` / `z-index` / color go in utility classes. *Test: grep the diff for `style={{`; every surviving hit must be a genuinely computed value.*
 - **Don't** invent a new font size, spacing step, radius, z-layer, token, or `components/ui/` primitive on your own. *Test: if the change adds a line to `:root` or a file to `components/ui/`, stop and ask first.* (The rule stands as written. `TextArea` was added through it, not around it: asked in #1194, approved 2026-09-15.)
 - **Don't** ask for weight 600 on text; no 600 face is loaded and bold synthesis is off, so `font-semibold` renders identically to `font-medium`. Amounts are the one exception, and only on an element that carries `font-numeric` itself. *Test: run `tests/font-weight-loaded.test.ts`; it names any 600 that isn't on a `font-numeric` element.*
-- **Don't** add a partial dark palette, ad-hoc `dark:` variants, or a theme toggle. *Test: grep for `dark:` and `prefers-color-scheme`; Futari is light-only until the night-lamp direction is scoped and approved.*
+- **Don't** add ad-hoc dark palette overrides. *Test: verify that color callsites use the shared theme tokens in both appearances.*
 - **Don't** position anything interactive against a viewport edge without a safe-area allowance. *Test: open the screen in the iOS shell on a notched device and try to reach every control, especially the escape route on a destructive-confirmation screen.*
 - **Don't** simulate native choreography (spring page pushes, interactive swipe-back, rubber-band overscroll) to disguise the WebView. *Test: if an animation exists to make the web feel native rather than to convey state, cut it.*
 - **Don't** fall into the teal-and-white budgeting-app aesthetic; the warm lamp exists to escape it. *Test: if the palette would survive being swapped for teal-and-white without the screen looking wrong, the warmth is not doing any work.*

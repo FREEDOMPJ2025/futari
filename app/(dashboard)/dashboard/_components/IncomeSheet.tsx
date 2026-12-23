@@ -29,7 +29,7 @@ import { isActionError, unwrapAction } from '@/lib/action-errors'
 
 // ─── Inline sub-components ──────────────────────────────────────────────────
 
-function PolicyIcon({ color = '#3F6A56' }: { color?: string }) {
+function PolicyIcon({ color = 'var(--credit-text)' }: { color?: string }) {
   return (
     <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
       <path d="M11 2l7 3v5.5c0 4-3 7.5-7 9.5-4-2-7-5.5-7-9.5V5l7-3z" stroke={color} strokeWidth="1.4" strokeLinejoin="round" />

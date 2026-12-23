@@ -118,6 +118,7 @@ describe.each([['light', light], ['dark', dark]] as const)('%s palette', (name, 
   })
 
   it('keeps tinted feedback and pending text legible (#1197, #1864)', () => {
+    expect(tokens['--debit-text']).toBe('color-mix(in srgb, var(--destructive) 60%, var(--ink))')
     for (const ground of mainGrounds) {
       check('--debit-text', '--debit-soft', 4.5, ground)
       check('--warning', '--warning-soft', 4.5, ground)
@@ -128,6 +129,14 @@ describe.each([['light', light], ['dark', dark]] as const)('%s palette', (name, 
     const hover = luminance(blend(resolve(tokens, '--ink').rgb, surface, 0.03))
     const quiet = luminance(resolve(tokens, '--ink-3').rgb)
     expect((Math.max(hover, quiet) + 0.05) / (Math.min(hover, quiet) + 0.05)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('keeps review badges and income controls legible (#1993)', () => {
+    check('--expense', 'color-mix(in srgb, var(--expense) 12%, transparent)', 4.5, '--surface')
+    check('--credit-text', '--saving-soft', 4.5)
+    check('--ink', '--saving-soft', 4.5)
+    check('--on-fill', '--credit-text', 4.5)
+    check('--credit-text', 'color-mix(in srgb, var(--washi-glow) 33%, transparent)', 4.5, '--bg')
   })
 
   it('reports the semantic contrast matrix', () => {

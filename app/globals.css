@@ -58,9 +58,9 @@
      ink so the debtor figure reads as calm earth, not alarm-red.
      Witnessing tone (hero debtor framing); pairs with --credit for direction. */
   --debit-quiet: color-mix(in srgb, var(--debit) 72%, var(--ink));
-  /* Alert-text companion to --debit-soft: owed shifted toward ink so any alert
+  /* Alert-text companion to --debit-soft: destructive shifted toward ink so any alert
      body that sits on --debit-soft stays AA in both themes. */
-  --debit-text: color-mix(in srgb, var(--debit) 60%, var(--ink));
+  --debit-text: color-mix(in srgb, var(--destructive) 60%, var(--ink));
   --destructive: var(--washi-alert);  /* destructive actions (logout, delete) */
   --destructive-soft: rgba(151, 43, 55, .25);  /* outline / hairline variant */
   --warning: var(--washi-owed);  /* paused / warning states */

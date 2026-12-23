@@ -42,7 +42,7 @@ export function ModeTogglePlaceholder({
             <span style={{
               width: 6, height: 6, borderRadius: '50%',
               background: P.ink,
-              boxShadow: `0 0 6px ${P.ink}aa`,
+              boxShadow: `0 0 6px color-mix(in srgb, ${P.ink} 67%, transparent)`,
               flexShrink: 0,
             }} />
           )}

@@ -6,156 +6,156 @@
     "colorMeta": {
       "ember": {
         "role": "primary",
-        "displayName": "Ember",
+        "displayName": "Birch Action",
         "canonical": "#b74326",
         "tonalRamp": [
-          "#5C2E14",
-          "#7E3F1C",
-          "#A85428",
-          "#C66B38",
-          "#E08856",
-          "#EBA277",
-          "#F3C2A3",
-          "#FBE3D2"
+          "oklch(0.35677988 0.15637010 35.062572)",
+          "oklch(0.44138424 0.15637010 35.062572)",
+          "#b74326",
+          "oklch(0.62298017 0.15637010 35.062572)",
+          "oklch(0.70968309 0.15637010 35.062572)",
+          "oklch(0.77372148 0.15637010 35.062572)",
+          "oklch(0.84975651 0.15637010 35.062572)",
+          "oklch(0.93082225 0.15637010 35.062572)"
         ]
       },
       "cocoa-ink": {
         "role": "secondary",
-        "displayName": "Cocoa Ink",
+        "displayName": "Ink",
         "canonical": "#2e2319",
         "tonalRamp": [
-          "#1F130C",
-          "#2C1B11",
-          "#3A2419",
-          "#553828",
-          "#74503B",
-          "#9A7560",
-          "#C2A491",
-          "#E7D6C9"
+          "oklch(0.20051752 0.02435099 63.751680)",
+          "oklch(0.24128841 0.02435099 63.751680)",
+          "#2e2319",
+          "oklch(0.37028852 0.02435099 63.751680)",
+          "oklch(0.46514727 0.02435099 63.751680)",
+          "oklch(0.59337799 0.02435099 63.751680)",
+          "oklch(0.74026117 0.02435099 63.751680)",
+          "oklch(0.88636316 0.02435099 63.751680)"
         ]
       },
       "lamplit-cream": {
         "role": "neutral",
-        "displayName": "Lamplit Cream",
+        "displayName": "Ground",
         "canonical": "#efe4db",
         "tonalRamp": [
-          "#6E5E4C",
-          "#93826C",
-          "#B8A78E",
-          "#D8C9B2",
-          "#EBDDC8",
-          "#F4E9D9",
-          "#FBEDE0",
-          "#FFF7EE"
+          "oklch(0.49239074 0.01707111 61.947263)",
+          "oklch(0.61602173 0.01707111 61.947263)",
+          "oklch(0.73629898 0.01707111 61.947263)",
+          "oklch(0.84210059 0.01707111 61.947263)",
+          "oklch(0.90320955 0.01707111 61.947263)",
+          "#efe4db",
+          "oklch(0.95366350 0.01707111 61.947263)",
+          "oklch(0.97988602 0.01707111 61.947263)"
         ]
       },
       "sage": {
         "role": "tertiary",
-        "displayName": "Sage",
+        "displayName": "Income",
         "canonical": "#3f5526",
         "tonalRamp": [
-          "#2F4633",
-          "#3F5C44",
-          "#527456",
-          "#66896A",
-          "#7A9F7E",
-          "#99B79C",
-          "#BCD0BE",
-          "#DFEAE0"
+          "oklch(0.36897809 0.07615601 129.856358)",
+          "#3f5526",
+          "oklch(0.52411869 0.07615601 129.856358)",
+          "oklch(0.59468790 0.07615601 129.856358)",
+          "oklch(0.66568706 0.07615601 129.856358)",
+          "oklch(0.74937689 0.07615601 129.856358)",
+          "oklch(0.83746047 0.07615601 129.856358)",
+          "oklch(0.92596580 0.07615601 129.856358)"
         ]
       },
       "clay": {
         "role": "tertiary",
-        "displayName": "Clay",
+        "displayName": "Owed",
         "canonical": "#71521a",
         "tonalRamp": [
-          "#5A271D",
-          "#7A3727",
-          "#9D4A36",
-          "#BB5C47",
-          "#D17561",
-          "#DD9384",
-          "#E9B6AC",
-          "#F4DAD3"
+          "oklch(0.34219252 0.08219176 78.510325)",
+          "#71521a",
+          "oklch(0.51023384 0.08219176 78.510325)",
+          "oklch(0.58542750 0.08219176 78.510325)",
+          "oklch(0.66033993 0.08219176 78.510325)",
+          "oklch(0.73362476 0.08219176 78.510325)",
+          "oklch(0.81955929 0.08219176 78.510325)",
+          "oklch(0.90780997 0.08219176 78.510325)"
         ]
       },
       "destructive": {
         "role": "support",
-        "displayName": "Destructive",
+        "displayName": "Alert",
         "canonical": "#972b37",
         "tonalRamp": [
-          "#4E2018",
-          "#682B20",
-          "#8A3A2C",
-          "#A24839",
-          "#B85A48",
-          "#CB7C6D",
-          "#DCA499",
-          "#EECCC4"
+          "oklch(0.30866749 0.14280434 18.716580)",
+          "oklch(0.37288074 0.14280434 18.716580)",
+          "#972b37",
+          "oklch(0.51524608 0.14280434 18.716580)",
+          "oklch(0.57815761 0.14280434 18.716580)",
+          "oklch(0.66690716 0.14280434 18.716580)",
+          "oklch(0.76824525 0.14280434 18.716580)",
+          "oklch(0.87184442 0.14280434 18.716580)"
         ]
       },
       "cocoa-ink-3": {
         "role": "neutral",
-        "displayName": "Cocoa Ink 3",
+        "displayName": "Quiet Ink",
         "canonical": "#635246",
-        "note": "Darkened from #B89C8B (2.24:1 on cream, failed AA) to 4.66:1. This is the contrast floor, not a starting point for lightening back.",
+        "note": "Quiet Ink (--ink-3 and --ink-2) measures 5.94:1 in light and 8.98:1 in dark on Ground. On Under it measures 5.45:1 in light and 9.21:1 in dark.",
         "tonalRamp": [
-          "#2A1F16",
-          "#3F2F22",
-          "#56402F",
-          "#6C513E",
-          "#82654F",
-          "#A08471",
-          "#C2AA9B",
-          "#E3D6CB"
+          "oklch(0.24966700 0.02959720 57.096556)",
+          "oklch(0.31960420 0.02959720 57.096556)",
+          "oklch(0.39083258 0.02959720 57.096556)",
+          "#635246",
+          "oklch(0.52994673 0.02959720 57.096556)",
+          "oklch(0.63430729 0.02959720 57.096556)",
+          "oklch(0.75474350 0.02959720 57.096556)",
+          "oklch(0.88354263 0.02959720 57.096556)"
         ]
       },
       "committed-cream": {
         "role": "neutral",
-        "displayName": "Committed Cream",
+        "displayName": "Under",
         "canonical": "#e4dbd6",
-        "note": "Brand-surface ground only (landing, sign-in, migrate, terms, privacy). App surfaces keep lamplit-cream.",
+        "note": "Under (--bg-committed) is the brand ground for landing, sign-in, migrate, terms, and privacy. App surfaces use Ground (--bg).",
         "tonalRamp": [
-          "#4A3E2C",
-          "#6B5A41",
-          "#8E7A5B",
-          "#B29B78",
-          "#D0BC9C",
-          "#EFDDC4",
-          "#F5E9D8",
-          "#FAF3E9"
+          "oklch(0.37125446 0.01203238 51.305972)",
+          "oklch(0.47764950 0.01203238 51.305972)",
+          "oklch(0.59006003 0.01203238 51.305972)",
+          "oklch(0.70100020 0.01203238 51.305972)",
+          "oklch(0.80384174 0.01203238 51.305972)",
+          "#e4dbd6",
+          "oklch(0.93896388 0.01203238 51.305972)",
+          "oklch(0.96686169 0.01203238 51.305972)"
         ]
       },
       "realtime-flash": {
         "role": "tertiary",
         "displayName": "Realtime Flash",
         "canonical": "#e3d0c6",
-        "note": "The single-pulse ground behind a row the partner just wrote from another device. Never loops, never becomes ember.",
+        "note": "The single-pulse tint (--realtime-flash) behind a row the partner just wrote from another device. One pulse per arrival.",
         "tonalRamp": [
-          "#4A4528",
-          "#6B653A",
-          "#8E884F",
-          "#B2AB68",
-          "#D0C98A",
-          "#E8E2B4",
-          "#F7F2D6",
-          "#FFFBE8"
+          "oklch(0.38756272 0.02531038 49.712155)",
+          "oklch(0.50163499 0.02531038 49.712155)",
+          "oklch(0.61858271 0.02531038 49.712155)",
+          "oklch(0.73173746 0.02531038 49.712155)",
+          "oklch(0.82677172 0.02531038 49.712155)",
+          "#e3d0c6",
+          "oklch(0.95774474 0.02531038 49.712155)",
+          "oklch(0.98611693 0.02531038 49.712155)"
         ]
       },
       "warning": {
         "role": "tertiary",
-        "displayName": "Warning Amber",
+        "displayName": "Warning",
         "canonical": "#71521a",
-        "note": "Paused and warning states, with a 12% tint for the paused pill. Separate from destructive so \"paused\" never reads as \"broken\".",
+        "note": "Warning uses Owed (--warning) for paused and warning states. The paused pill uses the 12% --warning-soft tint. Red is reserved for Alert.",
         "tonalRamp": [
-          "#3A1A03",
-          "#532705",
-          "#6F3506",
-          "#914407",
-          "#B45309",
-          "#D4771F",
-          "#E5A05C",
-          "#F2CCA0"
+          "oklch(0.25946342 0.08219176 78.510325)",
+          "oklch(0.32750481 0.08219176 78.510325)",
+          "oklch(0.39863587 0.08219176 78.510325)",
+          "#71521a",
+          "oklch(0.55528311 0.08219176 78.510325)",
+          "oklch(0.65997511 0.08219176 78.510325)",
+          "oklch(0.75922315 0.08219176 78.510325)",
+          "oklch(0.86722737 0.08219176 78.510325)"
         ]
       }
     },
@@ -203,7 +203,7 @@
       {
         "name": "focus-ring",
         "value": "0 0 0 2px var(--focus-ring-color)",
-        "purpose": "Keyboard focus on buttons, inputs, toggles. Soft ember; pointer clicks stay clean."
+        "purpose": "Keyboard focus on buttons, inputs, and toggles."
       }
     ],
     "motion": [
@@ -225,7 +225,7 @@
       {
         "name": "realtime-flash",
         "value": "1s ease-out",
-        "purpose": "Single warm-yellow pulse behind a row the partner just wrote. One flash per arrival, never for the user own writes, never a count. Reduced-motion branch MISSING."
+        "purpose": "Single warm pulse behind a row the partner just wrote. One flash per arrival, never for the user own writes, never a count. Reduced-motion branch MISSING."
       },
       {
         "name": "realtime-fade-out",
@@ -301,81 +301,81 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The firm commit anchor (記下 / 儲存 / 確認). Dark cocoa-ink fill in a soft, cream-lit room.",
+      "description": "The firm commit anchor (記下 / 儲存 / 確認) uses Birch Action fill on Ground.",
       "html": "<button class=\"ds-btn-primary\">記下</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: var(--control-md, 44px); padding: 0 20px; background: var(--btn-primary-bg, #3A2419); color: var(--btn-primary-text, #fff); border: none; border-radius: var(--radius-bubble, 14px); font-weight: 500; font-size: 16px; cursor: pointer; transition: opacity 150ms ease; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, rgba(224,136,86,0.55)); } .ds-btn-primary:disabled { opacity: 0.5; cursor: default; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: var(--control-md, 44px); padding: 0 20px; background: var(--btn-primary-bg, #b74326); color: var(--btn-primary-text, #fffada); border: none; border-radius: var(--radius-bubble, 14px); font-weight: 500; font-size: 16px; cursor: pointer; transition: opacity 150ms ease; } .ds-btn-primary:hover { opacity: 0.9; } .ds-btn-primary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, #240300); } .ds-btn-primary:disabled { opacity: 0.5; cursor: default; }"
     },
     {
       "name": "Secondary Button",
       "kind": "button",
       "refersTo": "button-secondary",
-      "description": "The calm alternative (取消 / 輔助): white surface with a cocoa hairline border.",
+      "description": "The calm alternative (取消 / 輔助) uses Sheet, Ink text, and a Rule border.",
       "html": "<button class=\"ds-btn-secondary\">取消</button>",
-      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: var(--control-md, 44px); padding: 0 20px; background: var(--surface, #fff); color: var(--ink, #3A2419); border: 1px solid var(--ink-3, #B89C8B); border-radius: var(--radius-bubble, 14px); font-weight: 500; font-size: 16px; cursor: pointer; transition: opacity 150ms ease; } .ds-btn-secondary:hover { opacity: 0.85; } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, rgba(224,136,86,0.55)); }"
+      "css": ".ds-btn-secondary { display: inline-flex; align-items: center; justify-content: center; height: var(--control-md, 44px); padding: 0 20px; background: var(--surface, #f4e8e6); color: var(--ink, #2e2319); border: 1px solid var(--btn-secondary-border, #877167); border-radius: var(--radius-bubble, 14px); font-weight: 500; font-size: 16px; cursor: pointer; transition: opacity 150ms ease; } .ds-btn-secondary:hover { opacity: 0.85; } .ds-btn-secondary:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, #240300); }"
     },
     {
       "name": "Danger Button",
       "kind": "button",
       "refersTo": "button-danger",
-      "description": "Destructive actions (離開帳本 / 刪除). Deeper red than Clay debit so leaving never reads as an expense.",
+      "description": "Destructive actions (離開帳本 / 刪除) use Alert fill and --on-fill text.",
       "html": "<button class=\"ds-btn-danger\">離開帳本</button>",
-      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; height: var(--control-md, 44px); padding: 0 20px; background: var(--btn-destructive-bg, #B85A48); color: #fff; border: none; border-radius: var(--radius-bubble, 14px); font-weight: 500; font-size: 16px; cursor: pointer; transition: opacity 150ms ease; } .ds-btn-danger:hover { opacity: 0.9; } .ds-btn-danger:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, rgba(224,136,86,0.55)); }"
+      "css": ".ds-btn-danger { display: inline-flex; align-items: center; justify-content: center; height: var(--control-md, 44px); padding: 0 20px; background: var(--destructive, #972b37); color: var(--on-fill, #fffada); border: none; border-radius: var(--radius-bubble, 14px); font-weight: 500; font-size: 16px; cursor: pointer; transition: opacity 150ms ease; } .ds-btn-danger:hover { opacity: 0.9; } .ds-btn-danger:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, #240300); }"
     },
     {
       "name": "Filter Chip (selected)",
       "kind": "chip",
       "refersTo": "chip-selected",
-      "description": "Selected filter pill: cocoa-ink fill, white text, compact 34px.",
+      "description": "Selected filter pill with Birch Action fill and --on-fill text, compact 34px.",
       "html": "<button class=\"ds-chip ds-chip-selected\">只看我付的</button>",
-      "css": ".ds-chip { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--radius-chip, 10px); font-size: 13px; font-weight: 500; cursor: pointer; transition: 150ms ease; } .ds-chip-selected { background: var(--toggle-active-bg, #3A2419); color: var(--on-fill, #fff); border: 1px solid transparent; } .ds-chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, rgba(224,136,86,0.55)); }"
+      "css": ".ds-chip { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--radius-chip, 10px); font-size: 13px; font-weight: 500; cursor: pointer; transition: 150ms ease; } .ds-chip-selected { background: var(--toggle-active-bg, #b74326); color: var(--on-fill, #fffada); border: 1px solid transparent; } .ds-chip:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, #240300); }"
     },
     {
       "name": "Filter Chip (unselected)",
       "kind": "chip",
       "refersTo": "chip-unselected",
-      "description": "Unselected filter pill: white surface, cocoa-2 text, hairline border.",
+      "description": "Unselected filter pill with Sheet, Quiet Ink text, and a hairline border.",
       "html": "<button class=\"ds-chip ds-chip-unselected\">全部</button>",
-      "css": ".ds-chip-unselected { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--radius-chip, 10px); font-size: 13px; font-weight: 500; background: var(--surface, #fff); color: var(--ink-2, #7A5848); border: 1px solid var(--hairline, rgba(58,36,25,0.10)); cursor: pointer; transition: 150ms ease; } .ds-chip-unselected:hover { color: var(--ink, #3A2419); }"
+      "css": ".ds-chip-unselected { display: inline-flex; align-items: center; height: 34px; padding: 0 14px; border-radius: var(--radius-chip, 10px); font-size: 13px; font-weight: 500; background: var(--surface, #f4e8e6); color: var(--ink-2, #635246); border: 1px solid var(--hairline, rgba(46,35,25,0.10)); cursor: pointer; transition: 150ms ease; } .ds-chip-unselected:hover { color: var(--ink, #2e2319); }"
     },
     {
       "name": "Segmented Toggle",
       "kind": "custom",
       "refersTo": "segmented-toggle",
-      "description": "Shared pill-toggle primitive (components/ui/SegmentedToggle.tsx): one ink-filled segment, one transparent, on a surface track. Presentational; selection model stays with the caller.",
+      "description": "Shared pill-toggle primitive (components/ui/SegmentedToggle.tsx) with one Birch Action segment and one transparent segment on a Sheet track. The caller owns selection.",
       "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"view\"><button class=\"ds-seg-item ds-seg-on\" aria-pressed=\"true\">已結清</button><button class=\"ds-seg-item\" aria-pressed=\"false\">含待定</button></div>",
-      "css": ".ds-seg { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9999px; background: var(--toggle-inactive-bg, #fff); border: 1px solid var(--hairline, rgba(58,36,25,0.10)); } .ds-seg-item { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 10px; border: none; border-radius: 9999px; font-size: 12px; font-weight: 500; background: transparent; color: var(--toggle-inactive-text, #7A5848); cursor: pointer; transition: background 150ms ease, color 150ms ease; } .ds-seg-on { background: var(--toggle-active-bg, #3A2419); color: var(--toggle-active-text, #fff); } .ds-seg-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, rgba(224,136,86,0.55)); }"
+      "css": ".ds-seg { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border-radius: 9999px; background: var(--toggle-inactive-bg, #f4e8e6); border: 1px solid var(--hairline, rgba(46,35,25,0.10)); } .ds-seg-item { display: inline-flex; align-items: center; justify-content: center; height: 28px; padding: 0 10px; border: none; border-radius: 9999px; font-size: 12px; font-weight: 500; background: transparent; color: var(--toggle-inactive-text, #635246); cursor: pointer; transition: background 150ms ease, color 150ms ease; } .ds-seg-on { background: var(--toggle-active-bg, #b74326); color: var(--toggle-active-text, #fffada); } .ds-seg-item:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, #240300); }"
     },
     {
       "name": "Text Input",
       "kind": "input",
       "refersTo": "input",
-      "description": "Warm white field, friendly 14px radius, ember focus ring on the wrapper.",
+      "description": "Sheet 2 field with a 14px radius and the Focus ring on the wrapper.",
       "html": "<span class=\"ds-input-wrap\"><input class=\"ds-input\" placeholder=\"金額\" /></span>",
-      "css": ".ds-input-wrap { display: inline-flex; width: 100%; border-radius: var(--radius-bubble, 14px); } .ds-input-wrap:focus-within { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, rgba(224,136,86,0.55)); } .ds-input { width: 100%; height: var(--control-md, 44px); padding: 0 14px; background: var(--input-bg, #fff); color: var(--ink, #3A2419); border: 1px solid var(--hairline, rgba(58,36,25,0.10)); border-radius: var(--radius-bubble, 14px); font-size: 15px; outline: none; } .ds-input::placeholder { color: var(--ink-3, #B89C8B); }"
+      "css": ".ds-input-wrap { display: inline-flex; width: 100%; border-radius: var(--radius-bubble, 14px); } .ds-input-wrap:focus-within { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, #240300); } .ds-input { width: 100%; height: var(--control-md, 44px); padding: 0 14px; background: var(--input-bg, #f5eaea); color: var(--ink, #2e2319); border: 1px solid var(--hairline, rgba(46,35,25,0.10)); border-radius: var(--radius-bubble, 14px); font-size: 15px; outline: none; } .ds-input::placeholder { color: var(--ink-3, #635246); }"
     },
     {
       "name": "Card",
       "kind": "card",
       "refersTo": "card",
-      "description": "Primary surface: white on cream, 20px radius, hairline instead of shadow. Flat by default.",
+      "description": "Primary surface with Sheet on Ground, a 20px radius, and a hairline. Flat by default.",
       "html": "<div class=\"ds-card\"><div class=\"ds-card-label\">本月結餘</div><div class=\"ds-card-amount\">12,480</div></div>",
-      "css": ".ds-card { background: var(--surface, #fff); color: var(--ink, #3A2419); border: 1px solid var(--hairline, rgba(58,36,25,0.10)); border-radius: var(--radius-card, 20px); padding: 20px; } .ds-card-label { font-size: 13px; font-weight: 500; color: var(--ink-2, #7A5848); } .ds-card-amount { margin-top: 6px; font-family: -apple-system, 'SF Pro Display', system-ui; font-size: 44px; font-weight: 500; line-height: 1; font-feature-settings: 'tnum'; }"
+      "css": ".ds-card { background: var(--surface, #f4e8e6); color: var(--ink, #2e2319); border: 1px solid var(--hairline, rgba(46,35,25,0.10)); border-radius: var(--radius-card, 20px); padding: 20px; } .ds-card-label { font-size: 13px; font-weight: 500; color: var(--ink-2, #635246); } .ds-card-amount { margin-top: 6px; font-family: -apple-system, 'SF Pro Display', system-ui; font-size: 44px; font-weight: 500; line-height: 1; font-feature-settings: 'tnum'; }"
     },
     {
       "name": "Switch",
       "kind": "custom",
       "refersTo": "switch",
-      "description": "iOS-style settings toggle: ember on, hairline off, white thumb with the only physical lift in the system.",
+      "description": "iOS-style settings toggle with Birch Action on, Rule off, and an --on-fill thumb with the thumb-lift shadow.",
       "html": "<button class=\"ds-switch\" data-state=\"on\" aria-pressed=\"true\"><span class=\"ds-switch-thumb\"></span></button>",
-      "css": ".ds-switch { position: relative; width: 48px; height: 28px; border-radius: 9999px; border: none; padding: 0; cursor: pointer; background: var(--switch-off-bg, rgba(58,36,25,0.10)); transition: background 150ms ease; } .ds-switch[data-state=\"on\"] { background: var(--switch-on-bg, #E08856); } .ds-switch-thumb { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 9999px; background: var(--surface, #fff); box-shadow: 0 1px 3px rgba(58,36,25,0.20); transition: transform 150ms ease; } .ds-switch[data-state=\"on\"] .ds-switch-thumb { transform: translateX(20px); } .ds-switch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, rgba(224,136,86,0.55)); }"
+      "css": ".ds-switch { position: relative; width: 48px; height: 28px; border-radius: 9999px; border: none; padding: 0; cursor: pointer; background: var(--switch-off-bg, #877167); transition: background 150ms ease; } .ds-switch[data-state=\"on\"] { background: var(--switch-on-bg, #b74326); } .ds-switch-thumb { position: absolute; top: 2px; left: 2px; width: 24px; height: 24px; border-radius: 9999px; background: var(--switch-thumb-bg, #fffada); box-shadow: var(--switch-thumb-shadow, 0 1px 3px rgba(46,35,25,0.20)); transition: transform 150ms ease; } .ds-switch[data-state=\"on\"] .ds-switch-thumb { transform: translateX(20px); } .ds-switch:focus-visible { outline: none; box-shadow: 0 0 0 2px var(--focus-ring-color, #240300); }"
     },
     {
       "name": "FAB (record)",
       "kind": "button",
       "refersTo": "fab",
-      "description": "The single ember moment in the shell: the round invitation to record. The One Ember Rule lives here.",
+      "description": "The round invitation to record uses Birch Action and a Sheet ring. The One Ember Rule lives here.",
       "html": "<button class=\"ds-fab\" aria-label=\"記一筆\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\"><line x1=\"12\" y1=\"5\" x2=\"12\" y2=\"19\"/><line x1=\"5\" y1=\"12\" x2=\"19\" y2=\"12\"/></svg></button>",
-      "css": ".ds-fab { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 9999px; border: none; background: var(--accent, #E08856); color: var(--on-fill, #fff); box-shadow: 0 0 0 5px rgba(224,136,86,0.18); cursor: pointer; transition: transform 150ms ease; } .ds-fab:hover { transform: translateY(-2px); } .ds-fab:focus-visible { outline: none; box-shadow: 0 0 0 5px rgba(224,136,86,0.18), 0 0 0 7px var(--focus-ring-color, rgba(224,136,86,0.55)); }"
+      "css": ".ds-fab { display: inline-flex; align-items: center; justify-content: center; width: 60px; height: 60px; border-radius: 9999px; border: none; background: var(--accent-fill, #b74326); color: var(--on-fill, #fffada); box-shadow: 0 0 0 5px var(--surface, #f4e8e6); cursor: pointer; transition: transform 150ms ease; } .ds-fab:hover { transform: translateY(-2px); } .ds-fab:focus-visible { outline: none; box-shadow: 0 0 0 5px var(--surface, #f4e8e6), 0 0 0 7px var(--focus-ring-color, #240300); }"
     },
     {
       "name": "Realtime Flash Row",
@@ -383,15 +383,15 @@
       "refersTo": null,
       "description": "A ledger row as it arrives from the partner device: one warm pulse, under a second, then gone.",
       "html": "<div class=\"ds-rt-row\"><span class=\"ds-rt-label\">午餐</span><span class=\"ds-rt-amount\">320</span></div>",
-      "css": ".ds-rt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: transparent; color: var(--ink, #3A2419); font-family: var(--font-sans, sans-serif); border-radius: 14px; animation: ds-rt-flash 1s ease-out; } .ds-rt-label { font-size: 16px; font-weight: 400; } .ds-rt-amount { font-family: -apple-system, \"SF Pro Display\", system-ui; font-size: 16px; font-weight: 500; font-feature-settings: \"tnum\"; color: var(--debit, #D17561); } @keyframes ds-rt-flash { 0% { background: var(--realtime-flash, #FFFBE8); } 100% { background: transparent; } } @media (prefers-reduced-motion: reduce) { .ds-rt-row { animation: none; } }"
+      "css": ".ds-rt-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 20px; background: transparent; color: var(--ink, #2e2319); font-family: var(--font-sans, sans-serif); border-radius: 14px; animation: ds-rt-flash 1s ease-out; } .ds-rt-label { font-size: 16px; font-weight: 400; } .ds-rt-amount { font-family: -apple-system, \"SF Pro Display\", system-ui; font-size: 16px; font-weight: 500; font-feature-settings: \"tnum\"; color: var(--expense, #4b4d63); } @keyframes ds-rt-flash { 0% { background: var(--realtime-flash, #e3d0c6); } 100% { background: transparent; } } @media (prefers-reduced-motion: reduce) { .ds-rt-row { animation: none; } }"
     }
   ],
   "narrative": {
     "northStar": "The Warm Lamp",
-    "overview": "Futari is a ledger that behaves like a lamp left on for two people. The light is present and warm; it witnesses the day without glaring at it. Each record is a small point of warm light, and the running story matters more than any single number. The palette is hearth-toned, the surfaces sit flat and quiet, and the type carries an editorial calm rather than dashboard urgency.\n\nThe register is product: design serves the task. But the task is emotional, so restraint is the discipline, not coldness. Two gestures carry the signature. The dark-ink fill is the user acting: the primary commit button is the firm anchor in a soft, cream-lit room. The realtime warm flash is being accompanied: a pale-yellow pulse when the partner records from somewhere else. Both earn their weight because everything around them is quiet.\n\nThe system runs on two grounds. App surfaces sit on Lamplit Cream; brand surfaces sit on the deepened Committed Cream and let Fraunces speak at full voice. It also ships inside iOS and Android WebView shells, so it suppresses browser-document behavior (overscroll bounce, tap-highlight flash, visible scrollbars) rather than letting the shell feel like a web page in a frame. It explicitly rejects cold fintech gravitas, hype-SaaS costume, surveillance framing, and gamified guilt. The teal-and-white budgeting-app cliche is a gravity well, not a single mistake: it is where a screen lands when nobody decided otherwise.",
+    "overview": "Futari is a ledger that behaves like a lamp left on for two people. The light is present and warm; it witnesses the day without glaring at it. Each record is a small point of warm light, and the running story matters more than any single number. The palette is hearth-toned, the surfaces sit flat and quiet, and the type carries an editorial calm rather than dashboard urgency.\n\nThe register is product: design serves the task. But the task is emotional, so restraint is the discipline, not coldness. Two gestures carry the signature. The Birch Action fill is the user acting: the primary commit button is the firm anchor on Ground. The realtime warm flash is being accompanied: a muted warm pulse when the partner records from somewhere else. Both earn their weight because everything around them is quiet.\n\nThe system runs on two grounds. App surfaces sit on Ground (--bg); brand surfaces sit on Under (--bg-committed) and let Fraunces speak at full voice. It also ships inside iOS and Android WebView shells, so it suppresses browser-document behavior (overscroll bounce, tap-highlight flash, visible scrollbars) rather than letting the shell feel like a web page in a frame. It explicitly rejects cold fintech gravitas, hype-SaaS costume, surveillance framing, and gamified guilt. The teal-and-white budgeting-app cliche is a gravity well, not a single mistake: it is where a screen lands when nobody decided otherwise.",
     "keyCharacteristics": [
-      "Hearth-toned warm palette: lamplit cream ground, cocoa-ink text, a single ember accent.",
-      "Two grounds: app cream for task surfaces, committed cream for brand surfaces.",
+      "Hearth-toned palette with Ground, Ink text, and a single Birch Action accent.",
+      "Ground (--bg) for task surfaces and Under (--bg-committed) for brand surfaces.",
       "Flat by default: hairlines and tonal layers convey depth, not shadows.",
       "Editorial serif (Fraunces) for voice; humanist CJK sans (Noto Sans TC) for the work.",
       "Generous, friendly radii (10-20px) on a tight, calm, even-px type scale.",
@@ -403,17 +403,17 @@
       {
         "name": "The One Ember Rule",
         "section": "colors",
-        "body": "Ember (#E08856) is the only accent, and it stays rare: the FAB, a primary CTA, an on-state. If two embers compete on one screen, one of them is wrong."
+        "body": "Birch Action (--accent, #b74326 in light and #b8775c in dark) is reserved for a single accent moment such as the FAB, a primary CTA, or an on-state."
       },
       {
         "name": "The Pure-Black-and-White Ban",
         "section": "colors",
-        "body": "Never #000 or #fff as a brand surface. Text is Cocoa Ink; grounds are warm cream. Surface White is permitted only for cards and sheets. The one sanctioned white is --on-fill, the shared foreground for text on filled controls."
+        "body": "Use Ink for text, Ground or Under for the page, and Sheet for cards and sheets. Filled controls use --on-fill. The Sign in with Apple button follows Apple’s palette."
       },
       {
         "name": "The Quiet-Money Rule",
         "section": "colors",
-        "body": "Sage means in, Clay means out. They never escalate to alarm-red or success-green. Money here is reported, not judged."
+        "body": "Olive is for Income, ochre for Owed, and slate for Expense. Keep each in its own role without escalating to alarm red or success green. Red is reserved for Alert. Money here is reported, not judged."
       },
       {
         "name": "The Two-Grounds Rule",
@@ -423,7 +423,7 @@
       {
         "name": "The Derived-Contrast Rule",
         "section": "colors",
-        "body": "When a warm hue must carry text or sit under text, it gets a cocoa-ink-mixed companion (--debit-quiet, --debit-text) rather than an opacity reduction. Never solve a contrast failure by lightening the background."
+        "body": "When a warm hue carries text, mix it with Ink as needed for contrast. --debit-quiet mixes Owed with Ink and --debit-text mixes Alert with Ink."
       },
       {
         "name": "The Serif-Speaks Rule",
@@ -462,22 +462,22 @@
       }
     ],
     "dos": [
-      "Do keep Ember (#E08856) rare: one accent moment per screen.",
-      "Do separate surfaces with hairlines and tonal steps (sand to cream to warm to white), not shadows. Reach for oik-hairline before reaching for a container.",
+      "Do keep Birch Action (--accent) to one accent moment per screen.",
+      "Do separate surfaces with --hairline and tonal steps from Desktop Frame to Ground, Sheet, and Sheet 2. Reach for oik-hairline before reaching for a container.",
       "Do set brand-surface headings in Fraunces 500 on --bg-committed; set the working ledger in Noto Sans TC on --bg.",
-      "Do use the dark Cocoa Ink fill for the primary commit, so the one firm action is unmistakable.",
+      "Do use Birch Action (--btn-primary-bg) to anchor the primary commit.",
       "Do give amounts room to be big with tnum, paired with a quiet label.",
       "Do give every new animation a prefers-reduced-motion branch. Three existing animations (rt-flash, rt-fading, animate-blink) still lack one.",
       "Do keep transitions near 150ms and ease-out.",
-      "Do pair the Sage/Clay credit-debit distinction with a non-color cue for color-blind legibility.",
-      "Do solve a warm-hue contrast failure with a cocoa-ink-mixed companion, never by lightening the ground.",
+      "Do pair the Income, Expense, and Owed distinctions with a non-color cue for color-blind legibility.",
+      "Do solve a warm-hue contrast failure with a companion mixed with Ink.",
       "Do treat both partners as equals, and treat solo mode as a complete state rather than a half-finished setup.",
       "Do clear env(safe-area-inset-*) on every fixed or sticky element, and verify it in the native shell.",
       "Do reach for an existing token first, including z-* for stacking.",
       "Do keep every font size even-px, mapped to a text-* class."
     ],
     "donts": [
-      "Don’t use #000 or #fff as a brand surface. Test: every #fff hit that is not --on-fill on a filled control is wrong.",
+      "Don’t use pure black or white as a brand surface. Test: verify that brand surfaces use the ground tokens and filled controls use --on-fill. The Sign in with Apple button follows Apple’s palette.",
       "Don’t ship cold fintech (navy-and-gold, dense data grids, wealth-management gravitas). Test: if the screen would look at home with a stock-ticker strip added, it is too institutional.",
       "Don’t ship hype-SaaS costume: purple gradients, decorative glassmorphism, gradient text, or the big-number hero-metric template. Test: if there is more than one big number, none of them is the moment.",
       "Don’t let the screen drift back to the generic budgeting app. Test: desaturate a screenshot to greyscale; if you can still count discrete rectangular blocks, there are too many containers.",
@@ -491,7 +491,7 @@
       "Don’t put token-covered values in inline style. Test: every surviving style={{ hit must be a genuinely computed value.",
       "Don’t invent a new font size, spacing step, radius, z-layer, token, or components/ui primitive. Test: if the change adds a line to :root or a file to components/ui/, stop and ask.",
       "Don’t use font-semibold expecting visible weight change; weight 600 is not loaded.",
-      "Don’t add a partial dark palette, ad-hoc dark: variants, or a theme toggle. Futari is light-only until the night-lamp direction is scoped and approved.",
+      "Don’t add ad-hoc dark palette overrides. Test: verify that color callsites use the shared theme tokens in both appearances.",
       "Don’t position anything interactive against a viewport edge without a safe-area allowance. Test: try to reach every control in the iOS shell on a notched device, especially the escape route on a destructive-confirmation screen.",
       "Don’t simulate native choreography to disguise the WebView. Test: if an animation exists to make the web feel native rather than to convey state, cut it.",
       "Don’t fall into the teal-and-white budgeting-app aesthetic. Test: if the palette would survive being swapped for teal-and-white without the screen looking wrong, the warmth is not doing any work."

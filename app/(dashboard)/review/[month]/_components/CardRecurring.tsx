@@ -11,8 +11,7 @@ export function CardRecurring({ snapshot }: { snapshot: ClientReviewSnapshot }) 
   const tr = t.monthlyReview
   const events = snapshot.recurringEvents
 
-  // Off-palette color with no token; tracked in #1179, kept as-is to avoid a visual change.
-  const tint = '#E2E0F0'
+  const tint = 'var(--saving-soft)'
 
   return (
     <CardShell title={tr.card3Title} tint={tint}>
@@ -35,8 +34,10 @@ export function CardRecurring({ snapshot }: { snapshot: ClientReviewSnapshot }) 
                   <span
                     className="inline-block text-xs font-medium px-1.5 py-0.5 rounded"
                     style={{
-                      background: ev.direction === 'income' ? '#D7E5DC' : '#F7D8DD',
-                      color: ev.direction === 'income' ? '#3F6A56' : '#8A3F50',
+                      background: ev.direction === 'income'
+                        ? 'var(--saving-soft)'
+                        : 'color-mix(in srgb, var(--expense) 12%, transparent)',
+                      color: ev.direction === 'income' ? 'var(--credit-text)' : 'var(--expense)',
                     }}
                   >
                     {ev.direction === 'income' ? tr.incomeLabel : tr.expenseLabel}

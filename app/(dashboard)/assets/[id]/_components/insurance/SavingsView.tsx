@@ -522,7 +522,7 @@ function RecurringRulesSection({
         {rules.length === 0 ? (
           <div
             className="rounded-2xl px-4 py-5 flex flex-col items-center text-center"
-            style={{ background: P.tint, border: `1px solid ${P.ink}20` }}
+            style={{ background: P.tint, border: `1px solid color-mix(in srgb, ${P.ink} 13%, transparent)` }}
           >
             <p className="text-sm leading-normal mb-3" style={{ color: P.ink }}>
               {translations.recurringEmptyHint}

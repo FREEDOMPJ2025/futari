@@ -61,13 +61,13 @@ function CarListMark({ swatch, size = 40 }: { swatch: string; size?: number }) {
         width: size,
         height: size,
         background: swatch,
-        boxShadow: 'inset 0 0 0 1px rgba(58,36,25,0.10)',
+        boxShadow: 'inset 0 0 0 1px rgba(46,35,25,0.10)',
       }}
     >
       <AssetIcon
         type="car"
         size={Math.round(size * 0.5)}
-        color={dark ? '#FFF6EC' : '#3A2419'}
+        color={dark ? '#f7e9e6' : '#2e2319'}
       />
     </div>
   )

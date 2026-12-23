@@ -351,7 +351,7 @@ export function RecurringRuleSheet(props: Props) {
             aria-hidden="true"
             style={{
               position: 'absolute', top: 0, left: 0, right: 0, height: 80,
-              background: `radial-gradient(120% 80% at 50% 0%, ${P.glow}26 0%, transparent 70%)`,
+              background: `radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, ${P.glow} 15%, transparent) 0%, transparent 70%)`,
               opacity: 0.7,
               pointerEvents: 'none',
             }}
