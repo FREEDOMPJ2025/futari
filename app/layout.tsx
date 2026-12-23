@@ -74,10 +74,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg?v=a3', type: 'image/svg+xml' },
+      { url: '/favicon.ico?v=a3', sizes: 'any' },
     ],
-    apple: '/icons/apple-touch-icon.png',
+    apple: '/icons/apple-touch-icon.png?v=a3',
   },
 }
 
