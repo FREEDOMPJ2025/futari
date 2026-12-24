@@ -21,7 +21,7 @@ import { join, relative } from 'node:path'
  * `@font-face` files, then walks `app/**`, `components/**`, `lib/**` for
  * every weight request and asserts each one is in the loaded set.
  *
- * The one exception: `--font-numeric` (`-apple-system, 'SF Pro Display',
+ * The component-level exception: `--font-numeric` (`-apple-system, 'SF Pro Display',
  * system-ui`) is a *system* family, and the system family does ship a real
  * 600. Amounts are the app's loudest element and they are set in it, so they
  * are allowed 600 (#1167 decision, 2026-09-15). The exception is granted
@@ -29,6 +29,8 @@ import { join, relative } from 'node:path'
  * when the element's own `style={{ … }}` object or `className` names
  * `font-numeric`. Inheriting it from an ancestor does not qualify — the test
  * cannot follow that, and neither can a reader skimming the component.
+ *
+ * The landing Hero stylesheet has a separate path-scoped system font exception.
  *
  * Why that narrowness matters: the failure it prevents is silent in both
  * directions. Put 600 on CJK text and the glyphs quietly fall back to the 500
@@ -75,6 +77,16 @@ function loadedWeights(cssPath: string): Set<number> {
 const NOTO_WEIGHTS = loadedWeights('app/fonts/noto-sans-tc.css')
 const FRAUNCES_WEIGHTS = loadedWeights('app/fonts/fraunces.css')
 
+const LANDING_HERO_CSS = 'app/[locale]/_landing/landing-hero.css'
+// PR #1992, approved by Ray on 2026-12-24. The Hero uses system-ui,
+// "PingFang TC", "Microsoft JhengHei", sans-serif and a Songti-based serif stack.
+// The approved system weights are 650, 700, and 760.
+const LANDING_HERO_WEIGHTS = new Set([...NOTO_WEIGHTS, 650, 700, 760])
+
+function allowedTextWeights(file: string): Set<number> {
+  return file === LANDING_HERO_CSS ? LANDING_HERO_WEIGHTS : NOTO_WEIGHTS
+}
+
 const TAILWIND_WEIGHTS: Record<string, number> = {
   thin: 100,
   extralight: 200,
@@ -105,6 +117,7 @@ function walk(dir: string, out: string[] = []): string[] {
 const scanFiles = ['app', 'components', 'lib'].flatMap((d) => walk(join(REPO_ROOT, d)))
 
 interface WeightRequest {
+  file: string
   where: string
   source: string
   /** null = the expression carried no evaluable weight */
@@ -175,7 +188,7 @@ for (const file of scanFiles) {
     offset += line.length + 1
     const where = `${rel}:${idx + 1}`
     const push = (index: number, source: string, weights: number[] | null) =>
-      requests.push({ where, source, weights, numeric: isNumeric(lineStart + index) })
+      requests.push({ file: rel, where, source, weights, numeric: isNumeric(lineStart + index) })
 
     // Inline style object: fontWeight: <expr>
     for (const m of line.matchAll(/\bfontWeight\s*:\s*([^,}\n]+)/g)) {
@@ -187,7 +200,8 @@ for (const file of scanFiles) {
     }
     // CSS declaration: font-weight: <value>
     for (const m of line.matchAll(/(?<![\w-])font-weight\s*:\s*([^;}\n]+)/g)) {
-      push(m.index!, m[0].trim(), weightsInExpression(m[1]))
+      const literal = m[1].match(/^\s*(\d+)(?:\s*!important)?\s*$/i)
+      push(m.index!, m[0].trim(), literal ? [Number(literal[1])] : weightsInExpression(m[1]))
     }
     // Tailwind utility: font-semibold / font-[600]
     for (const m of line.matchAll(
@@ -216,19 +230,25 @@ describe('font-weight-loaded — every weight request has a self-hosted face (#1
     expect(requests.length).toBeGreaterThan(20)
   })
 
-  it('text elements request only weights that are loaded', () => {
-    const allowed = [...NOTO_WEIGHTS].sort().join('/')
+  it('text elements request only loaded or explicitly approved weights', () => {
     const bad = requests
-      .filter((r) => !r.numeric && r.weights !== null && r.weights.some((w) => !NOTO_WEIGHTS.has(w)))
+      .filter((r) => !r.numeric && r.weights !== null && r.weights.some((w) => !allowedTextWeights(r.file).has(w)))
       .map(
         (r) =>
-          `${r.where} — ${r.source}\n    self-hosted faces: ${allowed}. This element does not name ` +
-          `font-numeric, so it renders in Noto Sans TC / Fraunces. Asking for anything else is ` +
-          `silent: the glyphs fall back to the nearest loaded face (a "selected" state stops ` +
+          `${r.where} — ${r.source}\n    allowed weights: ${[...allowedTextWeights(r.file)].sort().join('/')}. ` +
+          `With self-hosted fonts, an unloaded weight is silent: the glyphs fall back to the nearest loaded face (a "selected" state stops ` +
           `looking selected) or, where bold is synthesized, CJK strokes smear together. ` +
           `Only amounts on --font-numeric may use 600.`
       )
     expect(bad, bad.join('\n')).toEqual([])
+  })
+
+  it('allows 650, 700, and 760 only in the approved Hero stylesheet', () => {
+    expect(allowedTextWeights('app/[locale]/_landing/landing-hero.css')).toEqual(
+      new Set([...NOTO_WEIGHTS, 650, 700, 760]),
+    )
+    expect(allowedTextWeights('app/[locale]/_landing/landing-motion.css')).toEqual(NOTO_WEIGHTS)
+    expect(allowedTextWeights('components/landing-hero.css')).toEqual(NOTO_WEIGHTS)
   })
 
   it('numeric elements may use 600 — and nothing beyond what the system family ships', () => {
