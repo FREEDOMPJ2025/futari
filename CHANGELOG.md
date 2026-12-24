@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 使用者可見變化
 
+- **未登入首頁改成「燈下帳頁」Hero，四語文案上線（#1995）**
+  使用者：首頁一眼看到提燈與付款、餘額範例帳頁，主按鈕統一為「建立帳本」，登入移到右上角。手機與平板不再多出一張舊範例卡，整頁只留一個示意帳目。
+  技術：新增 `landing-hero.css`、`LandingHeroLedger.tsx` 與 `landing.heroA3` 四語訊息；`LandingPrimaryCta` 路由不變。
+
 - **全站品牌換成暖白長筒提燈（#1994）**
   使用者：分頁圖示、加到主畫面的 App 圖示、導覽列、登入頁與頁尾都換成相扣方結提燈。
   技術：新增 `components/FutariLantern.tsx`、`FutariWordmark.tsx` 與 `public/brand/`；圖示網址加 `?v=a3` 避開一年 immutable 快取。
@@ -50,6 +54,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 - **全面換上樺色配色，可切換淺色、深色或跟隨系統（#1993）**
   使用者：整個 App 改為樺色和紙淺色與暖墨深色；在設定的「外觀」選擇顯示方式，重整不閃爍。
   技術：`app/globals.css` 兩套 token、`futari_theme` Cookie 由伺服器首屏套用；對比測試直接解析 CSS。
+
+### 技術變更
+
+- **記一筆的開關事件，改版前先量基線（#1665）**
+  使用者：沒有可見變化。
+  技術：新增 PostHog `add_sheet_opened`（`entry`、`page`、`open_id`）與 `add_sheet_closed`（再加 `saved`、`ms_open`、`had_input`）；只送列舉值、布林與毫秒，不送金額、備註、分類或任何 id，`page` 是路由樣板（`/assets/[id]`）；`tests/add-sheet-tracking-1665.test.tsx` 釘住屬性鍵與每個入口的 `entry`。
 
 - **新增公開威脅模型與 `verify` 技能（#1998）**
   使用者：這次僅更新文件，使用方式照舊，repo 提供公開層級的威脅模型與安全政策連結。

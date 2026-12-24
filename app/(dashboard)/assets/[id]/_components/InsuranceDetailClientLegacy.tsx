@@ -200,6 +200,7 @@ export function InsuranceDetailClientLegacy({ assetId, name, notes, details, lin
           opens an AddSheet that creates a new transaction — hide it. */}
       <BottomNav onAddClick={() => setAddOpen(true)} fabVariant="primary" hideFab={isPast} />
       <AddSheet
+        entry="fab"
         open={addOpen}
         onClose={() => setAddOpen(false)}
         prefilledAssetId={assetId}

@@ -1,0 +1,430 @@
+.landing-a3 {
+  --hero-ground: #f7eee2;
+  --hero-paper: #fff7eb;
+  --hero-text: #33221b;
+  --hero-sub: #674d3f;
+  --hero-brand: #8b3e28;
+  --hero-cta: #903e29;
+  --hero-on: #fff8ed;
+  --hero-sign-in-border: #9c6248;
+  --hero-glow: #dda65b;
+  --hero-field: #ecd2bd;
+  --hero-line: #d2ad93;
+  --hero-paper-edge: #f0ddc8;
+  --hero-shadow: #ca9c7d;
+  --hero-divider: rgba(128, 59, 41, .22);
+  --hero-nav-art: url('/brand/futari-lantern-nav.svg#futari-a3-nav-cord-light');
+  --hero-lantern-art: url('/brand/futari-lantern.svg#futari-a3-lantern-cord-light');
+  --hero-grain-art: url('/brand/futari-hero-grain.svg#futari-a3-grain-ink-light');
+}
+
+:root[data-theme="dark"] .landing-a3 {
+  --hero-ground: #251813;
+  --hero-paper: #3b271e;
+  --hero-text: #fff0dd;
+  --hero-sub: #ddbdab;
+  --hero-brand: #ffbe9a;
+  --hero-cta: #f4ae87;
+  --hero-on: #2d1b13;
+  --hero-sign-in-border: #d48765;
+  --hero-glow: #a34c26;
+  --hero-field: #41251c;
+  --hero-line: #76523e;
+  --hero-paper-edge: #4e3326;
+  --hero-shadow: #1c100c;
+  --hero-divider: rgba(255, 193, 150, .26);
+  --hero-nav-art: url('/brand/futari-lantern-nav.svg#futari-a3-nav-cord-dark');
+  --hero-lantern-art: url('/brand/futari-lantern.svg#futari-a3-lantern-cord-dark');
+  --hero-grain-art: url('/brand/futari-hero-grain.svg#futari-a3-grain-ink-dark');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .landing-a3 {
+    --hero-ground: #251813;
+    --hero-paper: #3b271e;
+    --hero-text: #fff0dd;
+    --hero-sub: #ddbdab;
+    --hero-brand: #ffbe9a;
+    --hero-cta: #f4ae87;
+    --hero-on: #2d1b13;
+    --hero-sign-in-border: #d48765;
+    --hero-glow: #a34c26;
+    --hero-field: #41251c;
+    --hero-line: #76523e;
+    --hero-paper-edge: #4e3326;
+    --hero-shadow: #1c100c;
+    --hero-divider: rgba(255, 193, 150, .26);
+    --hero-nav-art: url('/brand/futari-lantern-nav.svg#futari-a3-nav-cord-dark');
+    --hero-lantern-art: url('/brand/futari-lantern.svg#futari-a3-lantern-cord-dark');
+    --hero-grain-art: url('/brand/futari-hero-grain.svg#futari-a3-grain-ink-dark');
+  }
+}
+
+.landing-a3-header,
+.landing-a3-layout {
+  background: var(--hero-ground);
+  color: var(--hero-text);
+  font-family: system-ui, "PingFang TC", "Microsoft JhengHei", sans-serif;
+}
+
+.landing-a3-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 62px;
+  padding-inline: 20px;
+  border-bottom: 1px solid var(--hero-divider);
+}
+
+.landing-a3-wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--hero-brand);
+  font: 700 29px/.9 Georgia, serif;
+  letter-spacing: -.075em;
+}
+
+.landing-a3-nav-lantern {
+  width: 25px;
+  height: 34px;
+  background: var(--hero-nav-art) center / contain no-repeat;
+}
+
+.landing-a3-sign-in,
+.landing-a3-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  text-decoration: none;
+}
+
+.landing-a3-sign-in {
+  min-width: 72px;
+  min-height: 44px;
+  padding-inline: 14px;
+  border: 1px solid var(--hero-sign-in-border);
+  background: var(--hero-ground);
+  color: var(--hero-text);
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.landing-a3-primary {
+  min-height: 52px;
+  max-width: 100%;
+  padding: 0 20px;
+  gap: 20px;
+  background: var(--hero-cta);
+  color: var(--hero-on);
+  font-weight: 760;
+}
+
+.landing-a3-primary::after {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M3 10h13m-5-5 5 5-5 5' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
+  content: "";
+  flex: 0 0 20px;
+  height: 20px;
+  background: currentColor;
+  -webkit-mask: var(--arrow);
+  mask: var(--arrow);
+}
+
+/* 前綴 .landing-a3：layout.tsx 內嵌的 `.brand :where(a,summary):focus-visible`
+ * 與全站 oik-focus-ring 優先權相同且排在後面，不加前綴會蓋掉 Hero 的焦點框。 */
+.landing-a3 .landing-a3-sign-in:focus-visible,
+.landing-a3 .landing-a3-primary:focus-visible {
+  outline: 3px solid var(--hero-brand);
+  outline-offset: 4px;
+  box-shadow: none;
+}
+
+.landing-a3-layout {
+  display: grid;
+  justify-content: center;
+  grid-template-columns: minmax(0, 560px);
+  padding: 26px 20px 21px;
+}
+
+.landing-a3-title {
+  margin: 0;
+  font: 700 38px/1.18 "Songti TC", "Noto Serif CJK TC", "PMingLiU", serif;
+  letter-spacing: .025em;
+  overflow-wrap: anywhere;
+}
+
+.landing-a3-title span {
+  display: block;
+  color: var(--hero-brand);
+}
+
+.landing-a3-subtitle {
+  margin: 12px 0 16px;
+  color: var(--hero-sub);
+  font-size: 14px;
+}
+
+.landing-a3-cta-hint {
+  color: var(--hero-sub);
+}
+
+.landing-a3-visual {
+  position: relative;
+  margin-top: 5px;
+  background: var(--hero-grain-art) left top / 56px 56px repeat;
+}
+
+.landing-a3-lantern-field {
+  position: relative;
+  height: 248px;
+}
+
+.landing-a3-glow,
+.landing-a3-lantern {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.landing-a3-glow {
+  top: 5px;
+  width: 294px;
+  max-width: 100%;
+  height: 246px;
+  background: radial-gradient(circle closest-side, var(--hero-glow), var(--hero-field) 62%, transparent 100%);
+  opacity: .76;
+}
+
+.landing-a3-lantern {
+  top: 2px;
+  width: 204px;
+  height: 245px;
+  background: var(--hero-lantern-art) center / contain no-repeat;
+  filter: drop-shadow(0 12px 17px #2d110e50);
+}
+
+.landing-a3-ledger {
+  position: relative;
+  box-sizing: border-box;
+  width: min(100%, 350px);
+  margin-inline: auto;
+  padding: 13px 14px 12px;
+  border: 1px solid var(--hero-line);
+  border-radius: 4px;
+  background: var(--hero-paper);
+  box-shadow: 3px 5px 0 var(--hero-paper-edge), 6px 9px 0 var(--hero-shadow), 0 25px 36px #29161028;
+}
+
+.landing-a3-ledger-heading,
+.landing-a3-balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.landing-a3-ledger-heading {
+  padding-bottom: 8px;
+  border-bottom: 3px double var(--hero-line);
+}
+
+.landing-a3-ledger-heading h2 {
+  margin: 0;
+  font-size: 23px;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.landing-a3-ledger-heading span,
+.landing-a3-payment-details span,
+.landing-a3-balance p span,
+.landing-a3-sample-note {
+  color: var(--hero-sub);
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.landing-a3-payments {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.landing-a3-payments li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hero-line);
+  font-size: 14px;
+}
+
+.landing-a3-avatar {
+  display: grid;
+  place-items: center;
+  flex: 0 0 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--hero-paper-edge);
+  color: var(--hero-brand);
+  font-weight: 700;
+}
+
+.landing-a3-payment-details {
+  flex: 1;
+}
+
+.landing-a3-payment-details span,
+.landing-a3-balance p span {
+  display: block;
+}
+
+.landing-a3-amount {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.landing-a3-balance {
+  align-items: end;
+  padding-top: 9px;
+}
+
+.landing-a3-balance p {
+  margin: 0;
+  font-size: 14px;
+}
+
+.landing-a3-balance .landing-a3-amount {
+  color: var(--hero-brand);
+  font: 700 30px/1 Georgia, serif;
+}
+
+.landing-a3-sample-note {
+  position: relative;
+  width: min(100%, 350px);
+  margin: 15px auto 0;
+  text-align: right;
+}
+
+.landing-a3-downloads {
+  display: flow-root;
+  max-width: 432px;
+  margin-inline: auto;
+  padding: 0 20px 48px;
+}
+
+@media (min-width: 768px) {
+  .landing-a3-downloads {
+    max-width: 1280px;
+    padding: 0 64px 80px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .landing-a3-header {
+    min-height: 78px;
+    padding-inline: max(58px, calc((100% - 1164px) / 2));
+  }
+
+  .landing-a3-wordmark {
+    font-size: 34px;
+  }
+
+  .landing-a3-nav-lantern {
+    width: 28px;
+    height: 39px;
+  }
+
+  .landing-a3-layout {
+    grid-template-columns: minmax(0, 42%) minmax(0, 58%);
+    align-items: center;
+    min-height: 566px;
+    padding: 18px max(58px, calc((100% - 1164px) / 2)) 36px;
+  }
+
+  .landing-a3-copy {
+    padding-left: 22px;
+  }
+
+  .landing-a3-title {
+    font-size: 63px;
+    line-height: 1.17;
+  }
+
+  .landing-a3-subtitle {
+    margin: 19px 0 24px;
+    font-size: 17px;
+  }
+
+  .landing-a3-visual {
+    height: 510px;
+    margin: 0;
+  }
+
+  .landing-a3-lantern-field {
+    height: 100%;
+  }
+
+  .landing-a3-glow,
+  .landing-a3-lantern {
+    transform: none;
+  }
+
+  .landing-a3-glow {
+    top: 25px;
+    left: 28px;
+    width: 460px;
+    height: 460px;
+  }
+
+  .landing-a3-lantern {
+    top: 35px;
+    left: -24px;
+    width: 340px;
+    height: 408px;
+  }
+
+  .landing-a3-ledger {
+    position: absolute;
+    top: 231px;
+    left: min(269px, calc(100% - 365px - 40px));
+    width: 365px;
+    padding: 18px 22px 17px;
+  }
+
+  .landing-a3-sample-note {
+    position: absolute;
+    top: 486px;
+    right: 40px;
+    width: auto;
+    margin: 0;
+  }
+
+  .landing-a3-downloads {
+    padding-inline: 80px;
+  }
+}
+
+@media (1024px <= width < 1280px) {
+  .landing-a3-title {
+    font-size: calc(6vw - 14px);
+  }
+
+  .landing-a3-lantern {
+    width: calc(31.25vw - 60px);
+    height: auto;
+    aspect-ratio: 5 / 6;
+  }
+
+  .landing-a3-ledger,
+  .landing-a3-sample-note {
+    right: calc(12.5vw - 120px);
+  }
+
+  .landing-a3-ledger {
+    left: auto;
+    width: calc(18.75vw + 125px);
+  }
+}
