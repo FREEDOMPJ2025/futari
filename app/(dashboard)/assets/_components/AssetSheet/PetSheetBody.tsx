@@ -123,7 +123,7 @@ export function PetSheetBody({ open, onClose, onMutated, typePickerSlot, initial
               className="relative h-chip px-3.5 rounded-chip text-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] font-medium"
               style={{
                 border: species === o.v ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                background: species === o.v ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                background: species === o.v ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                 color: species === o.v ? 'var(--ink)' : 'var(--ink-2)',
               }}>{o.label}</button>
           ))}

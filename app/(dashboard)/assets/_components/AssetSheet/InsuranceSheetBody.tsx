@@ -217,7 +217,7 @@ export function InsuranceSheetBody({ open, onClose, onMutated, typePickerSlot, i
               className="relative h-chip px-3.5 rounded-chip text-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] font-medium"
               style={{
                 border: kind === o.v ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                background: kind === o.v ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                background: kind === o.v ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                 color: kind === o.v ? 'var(--ink)' : 'var(--ink-2)',
               }}>{o.label}</button>
           ))}
@@ -290,7 +290,7 @@ export function InsuranceSheetBody({ open, onClose, onMutated, typePickerSlot, i
               className="relative h-chip px-3.5 rounded-chip text-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] font-medium"
               style={{
                 border: insuredUserId === viewer.id ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                background: insuredUserId === viewer.id ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                background: insuredUserId === viewer.id ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                 color: insuredUserId === viewer.id ? 'var(--ink)' : 'var(--ink-2)',
               }}
             >
@@ -308,7 +308,7 @@ export function InsuranceSheetBody({ open, onClose, onMutated, typePickerSlot, i
                 className="relative h-chip px-3.5 rounded-chip text-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] font-medium"
                 style={{
                   border: insuredUserId === partner.id ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                  background: insuredUserId === partner.id ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                  background: insuredUserId === partner.id ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                   color: insuredUserId === partner.id ? 'var(--ink)' : 'var(--ink-2)',
                 }}
               >
@@ -328,7 +328,7 @@ export function InsuranceSheetBody({ open, onClose, onMutated, typePickerSlot, i
                 className="relative h-chip px-3.5 rounded-chip text-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] font-medium"
                 style={{
                   border: insuredChildId === child.id ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                  background: insuredChildId === child.id ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                  background: insuredChildId === child.id ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                   color: insuredChildId === child.id ? 'var(--ink)' : 'var(--ink-2)',
                 }}
               >
@@ -345,7 +345,7 @@ export function InsuranceSheetBody({ open, onClose, onMutated, typePickerSlot, i
               className="relative h-chip px-3.5 rounded-chip text-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] font-medium"
               style={{
                 border: insuredFreeformSelected ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                background: insuredFreeformSelected ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                background: insuredFreeformSelected ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                 color: insuredFreeformSelected ? 'var(--ink)' : 'var(--ink-2)',
               }}
             >
@@ -496,7 +496,7 @@ export function InsuranceSheetBody({ open, onClose, onMutated, typePickerSlot, i
                 className="relative h-chip px-3.5 rounded-chip text-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] font-medium"
                 style={{
                   border: vehicleId === null ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                  background: vehicleId === null ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                  background: vehicleId === null ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                   color: vehicleId === null ? 'var(--ink)' : 'var(--ink-2)',
                 }}
               >
@@ -510,7 +510,7 @@ export function InsuranceSheetBody({ open, onClose, onMutated, typePickerSlot, i
                   className="relative h-chip px-3.5 rounded-chip text-sm before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-[''] font-medium"
                   style={{
                     border: vehicleId === car.id ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                    background: vehicleId === car.id ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                    background: vehicleId === car.id ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                     color: vehicleId === car.id ? 'var(--ink)' : 'var(--ink-2)',
                   }}
                 >

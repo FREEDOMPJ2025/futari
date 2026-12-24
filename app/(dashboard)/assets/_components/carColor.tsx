@@ -53,7 +53,7 @@ export function carBandBackground(swatch: string): string {
   const dark = isDarkColor(swatch)
   if (dark) return swatch
   // Light variant: ~5% dark overlay via stacked linear-gradient
-  return `linear-gradient(rgba(58,36,25,0.05), rgba(58,36,25,0.05)), ${swatch}`
+  return `linear-gradient(rgba(46,35,25,0.05), rgba(46,35,25,0.05)), ${swatch}`
 }
 
 /** Foreground colors for a given car swatch — used for name / back btn / mark. */
@@ -61,16 +61,16 @@ export function carForeground(swatch: string) {
   const dark = isDarkColor(swatch)
   return {
     dark,
-    ink:        dark ? '#FFF6EC' : '#3A2419',
-    inkSoft:    dark ? 'rgba(255,255,255,0.60)' : 'rgba(58,36,25,0.55)',
-    inkSofter:  dark ? 'rgba(255,255,255,0.45)' : 'rgba(58,36,25,0.40)',
-    btnBg:      dark ? 'rgba(255,255,255,0.10)' : 'rgba(58,36,25,0.08)',
+    ink:        dark ? '#f7e9e6' : '#2e2319',
+    inkSoft:    dark ? 'rgba(255,255,255,0.60)' : 'rgba(46,35,25,0.55)',
+    inkSofter:  dark ? 'rgba(255,255,255,0.45)' : 'rgba(46,35,25,0.40)',
+    btnBg:      dark ? 'rgba(255,255,255,0.10)' : 'rgba(46,35,25,0.08)',
     plateBg:    dark ? 'rgba(0,0,0,0.20)' : 'rgba(255,255,255,0.55)',
-    plateInk:   dark ? '#FFF6EC' : '#3A2419',
+    plateInk:   dark ? '#f7e9e6' : '#2e2319',
     overlayBg:  dark ? 'rgba(255,255,255,0.08)' : 'rgba(255,255,255,0.55)',
-    markStroke: dark ? '#FFFFFF' : '#3A2419',
+    markStroke: dark ? '#FFFFFF' : '#2e2319',
     // Stronger accent on light variants — old #8A7B5A washed out on pale colors
-    markAccent: dark ? '#E08856' : '#5A4A30',
+    markAccent: dark ? '#fdb18d' : '#5A4A30',
     orbitOpacity: dark ? 0.30 : 0.45,
   }
 }

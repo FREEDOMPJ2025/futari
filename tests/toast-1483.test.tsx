@@ -11,13 +11,13 @@ function Trigger({ ms }: { ms?: number }) {
 afterEach(() => { cleanup(); vi.useRealTimers() })
 
 describe('#1483 shared Toast', () => {
-  it('renders the exact markup the Dashboard toast had, then disappears', () => {
+  it('renders the themed status toast, then disappears', () => {
     vi.useFakeTimers()
     render(<ToastProvider><Trigger /></ToastProvider>)
     act(() => { screen.getByText('go').click() })
     const el = screen.getByRole('status')
     expect(el.outerHTML).toBe(
-      '<div role="status" aria-live="polite" class="fixed left-1/2 top-4 z-top-toast -translate-x-1/2 w-[calc(100%-32px)] max-w-[calc(28rem-32px)] px-4 py-3 rounded-bubble text-sm text-white text-center" style="background: var(--ink);">hello</div>',
+      '<div role="status" aria-live="polite" class="fixed left-1/2 top-4 z-top-toast -translate-x-1/2 w-[calc(100%-32px)] max-w-[calc(28rem-32px)] px-4 py-3 rounded-bubble text-sm bg-ink text-bg text-center">hello</div>',
     )
     act(() => { vi.advanceTimersByTime(2499) })
     expect(screen.queryByRole('status')).not.toBeNull()

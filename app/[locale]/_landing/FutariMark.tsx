@@ -1,7 +1,7 @@
-// The brand mark itself now lives in `components/FutariMark.tsx` — one copy for
-// the whole app. This file keeps the landing's inline feature glyphs and
-// re-exports the mark so existing imports from here keep working.
-export { FutariMark } from '@/components/FutariMark'
+// The brand mark itself now lives in `components/FutariLantern.tsx` (A3 lantern,
+// #1994) — one copy for the whole app. This file keeps the landing's inline
+// feature glyphs and re-exports the mark so existing imports from here keep working.
+export { FutariLantern as FutariMark } from '@/components/FutariLantern'
 
 // Inline feature glyphs — intentionally simple, all stroke-based so they
 // inherit chip color. Use `currentColor`.

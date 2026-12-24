@@ -10,12 +10,6 @@ import {
 } from '@/lib/partnerQuiz'
 import type { QuizAnswerRow, QuizMember } from './QuizClient'
 
-/** Soft variants used in this screen that don't have a global token yet.
- *  Kept as literals to avoid expanding the global palette for a single
- *  surface. If review/quiz adds more chrome, promote these to globals.css. */
-const SAGE_SOFT = '#DDEAD8'
-const PARTNER_TONE_BG = '#F4EBE3'
-
 export interface RevealScreenProps {
   reviewHref: string
   questionKeys: string[]
@@ -129,7 +123,7 @@ export function RevealScreen({
                     <div
                       className="rounded-xl px-3 py-3 text-sm leading-relaxed"
                       style={{
-                        background: SAGE_SOFT,
+                        background: 'var(--saving-soft)',
                         border: `1px solid var(--credit)`,
                         color: 'var(--ink)',
                       }}
@@ -206,7 +200,7 @@ function HeaderChip({ name, side }: { name: string; side: 'left' | 'right' }) {
 function AnswerChip({
   authorLetter, text, tone,
 }: { authorLetter: string; text: string | null; tone: 'self' | 'partner' }) {
-  const bg = tone === 'self' ? 'var(--accent-soft)' : PARTNER_TONE_BG
+  const bg = tone === 'self' ? 'var(--accent-soft)' : 'var(--surface-alt)'
   const border = tone === 'self' ? 'var(--accent)' : 'var(--hairline)'
   return (
     <div

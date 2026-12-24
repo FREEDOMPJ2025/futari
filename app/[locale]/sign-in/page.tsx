@@ -16,6 +16,7 @@ import { InstallHint } from './InstallHint'
 import { FeatureCards } from './FeatureCards'
 import { BlogSection } from './BlogSection'
 import { Phrase } from '../_components/Phrase'
+import { FutariWordmark } from '@/components/FutariWordmark'
 import { BrandInnerStyle } from '../_components/BrandInnerStyle'
 
 type AboutStrings = Translations['signIn']['about']
@@ -195,13 +196,13 @@ export default async function SignInPage({
             {/* The wordmark is the way home (#1523, #1524): one wordmark on the
                 page, not a small one above the big one. The sr-only suffix stays
                 outside the link so the link's name is just "Futari". */}
-            <h1 className="font-serif font-medium text-ink text-amount-md leading-none tracking-[-1px] m-0">
+            <h1 className="m-0">
               <Link
                 href={localizedHref('/', locale)}
                 aria-label={t.brand.homeLabel}
                 className="inline-flex items-center min-h-11"
               >
-                Futari
+                <FutariWordmark />
               </Link>
               <span className="sr-only">{t.signIn.srTagline}</span>
             </h1>

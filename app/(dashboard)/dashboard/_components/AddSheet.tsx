@@ -600,7 +600,7 @@ export function AddSheet({ open, onClose, entry, initial, onMutated, prefilledAs
             onClick={handleSave}
             disabled={!amount || pending || (!isSolo && payerUnresolved)}
             className="relative font-medium before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']"
-            style={{ color: 'var(--accent)' }}
+            style={{ color: 'var(--accent-text)' }}
           >
             {pending ? t.common.saving : isEdit ? t.common.update : t.common.save}
           </Button>
@@ -618,8 +618,7 @@ export function AddSheet({ open, onClose, entry, initial, onMutated, prefilledAs
           <div
             id={errorBannerId}
             role="alert"
-            className="mx-4 mb-2 shrink-0 px-4 py-3 rounded-xl text-sm text-white"
-            style={{ background: 'var(--debit)' }}
+            className="mx-4 mb-2 shrink-0 px-4 py-3 rounded-xl text-sm bg-destructive text-[var(--on-fill)]"
           >
             {error}
           </div>

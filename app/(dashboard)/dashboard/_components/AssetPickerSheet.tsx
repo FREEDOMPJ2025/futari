@@ -72,7 +72,7 @@ export function AssetPickerSheet({ open, selectedAssetId, onClose, onSelect }: P
         onClick={onClose}
         className="fixed inset-0 z-nested-backdrop transition-opacity duration-[250ms]"
         style={{
-          background: 'rgba(31,27,22,0.45)',
+          background: 'rgba(0,0,0,0.45)',
           opacity: open ? 1 : 0,
           pointerEvents: open ? 'auto' : 'none',
         }}
@@ -97,7 +97,7 @@ export function AssetPickerSheet({ open, selectedAssetId, onClose, onSelect }: P
         }}
       >
         <div className="pt-2 flex justify-center">
-          <div className="w-9 h-[5px] rounded-full" style={{ background: 'rgba(31,27,22,0.18)' }} />
+          <div className="w-9 h-[5px] rounded-full bg-[var(--grabber)]" />
         </div>
 
         <div className="flex items-center justify-between px-5 pt-3 pb-2">

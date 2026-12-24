@@ -75,54 +75,41 @@ function Blocker({ strings, mode, url }: { strings: Strings; mode: Mode; url: st
       role="dialog"
       aria-modal="true"
       aria-labelledby="in-app-guard-title"
-      className="fixed inset-0 z-[9999] flex items-center justify-center px-6"
-      style={{ background: 'var(--bg, #FBEDE0)' }}
+      className="fixed inset-0 z-[9999] flex items-center justify-center px-6 bg-bg"
     >
       <div className="w-full max-w-md flex flex-col items-center text-center">
         <BrowserIcon />
 
         <h1
           id="in-app-guard-title"
-          className="mt-6 text-xl font-medium leading-tight"
-          style={{ color: 'var(--ink, #3A2419)' }}
+          className="mt-6 text-xl font-medium leading-tight text-ink"
         >
           {strings.title}
         </h1>
 
         <p
-          className="mt-4 text-sm leading-relaxed"
-          style={{ color: 'var(--ink-2, #7A5848)' }}
+          className="mt-4 text-sm leading-relaxed text-ink-2"
         >
           {strings.description}
         </p>
 
         <div
-          className="mt-6 w-full rounded-2xl p-4 flex flex-col gap-3"
-          style={{
-            background: 'var(--surface, #FFFFFF)',
-            border: '1px solid var(--hairline, rgba(58,36,25,0.10))',
-          }}
+          className="mt-6 w-full rounded-2xl p-4 flex flex-col gap-3 border border-hairline bg-surface"
         >
           <div
-            className="text-xs uppercase tracking-wide font-medium text-left"
-            style={{ color: 'var(--ink-3, #B89C8B)' }}
+            className="text-xs uppercase tracking-wide font-medium text-left text-ink-3"
           >
             {strings.urlLabel}
           </div>
           <div
-            className="text-xs break-all text-left"
-            style={{ color: 'var(--ink-2, #7A5848)' }}
+            className="text-xs break-all text-left text-ink-2"
           >
             {url}
           </div>
           <button
             type="button"
             onClick={handleCopy}
-            className="h-11 rounded-xl border-0 text-sm font-medium cursor-pointer w-full"
-            style={{
-              background: 'var(--ink, #3A2419)',
-              color: 'var(--on-fill)',
-            }}
+            className="h-11 rounded-xl border-0 text-sm font-medium cursor-pointer w-full bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
           >
             {copied ? strings.copied : strings.copy}
           </button>
@@ -132,20 +119,14 @@ function Blocker({ strings, mode, url }: { strings: Strings; mode: Mode; url: st
           <button
             type="button"
             onClick={handleOpenInSafari}
-            className="mt-3 h-11 rounded-xl text-sm font-medium cursor-pointer w-full"
-            style={{
-              background: 'transparent',
-              color: 'var(--ink, #3A2419)',
-              border: '1px solid var(--ink, #3A2419)',
-            }}
+            className="mt-3 h-11 rounded-xl text-sm font-medium cursor-pointer w-full bg-transparent text-ink border border-ink"
           >
             {strings.openInSafari}
           </button>
         )}
 
         <p
-          className="mt-5 text-xs leading-relaxed"
-          style={{ color: 'var(--ink-2, #7A5848)' }}
+          className="mt-5 text-xs leading-relaxed text-ink-2"
         >
           {instruction}
         </p>
@@ -162,7 +143,7 @@ function BrowserIcon() {
       viewBox="0 0 56 56"
       fill="none"
       aria-hidden="true"
-      style={{ color: 'var(--accent, #E08856)' }}
+      className="text-accent"
     >
       <circle cx="28" cy="28" r="22" stroke="currentColor" strokeWidth="2.5" />
       <path d="M6 28h44" stroke="currentColor" strokeWidth="2.5" />

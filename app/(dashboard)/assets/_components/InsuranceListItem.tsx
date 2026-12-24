@@ -453,7 +453,7 @@ function TimelineBar({
       <div
         className="rounded-sm h-1.5 relative overflow-hidden"
         style={{
-          background: 'rgba(58,36,25,0.08)',
+          background: 'color-mix(in srgb, var(--ink) 8%, transparent)',
         }}
       >
         <div

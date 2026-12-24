@@ -85,7 +85,7 @@ export function MigrateTool({ t, locale, signInHref, hint }: Props) {
               height: 44,
               borderRadius: 14,
               background: 'var(--accent-soft)',
-              color: 'var(--accent)',
+              color: 'var(--accent-text)',
             }}
           >
             <UploadGlyph />

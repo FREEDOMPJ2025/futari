@@ -349,10 +349,15 @@ describe('Landing wiring (#1901)', () => {
     await act(async () => {})
     const d = dictionaries['zh-TW'].landing
     const ctas = screen.getAllByText(d.playStoreCta)
-    expect(ctas.length).toBe(2) // header + hero
-    for (const c of ctas) expect(c.closest('a')!.getAttribute('href')).toBe(PLAY_STORE_URL)
+    // The header offers sign-in. The Hero has the only primary CTA.
+    expect(ctas).toHaveLength(1)
+    const cta = ctas[0].closest('a')!
+    expect(cta.closest('#landing-hero')).not.toBeNull()
+    expect(cta.getAttribute('href')).toBe(PLAY_STORE_URL)
     // Only under the hero CTA (mobile hint); none under the Play badge (#1905).
-    expect(screen.getAllByText(d.playStoreCtaHint).length).toBe(1)
+    const hints = screen.getAllByText(d.playStoreCtaHint)
+    expect(hints).toHaveLength(1)
+    expect(hints[0].closest('#landing-hero')).not.toBeNull()
     expect(document.body.innerHTML).not.toContain('android-beta')
   })
 })

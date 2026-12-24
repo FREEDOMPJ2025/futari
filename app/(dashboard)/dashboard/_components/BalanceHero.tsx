@@ -7,7 +7,6 @@ import { Avatar } from '@/app/(dashboard)/_components/Avatar'
 import { viewerBalance } from '@/lib/balance'
 import { SettlementForm } from './SettlementForm'
 import { useRealtimeEvents } from '@/app/(dashboard)/_components/RealtimeProvider'
-import { DEFAULT_INCOME_PALETTE } from '@/lib/incomePalettes'
 import { useTranslations } from '@/lib/i18n/client'
 import { ToggleButton } from '@/app/(dashboard)/_components/ToggleButton'
 import { formatLedgerAmount, formatLedgerAmountParts } from '@/lib/currency'
@@ -110,7 +109,6 @@ export function BalanceHero({
     writeBoolCookie(UI_PREF_COOKIE.balanceIncludePending, next)
   }
   const fadeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const P = DEFAULT_INCOME_PALETTE
 
   useEffect(() => {
     return () => {
@@ -211,7 +209,7 @@ export function BalanceHero({
                     fontFamily: 'var(--font-numeric)',
                     fontSize: 'var(--fs-base)',
                     fontWeight: 600,
-                    color: incomeMonthTotal > 0 ? P.ink : 'var(--ink-3)',
+                    color: incomeMonthTotal > 0 ? 'var(--credit-text)' : 'var(--ink-3)',
                     letterSpacing: '-0.6px',
                     fontFeatureSettings: '"tnum"',
                   }}
@@ -234,7 +232,7 @@ export function BalanceHero({
               <div style={{
                 fontFamily: 'var(--font-numeric)',
                 fontSize: 'var(--fs-amount-md)', fontWeight: 600,
-                color: incomeMonthTotal > 0 ? P.ink : 'var(--ink-3)',
+                color: incomeMonthTotal > 0 ? 'var(--credit-text)' : 'var(--ink-3)',
                 letterSpacing: -1.2, marginTop: 4,
                 fontFeatureSettings: '"tnum"',
               }}>

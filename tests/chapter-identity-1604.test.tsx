@@ -170,7 +170,7 @@ describe.each(CASES)('pinned to the closed chapter Amy + Ben — %s', (_label, m
     expect(screen.getByText(/Ben 付/)).toBeInTheDocument()
     expect(container.textContent).not.toMatch(/Cleo/)
     expect(container.textContent).toMatch(/B/)
-    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('img:not([src^="/brand/"])')).toBeNull()
   })
 
   it('CompactRow: settlement and income rows name Ben too', () => {
@@ -186,7 +186,7 @@ describe.each(CASES)('pinned to the closed chapter Amy + Ben — %s', (_label, m
 
   it('BrandHeader: Ben\'s initial without an avatar; no Cleo', () => {
     const { container } = renderAs(member, <RealBrandHeader />)
-    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('img:not([src^="/brand/"])')).toBeNull()
     expect(screen.getByText('B')).toBeInTheDocument()
     expect(screen.queryByText('C')).toBeNull()
   })
@@ -209,7 +209,7 @@ describe.each(CASES)('pinned to the closed chapter Amy + Ben — %s', (_label, m
     // Fold preview + the per-currency breakdown (two currencies) + Ben's row.
     expect(screen.getAllByText(/Ben 付了/).length).toBeGreaterThanOrEqual(2)
     expect(container.textContent).not.toMatch(/Cleo/)
-    expect(container.querySelector('img')).toBeNull()
+    expect(container.querySelector('img:not([src^="/brand/"])')).toBeNull()
   })
 
   it('Dashboard: the filter row follows the chapter (present), and no BalanceHero or pending stack', () => {
@@ -253,12 +253,12 @@ describe('live (unpinned) surfaces are unchanged', () => {
   it('CompactRow shows today\'s partner with her avatar', () => {
     const { container } = renderAs(LIVE_DUO, <CompactRow tx={row({ paidBy: CLEO })} isLast />)
     expect(screen.getByText(/Cleo 付/)).toBeInTheDocument()
-    expect(container.querySelector('img')?.getAttribute('src')).toBe(CLEO_AVATAR)
+    expect(container.querySelector('img:not([src^="/brand/"])')?.getAttribute('src')).toBe(CLEO_AVATAR)
   })
 
   it('BrandHeader shows today\'s partner avatar', () => {
     const { container } = renderAs(LIVE_DUO, <RealBrandHeader />)
-    expect(container.querySelector('img')?.getAttribute('src')).toBe(CLEO_AVATAR)
+    expect(container.querySelector('img:not([src^="/brand/"])')?.getAttribute('src')).toBe(CLEO_AVATAR)
   })
 
   // #1851 — the stacks sit behind the 「N 筆待確認」 line. Its open state lasts
