@@ -132,8 +132,10 @@
   mask: var(--arrow);
 }
 
-.landing-a3-sign-in:focus-visible,
-.landing-a3-primary:focus-visible {
+/* 前綴 .landing-a3：layout.tsx 內嵌的 `.brand :where(a,summary):focus-visible`
+ * 與全站 oik-focus-ring 優先權相同且排在後面，不加前綴會蓋掉 Hero 的焦點框。 */
+.landing-a3 .landing-a3-sign-in:focus-visible,
+.landing-a3 .landing-a3-primary:focus-visible {
   outline: 3px solid var(--hero-brand);
   outline-offset: 4px;
   box-shadow: none;
