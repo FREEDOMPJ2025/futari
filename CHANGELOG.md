@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 使用者可見變化
 
+- **全站品牌換成暖白長筒提燈（#1994）**
+  使用者：分頁圖示、加到主畫面的 App 圖示、導覽列、登入頁與頁尾都換成相扣方結提燈。
+  技術：新增 `components/FutariLantern.tsx`、`FutariWordmark.tsx` 與 `public/brand/`；圖示網址加 `?v=a3` 避開一年 immutable 快取。
+
 - **全面換上樺色配色，可切換淺色、深色或跟隨系統（#1993）**
   使用者：整個 App 改為樺色和紙淺色與暖墨深色；在設定的「外觀」選擇顯示方式，重整不閃爍。
   技術：`app/globals.css` 兩套 token、`futari_theme` Cookie 由伺服器首屏套用；對比測試直接解析 CSS。

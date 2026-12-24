@@ -496,9 +496,10 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
           <div className="flex flex-wrap items-center justify-center gap-3">
             {languageSwitcher}
             <span
-              className="text-xs whitespace-nowrap"
+              className="inline-flex items-center gap-2 text-xs whitespace-nowrap"
               style={{ color: 'var(--ink-2)', letterSpacing: '2px' }}
             >
+              <FutariMark size={18} />
               © 2026 · MADE IN TAIWAN
             </span>
           </div>
