@@ -406,3 +406,25 @@
     padding-inline: 80px;
   }
 }
+
+@media (1024px <= width < 1280px) {
+  .landing-a3-title {
+    font-size: calc(6vw - 14px);
+  }
+
+  .landing-a3-lantern {
+    width: calc(31.25vw - 60px);
+    height: auto;
+    aspect-ratio: 5 / 6;
+  }
+
+  .landing-a3-ledger,
+  .landing-a3-sample-note {
+    right: calc(12.5vw - 120px);
+  }
+
+  .landing-a3-ledger {
+    left: auto;
+    width: calc(18.75vw + 125px);
+  }
+}
