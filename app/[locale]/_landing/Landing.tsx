@@ -13,7 +13,6 @@ import { LandingCtaHint } from './LandingCtaHint'
 import { LandingCtaLink } from './LandingCtaLink'
 import { FeatureOutingTextLink } from '../_components/FeatureOutingTextLink'
 import { DesktopDownloadBlock } from './DesktopDownloadBlock'
-import { LandingExampleCard } from './LandingExampleCard'
 import { LandingPrimaryCta } from './LandingPrimaryCta'
 import { LandingStandaloneRedirect } from './LandingStandaloneRedirect'
 import { LandingHeroLedger } from './LandingHeroLedger'
@@ -193,12 +192,8 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
                 is Chinese only). Always shown (not tied to the launch banner);
                 hidden in the native shells like the Play badge. Order (Daphne,
                 #1906 issuecomment-6611277707): CTA row → store badges (#1930)
-                → QR card (#1906) → mt-10 → this film → example card. Keep the
-                film after the QR card and before the example card. */}
+                → QR card (#1906) → mt-10 → this film. */}
             {showsLaunchFilm(locale) && <LaunchFilm className="mt-10" />}
-
-            {/* #1852 — example card: one expense and how it splits, shown below xl. */}
-            <LandingExampleCard t={t} />
 
             {/* Trust row — desktop only; full version lives below the
                 Features section (see <TrustSection variant="full" /> below). */}

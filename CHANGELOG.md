@@ -44,7 +44,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 ### 使用者可見變化
 
 - **未登入首頁改成「燈下帳頁」Hero，四語文案上線（#1995）**
-  使用者：首頁一眼看到提燈與付款、餘額範例帳頁，主按鈕統一為「建立帳本」，登入移到右上角。
+  使用者：首頁一眼看到提燈與付款、餘額範例帳頁，主按鈕統一為「建立帳本」，登入移到右上角。手機與平板不再多出一張舊範例卡，整頁只留一個示意帳目。
   技術：新增 `landing-hero.css`、`LandingHeroLedger.tsx` 與 `landing.heroA3` 四語訊息；`LandingPrimaryCta` 路由不變。
 
 - **全站品牌換成暖白長筒提燈（#1994）**
