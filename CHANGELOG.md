@@ -61,6 +61,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   使用者：沒有可見變化。
   技術：新增 PostHog `add_sheet_opened`（`entry`、`page`、`open_id`）與 `add_sheet_closed`（再加 `saved`、`ms_open`、`had_input`）；只送列舉值、布林與毫秒，不送金額、備註、分類或任何 id，`page` 是路由樣板（`/assets/[id]`）；`tests/add-sheet-tracking-1665.test.tsx` 釘住屬性鍵與每個入口的 `entry`。
 
+- **新增公開威脅模型與 `verify` 技能（#1998）**
+  使用者：這次僅更新文件，使用方式照舊，repo 提供公開層級的威脅模型與安全政策連結。
+  技術：新增 `docs/THREAT-MODEL.md` 與 `.claude/skills/verify/SKILL.md`，並在 `SECURITY.md` 新增威脅模型連結小節。
+
 ## [1.10.1] - 2026-12-10
 
 主題：**搜尋找得到、新手少卡關**——首頁與搬遷頁搜尋標題改版、台灣限定 App 搬遷頁不收錄、新手引導直接開始、匯入後可調整並整批復原、設定頁意見回饋入口、連線中斷自動恢復。
