@@ -429,6 +429,7 @@ export function TripDetailClient({ trip, records, baseCurrency, groupDefaultRati
 
       {/* Create sheet — locked to this trip via prefilledTripId. */}
       <AddSheet
+        entry="fab"
         open={addOpen}
         onClose={() => setAddOpen(false)}
         onMutated={() => { setAddOpen(false); router.refresh() }}

@@ -55,6 +55,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   使用者：整個 App 改為樺色和紙淺色與暖墨深色；在設定的「外觀」選擇顯示方式，重整不閃爍。
   技術：`app/globals.css` 兩套 token、`futari_theme` Cookie 由伺服器首屏套用；對比測試直接解析 CSS。
 
+### 技術變更
+
+- **記一筆的開關事件，改版前先量基線（#1665）**
+  使用者：沒有可見變化。
+  技術：新增 PostHog `add_sheet_opened`（`entry`、`page`、`open_id`）與 `add_sheet_closed`（再加 `saved`、`ms_open`、`had_input`）；只送列舉值、布林與毫秒，不送金額、備註、分類或任何 id，`page` 是路由樣板（`/assets/[id]`）；`tests/add-sheet-tracking-1665.test.tsx` 釘住屬性鍵與每個入口的 `entry`。
+
 ## [1.10.1] - 2026-12-10
 
 主題：**搜尋找得到、新手少卡關**——首頁與搬遷頁搜尋標題改版、台灣限定 App 搬遷頁不收錄、新手引導直接開始、匯入後可調整並整批復原、設定頁意見回饋入口、連線中斷自動恢復。
