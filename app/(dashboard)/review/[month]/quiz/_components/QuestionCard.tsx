@@ -237,7 +237,7 @@ export function QuestionCard({ sessionId, questionKeys, reviewHref }: QuestionCa
                 ? tq.answerCtaFinal
                 : tq.answerCta}
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
-              <path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </button>
         </div>

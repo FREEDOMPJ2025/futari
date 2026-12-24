@@ -42,7 +42,7 @@ export function ModeTogglePlaceholder({
             <span style={{
               width: 6, height: 6, borderRadius: '50%',
               background: P.ink,
-              boxShadow: `0 0 6px ${P.ink}aa`,
+              boxShadow: `0 0 6px color-mix(in srgb, ${P.ink} 67%, transparent)`,
               flexShrink: 0,
             }} />
           )}
@@ -51,7 +51,7 @@ export function ModeTogglePlaceholder({
             <span style={{
               width: 5, height: 5, borderRadius: '50%',
               background: isIncome ? P.ink : 'var(--ink)',
-              boxShadow: isIncome ? `0 0 4px ${P.glow}` : '0 0 4px rgba(31,27,22,0.3)',
+              boxShadow: isIncome ? `0 0 4px ${P.glow}` : '0 0 4px rgba(0,0,0,0.3)',
               flexShrink: 0,
               opacity: 0.8,
             }} />

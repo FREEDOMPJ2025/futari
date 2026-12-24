@@ -197,7 +197,7 @@ export function SavingsView({
             <AssetSwitcher
               currentAssetId={assetId}
               groups={allInsuranceGroups}
-              triggerBg="rgba(255,255,255,0.55)"
+              triggerBg="color-mix(in srgb, var(--surface) 55%, transparent)"
             >
               <span>{name}</span>
             </AssetSwitcher>
@@ -262,7 +262,7 @@ export function SavingsView({
                   : ''}
             </span>
           </div>
-          <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(58,36,25,0.08)' }}>
+          <div className="mt-2 h-1.5 rounded-full overflow-hidden bg-ink/8">
             {/* .toFixed(2) — timeProgress is computed from `new Date()` inside */}
             {/* computeSavingsProgress at render time, so SSR and hydration get */}
             {/* slightly different float strings. Round the percent to stabilise. */}
@@ -509,8 +509,7 @@ function RecurringRulesSection({
           <button
             type="button"
             onClick={onAdd}
-            className="relative h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-xs font-medium before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] bg-transparent border-0 cursor-pointer"
-            style={{ color: P.ink }}
+            className="relative h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-xs font-medium before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] bg-transparent border-0 cursor-pointer text-credit-text"
           >
             <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
               <path d="M6 2v8M2 6h8" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -523,7 +522,7 @@ function RecurringRulesSection({
         {rules.length === 0 ? (
           <div
             className="rounded-2xl px-4 py-5 flex flex-col items-center text-center"
-            style={{ background: P.tint, border: `1px solid ${P.ink}20` }}
+            style={{ background: P.tint, border: `1px solid color-mix(in srgb, ${P.ink} 13%, transparent)` }}
           >
             <p className="text-sm leading-normal mb-3" style={{ color: P.ink }}>
               {translations.recurringEmptyHint}
@@ -531,8 +530,7 @@ function RecurringRulesSection({
             <button
               type="button"
               onClick={onAdd}
-              className="relative h-9 px-4 rounded-full text-sm font-medium border-0 cursor-pointer before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] text-[var(--on-fill)]"
-              style={{ background: P.ink }}
+              className="relative h-9 px-4 rounded-full text-sm font-medium border-0 cursor-pointer before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] bg-credit text-[var(--on-fill)]"
             >
               {translations.recurringAddCta}
             </button>

@@ -323,7 +323,7 @@ type Exemption = { file: string; classes: string; why: string }
 const NOT_UNDER_THE_STATUS_BAR: Exemption[] = [
   {
     file: 'app/(dashboard)/_components/RecurringRuleSheet.tsx',
-    classes: 'sticky top-0 z-10 mx-5 mt-2 px-4 py-3 rounded-xl text-sm text-white',
+    classes: 'sticky top-0 z-10 mx-5 mt-2 px-4 py-3 rounded-xl text-sm bg-destructive text-[var(--on-fill)]',
     why:
       'the error banner sticks inside SheetBody (flex-1 overflow-y-auto), not the ' +
       'viewport, and SheetFrame is a bottom sheet capped at 92dvh — its top-0 is ' +

@@ -383,7 +383,7 @@ export function FilterSheet({
           size="sm"
           onClick={handleApply}
           className="px-2 font-medium"
-          style={{ color: 'var(--accent)' }}
+          style={{ color: 'var(--accent-text)' }}
         >
           {t.filterSheet.apply}
         </Button>

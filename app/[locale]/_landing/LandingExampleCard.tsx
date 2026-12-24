@@ -24,7 +24,7 @@ export function LandingExampleCard({ t }: { t: Translations['landing'] }) {
             <p className="m-0 text-sm font-medium">{t.exampleCardTitle}</p>
             <p className="m-0 mt-0.5 text-sm text-ink-3">{t.exampleCardSub}</p>
           </div>
-          <span className="shrink-0 tnum font-numeric text-sm font-medium tracking-[-0.2px] text-[var(--debit-text)]">
+          <span className="shrink-0 tnum font-numeric text-sm font-medium tracking-[-0.2px] text-[var(--expense)]">
             {t.exampleCardAmount}
           </span>
         </div>

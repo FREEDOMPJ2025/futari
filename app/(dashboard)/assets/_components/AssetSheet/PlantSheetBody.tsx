@@ -151,7 +151,7 @@ export function PlantSheetBody({ open, onClose, onMutated, typePickerSlot, initi
               className="relative flex-1 h-10 rounded-chip text-sm font-medium before:absolute before:-inset-y-0.5 before:inset-x-0 before:content-[''] font-numeric"
               style={{
                 border: waterEvery === d ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                background: waterEvery === d ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                background: waterEvery === d ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                 color: waterEvery === d ? 'var(--ink)' : 'var(--ink-2)',
               }}>{d}</button>
           ))}

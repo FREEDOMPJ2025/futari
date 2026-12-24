@@ -10,12 +10,12 @@ type HintStyle = {
 }
 
 const STYLE: Record<HintType, HintStyle> = {
-  pet:   { accentColor: '#9A6B3F', borderColor: 'rgba(154,107,63,0.35)' },
-  child: { accentColor: '#A85B6A', borderColor: 'rgba(168,91,106,0.35)' },
-  plant: { accentColor: '#5A7A4A', borderColor: 'rgba(90,122,74,0.35)' },
-  house: { accentColor: '#7A5A38', borderColor: 'rgba(122,90,56,0.35)' },
-  car:   { accentColor: 'var(--asset-color-car)',  borderColor: 'color-mix(in srgb, var(--asset-color-car) 35%, transparent)' },
-  item:  { accentColor: 'var(--asset-color-item)', borderColor: 'color-mix(in srgb, var(--asset-color-item) 35%, transparent)' },
+  pet:   { accentColor: 'color-mix(in srgb, #9A6B3F 84%, var(--ink))', borderColor: 'color-mix(in srgb, #9A6B3F 35%, transparent)' },
+  child: { accentColor: 'color-mix(in srgb, #A85B6A 83%, var(--ink))', borderColor: 'color-mix(in srgb, #A85B6A 35%, transparent)' },
+  plant: { accentColor: 'color-mix(in srgb, #5A7A4A 83%, var(--ink))', borderColor: 'color-mix(in srgb, #5A7A4A 35%, transparent)' },
+  house: { accentColor: 'color-mix(in srgb, #7A5A38 73%, var(--ink))', borderColor: 'color-mix(in srgb, #7A5A38 35%, transparent)' },
+  car:   { accentColor: 'color-mix(in srgb, var(--asset-color-car) 47%, var(--ink))', borderColor: 'color-mix(in srgb, var(--asset-color-car) 35%, transparent)' },
+  item:  { accentColor: 'color-mix(in srgb, var(--asset-color-item) 50%, var(--ink))', borderColor: 'color-mix(in srgb, var(--asset-color-item) 35%, transparent)' },
 }
 
 interface AibutsuHintCardProps {
