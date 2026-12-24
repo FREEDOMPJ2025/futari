@@ -51,3 +51,8 @@ What is true today, and nothing more:
 - **In transit**: connections are encrypted with HTTPS.
 - **At rest**: a small set of sensitive fields is encrypted with AES-256-GCM by the server before being written to the database (`lib/crypto.ts`): a child's legal name, national ID number and health-insurance card number, a car's licence plate, a home address, and an e-invoice carrier verification code. The server holds the key.
 - **This is not end-to-end encryption.** The rest of the ledger (descriptions, amounts, categories, notes) is stored as plain text, and the server can decrypt the encrypted fields.
+
+## 威脅模型 / Threat model
+
+[公開威脅模型](docs/THREAT-MODEL.md)說明 Futari 目前在哪些地方做存取檢查與資料遮罩。<br>
+The [public threat model](docs/THREAT-MODEL.md) describes where Futari currently checks access and redacts data.

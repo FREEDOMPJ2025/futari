@@ -41,6 +41,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+- **新增公開威脅模型與 `verify` 技能（#1998）**
+  使用者：這次僅更新文件，使用方式照舊，repo 提供公開層級的威脅模型與安全政策連結。
+  技術：新增 `docs/THREAT-MODEL.md` 與 `.claude/skills/verify/SKILL.md`，並在 `SECURITY.md` 新增威脅模型連結小節。
+
 - **全站品牌換成暖白長筒提燈（#1994）**
   使用者：分頁圖示、加到主畫面的 App 圖示、導覽列、登入頁與頁尾都換成相扣方結提燈。
   技術：新增 `components/FutariLantern.tsx`、`FutariWordmark.tsx` 與 `public/brand/`；圖示網址加 `?v=a3` 避開一年 immutable 快取。
