@@ -125,17 +125,14 @@ export function RecurringRuleSheet(props: Props) {
 
   const [expenseCategory, setExpenseCategory] = useState<CategoryId>('housing')
   const [payerWho, setPayerWho] = useState<'M' | 'T'>('M')
-  const [splitType, setSplitType] = useState<SplitType>('half')
+  const [splitType, setSplitType] = useState<SplitType | null>('half')
   const [splitRatioA, setSplitRatioA] = useState<number>(50)
   const [description, setDescription] = useState('')
   const [expenseAssetId, setExpenseAssetId] = useState<string | null>(null)
 
   // #1588 — editing a rule whose 收入歸屬 / 付款人 left the ledger (the page
-  // sent no id, only the *IsFormer flag): nothing is selected until the user
-  // picks a person. Duo: save stays disabled until then — `updateRule` only
-  // accepts a current member, and keeping the old person would leave a rule
-  // whose cards can never be confirmed. Solo: no picker; the sheet says the
-  // rule goes under the viewer. Never silently the current partner.
+  // sent no id, only the *IsFormer flag). Duo: pick a current member, then
+  // for expenses pick a fresh split (#1987). Solo records under the viewer.
   const [recipientUnresolved, setRecipientUnresolved] = useState(false)
   const [payerUnresolved, setPayerUnresolved] = useState(false)
   const personHintId = useId()
@@ -174,11 +171,14 @@ export function RecurringRuleSheet(props: Props) {
       )
       setPayerWho(!expenseInitial.paidByIsFormer && expenseInitial.paidBy !== viewer.id ? 'T' : 'M')
       setPayerUnresolved(expenseInitial.paidByIsFormer)
-      setSplitType(expenseInitial.splitType)
+      const needsNewSplit = expenseInitial.paidByIsFormer && !isSolo
+      setSplitType(needsNewSplit ? null : expenseInitial.splitType)
       // DB stores member A's share; slider tracks viewer's share. Flip for
       // viewer = B so the labels read truthfully (#783 / PR #784).
       setSplitRatioA(
-        loadedSplitRatioToViewerShare(expenseInitial.splitRatioA, viewerIsA, groupDefaultRatioA ?? 50),
+        needsNewSplit
+          ? toViewerShare(groupDefaultRatioA ?? 50, viewerIsA)
+          : loadedSplitRatioToViewerShare(expenseInitial.splitRatioA, viewerIsA, groupDefaultRatioA ?? 50),
       )
       setDescription(expenseInitial.description)
       setExpenseAssetId(expenseInitial.assetId)
@@ -286,7 +286,8 @@ export function RecurringRuleSheet(props: Props) {
       : payerWho === 'M'
         ? viewer.id
         : (partner?.id ?? viewer.id)
-    const effectiveSplit: SplitType = isSolo ? 'all_mine' : splitType
+    const effectiveSplit = isSolo ? 'all_mine' : splitType
+    if (effectiveSplit === null) return
     const payload = {
       amount,
       category: expenseCategory,
@@ -335,7 +336,7 @@ export function RecurringRuleSheet(props: Props) {
     .join(tNs.sheet.nextDatesSeparator)
 
   const saveColor = isIncome ? P.ink : 'var(--accent)'
-  const saveDisabled = !amount || pending || (!isSolo && personUnresolved)
+  const saveDisabled = !amount || pending || (!isSolo && (personUnresolved || (!isIncome && splitType === null)))
 
   return (
     <>
@@ -485,7 +486,7 @@ export function RecurringRuleSheet(props: Props) {
                 <PayerToggle
                   value={payerWho}
                   onChange={(w) => {
-                    setSplitType(flipStoredSplitOnPayerChange(payerWho, w, splitType))
+                    if (splitType !== null) setSplitType(flipStoredSplitOnPayerChange(payerWho, w, splitType))
                     setPayerWho(w)
                     setPayerUnresolved(false)
                   }}
@@ -578,6 +579,7 @@ export function RecurringRuleSheet(props: Props) {
                 </div>
                 <SplitTypeSelector
                   value={splitType}
+                  disabled={payerUnresolved}
                   onChange={setSplitType}
                   amount={amount}
                   payerWho={payerWho}

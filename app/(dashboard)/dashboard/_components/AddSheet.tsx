@@ -157,14 +157,15 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
   const [amount, setAmount] = useState('')
   const [desc, setDesc] = useState('')
   const [category, setCategory] = useState<CategoryId>('dining')
-  const [split, setSplit] = useState<SplitType>('half')
+  const [split, setSplit] = useState<SplitType | null>('half')
   const [splitRatioA, setSplitRatioA] = useState<number>(50)
   const [payerWho, setPayerWho] = useState<'M' | 'T'>('M')
-  // #1588 — editing a pending card whose payer left the ledger: no payer is
-  // selected until the user picks one (duo; save stays disabled), so the card
-  // is never silently handed to the current partner. Solo has no picker; the
-  // sheet says the record goes under the viewer.
+  // #1987 — a former payer's allocation needs fresh payer and split choices.
+  // Solo has no pickers and still records the expense under the viewer.
   const [payerUnresolved, setPayerUnresolved] = useState(false)
+  const payerFormer = !!initial && (
+    initial.payerFormer === true || (initial.payerId !== viewer.id && initial.payerId !== partner?.id)
+  )
   const payerHintId = useId()
   // Seeded from useToday(), not the clock: this closed sheet is in the
   // server HTML, and the clock disagrees with it after Taipei midnight
@@ -264,7 +265,8 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
       setCategory(
         PICKABLE_CATEGORIES.find((c) => c.id === initial.category)?.id ?? 'dining',
       )
-      setSplit(initial.splitType === 'half' ? 'weighted' : initial.splitType)
+      const needsNewSplit = payerFormer && !isSolo
+      setSplit(needsNewSplit ? null : initial.splitType === 'half' ? 'weighted' : initial.splitType)
       // DB stores split_ratio_a as member A's share; form state tracks the
       // **viewer's** share (slider + labels say "我 X% / 對方 Y%"). For
       // viewer = member B the two angles flip — without this conversion an
@@ -274,10 +276,12 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
       // used when the record itself carries no override, and is governed by
       // SplitRatioSection's own viewer-aware save path.
       setSplitRatioA(
-        loadedSplitRatioToViewerShare(initial.splitRatioA, viewerIsA, groupDefaultRatioA ?? 50),
+        needsNewSplit
+          ? toViewerShare(groupDefaultRatioA ?? 50, viewerIsA)
+          : loadedSplitRatioToViewerShare(initial.splitRatioA, viewerIsA, groupDefaultRatioA ?? 50),
       )
-      setPayerWho(!initial.payerFormer && initial.payerId !== viewer.id ? 'T' : 'M')
-      setPayerUnresolved(initial.payerFormer === true)
+      setPayerWho(!payerFormer && initial.payerId !== viewer.id ? 'T' : 'M')
+      setPayerUnresolved(payerFormer)
       // Use LOCAL date components, not the UTC ISO prefix — otherwise a row stored at
       // local midnight (e.g. 2026-05-02 00:00 in UTC+8 = 2026-05-01T16:00:00Z) would
       // show as 2026-05-01 in the picker and silently shift one day on save.
@@ -328,7 +332,7 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
   // remembered category via setCategory when the async lookup resolves, so
   // this reset does not re-run (and wipe typed input) when it does.
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initial, viewer.id, viewer.defaultSplitType, isSolo, prefilledAssetId, prefilledCategory, prefilledAmount, prefilledDescription, skipTripAutoDetect, prefilledTripId, groupDefaultRatioA, baseCurrency, activeTripsKey])
+  }, [open, initial, viewer.id, viewer.defaultSplitType, viewerIsA, isSolo, payerFormer, prefilledAssetId, prefilledCategory, prefilledAmount, prefilledDescription, skipTripAutoDetect, prefilledTripId, groupDefaultRatioA, baseCurrency, activeTripsKey])
 
   // Reset scroll position before paint so the sheet always opens at the top —
   // the container stays mounted across closes and would otherwise preserve
@@ -402,7 +406,8 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
     if (!isSolo && payerUnresolved) { setError(t.recurringExpense.sheet.paidByFormerHint); return }
     if (payerWho === 'T' && !partner) { setError(t.addSheet.errors.noPartner); return }
     const payerId = isSolo ? viewer.id : (payerWho === 'M' ? viewer.id : partner!.id)
-    const splitType: SplitType = isSolo ? 'all_mine' : split
+    const splitType = isSolo ? 'all_mine' : split
+    if (splitType === null) return
 
     // Capture isFirstTransaction across the closure since runMutation's
     // op/onSuccess split breaks the linear flow.
@@ -584,7 +589,7 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
             variant="ghost"
             size="sm"
             onClick={handleSave}
-            disabled={!amount || pending || (!isSolo && payerUnresolved)}
+            disabled={!amount || pending || (!isSolo && (payerUnresolved || split === null))}
             className="relative font-medium before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']"
             style={{ color: 'var(--accent)' }}
           >
@@ -694,7 +699,7 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
               <PayerToggle
                 value={payerWho}
                 onChange={(w) => {
-                  setSplit(flipStoredSplitOnPayerChange(payerWho, w, split))
+                  if (split !== null) setSplit(flipStoredSplitOnPayerChange(payerWho, w, split))
                   setPayerWho(w)
                   setPayerUnresolved(false)
                 }}
@@ -750,6 +755,7 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
               </div>
               <SplitTypeSelector
                 value={split}
+                disabled={payerUnresolved}
                 splitRatioA={splitRatioA}
                 onSplitRatioAChange={setSplitRatioA}
                 onChange={setSplit}

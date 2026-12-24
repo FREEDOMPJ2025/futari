@@ -1,7 +1,7 @@
 'use client'
 
 import { currencySymbol } from '@/lib/currency'
-import { useEffect, useState, useMemo, useTransition } from 'react'
+import { useEffect, useId, useState, useMemo, useTransition } from 'react'
 import { SheetFrame } from '@/app/(dashboard)/_components/SheetFrame'
 import { useDirtyCheck } from '@/app/(dashboard)/_components/useUnsavedChangesGuard'
 import { TextInput } from '@/components/ui/TextInput'
@@ -100,8 +100,13 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
   const [cost, setCost] = useState('')
   const [fuelType, setFuelType] = useState<GasFuelType>(toGasFuelType(car.fuelType))
   const [payerWho, setPayerWho] = useState<'M' | 'T'>(defaultPayerWho)
-  const [split, setSplit] = useState<'all_mine' | 'all_theirs' | 'half'>(defaultSplit)
+  const [split, setSplit] = useState<SplitType | null>(defaultSplit)
+  const [payerUnresolved, setPayerUnresolved] = useState(false)
+  const payerHintId = useId()
   const [date, setDate] = useState(() => localTodayISO())
+  const payerFormer = mode === 'edit' && !!initial
+    && initial.paidBy !== viewer.id && initial.paidBy !== partner?.id
+  const needsNewSplit = payerFormer && !!partner
 
   useEffect(() => {
     if (!open) return
@@ -110,8 +115,9 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
       setOdometer(String(initial.odometer))
       setCost(String(initial.cost))
       setFuelType(initial.fuelType)
-      setPayerWho(initial.paidBy === viewer.id ? 'M' : 'T')
-      setSplit(initial.splitType as 'all_mine' | 'all_theirs' | 'half')
+      setPayerWho(payerFormer || initial.paidBy === viewer.id ? 'M' : 'T')
+      setPayerUnresolved(payerFormer)
+      setSplit(needsNewSplit ? null : initial.splitType)
       setDate(isoToLocalDate(initial.loggedAt))
     } else {
       setLiters('')
@@ -119,13 +125,14 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
       setCost('')
       setFuelType(toGasFuelType(car.fuelType))
       setPayerWho(defaultPayerWho)
+      setPayerUnresolved(false)
       setSplit(defaultSplit)
       setDate(localTodayISO())
     }
     setShowCal(false)
     setError(null)
     setConfirmDelete(false)
-  }, [open, mode, initial, car.fuelType, defaultPayerWho, defaultSplit, viewer.id])
+  }, [open, mode, initial, car.fuelType, defaultPayerWho, defaultSplit, viewer.id, payerFormer, needsNewSplit])
 
   // Live km/L preview
   const dist = lastOdometer !== null && odometer
@@ -138,17 +145,19 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
 
   const costNum = parseInt(cost.replace(/,/g, ''), 10) || 0
 
-  function resolvePayment() {
-    const paidBy = payerWho === 'M' ? viewer.id : (partner?.id ?? viewer.id)
-    const splitType: SplitType = partner ? split : 'all_mine'
-    return { paidBy, splitType }
-  }
-
   const canSubmit = liters.trim() !== '' && odometer.trim() !== '' && cost.trim() !== '' && !pending
+    && (!partner || (!payerUnresolved && split !== null))
 
   function handleSubmit() {
+    if (!canSubmit) return
+    const splitType = partner ? split : 'all_mine'
+    if (splitType === null) return
+    if (splitType === 'weighted') {
+      setError(t.common.error)
+      return
+    }
     setError(null)
-    const { paidBy, splitType } = resolvePayment()
+    const paidBy = payerWho === 'M' ? viewer.id : (partner?.id ?? viewer.id)
     const odometerNum = parseInt(odometer.replace(/,/g, ''), 10)
 
     startTransition(async () => {
@@ -199,7 +208,7 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
     })
   }
 
-  const isDirty = useDirtyCheck(open, { liters, odometer, cost, fuelType, payerWho, split, date })
+  const isDirty = useDirtyCheck(open, { liters, odometer, cost, fuelType, payerWho, payerUnresolved, split, date })
 
   if (!open) return null
 
@@ -269,11 +278,18 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
           <PayerToggle
             value={payerWho}
             onChange={(w) => {
-              const nextSplit = flipStoredSplitOnPayerChange(payerWho, w, split)
-              if (nextSplit !== 'weighted') setSplit(nextSplit)
+              if (split !== null) setSplit(flipStoredSplitOnPayerChange(payerWho, w, split))
               setPayerWho(w)
+              setPayerUnresolved(false)
             }}
+            unresolved={payerUnresolved}
+            describedBy={payerUnresolved ? payerHintId : undefined}
           />
+        )}
+        {payerUnresolved && (
+          <p id={payerHintId} className="mx-4 mt-2 text-xs text-ink-3">
+            {partner ? t.recurringExpense.sheet.paidByFormerHint : t.recurringExpense.sheet.paidByFormerSoloHint}
+          </p>
         )}
 
         {/* Form */}
@@ -337,7 +353,12 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
               <span className="text-xs text-[var(--ink-2)] tracking-[0.4px]">{tf.splitLabel}</span>
               <SplitTypeSelector
                 value={split}
-                onChange={(s) => { if (s !== 'weighted') setSplit(s) }}
+                disabled={payerUnresolved}
+                onChange={(s) => {
+                  if (s !== 'weighted') setSplit(s)
+                  // The shared ratio card represents half for this fuel edit.
+                  else if (payerFormer) setSplit('half')
+                }}
                 amount={costNum}
                 payerWho={payerWho}
                 splitRatioA={50}

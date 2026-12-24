@@ -17,6 +17,7 @@ import type { RecurringExpenseRuleView } from '@/lib/recurringMemberLink'
 import { flipStoredSplitOnPayerChange } from '@/lib/splitPayerFlip'
 import { I18nWrapper } from './_mocks/i18n'
 import { splitFlipLocales } from './_mocks/splitFlipLocales'
+import type { ReactElement } from 'react'
 
 const amount = 1000
 const isoDate = '2026-10-05T04:00:00.000Z'
@@ -33,6 +34,12 @@ const initialRule: RecurringExpenseRuleView = {
 const car = {
   id: 'car-1', name: 'Car', fuelType: '95', primaryUserId: viewer.id, primaryUserIsFormer: false,
 } as const
+const initialFuel = {
+  fuelLogId: 'fuel-1', transactionId: 'tx-1', liters: '30', odometer: 12000,
+  station: null, fuelType: '95', loggedAt: isoDate, cost: amount,
+  paidBy: partner.id, splitType: 'all_mine',
+} as const
+const formerId = 'former-payer'
 
 function payerRadio(payer: 'M' | 'T', strings = t) {
   return within(screen.getByRole('radiogroup', { name: strings.payerToggle.label }))
@@ -41,7 +48,7 @@ function payerRadio(payer: 'M' | 'T', strings = t) {
 
 function splitRadio(label: string, strings = t) {
   return within(screen.getByRole('radiogroup', { name: strings.splitTypeSelector.groupAriaLabel }))
-    .getByRole('radio', { name: (name) => name.startsWith(label + ' ') })
+    .getByRole('radio', { name: (name) => name === label || name.startsWith(label + ' ') })
 }
 
 async function save(label = t.common.save) {
@@ -70,9 +77,9 @@ function renderRule(initial?: RecurringExpenseRuleView) {
   }
 }
 
-function renderFuel(primaryUserId: string | null) {
+function renderFuel(primaryUserId: string | null, primaryUserIsFormer = false) {
   render(
-    <NewFuelLog open mode="create" onClose={vi.fn()} lastOdometer={null} car={{ ...car, primaryUserId }} />,
+    <NewFuelLog open mode="create" onClose={vi.fn()} lastOdometer={null} car={{ ...car, primaryUserId, primaryUserIsFormer }} />,
     { wrapper: I18nWrapper },
   )
   const [liters, odometer, cost] = screen.getAllByRole('spinbutton')
@@ -124,6 +131,16 @@ it('keeps the partner car owner as the sole cost bearer when the viewer pays', a
   await save(t.assetDetail.fuelLog.submit)
   expect(createFuelLog).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
     paidBy: viewer.id, splitType: 'all_theirs',
+  }))
+})
+
+it('keeps the viewer-paid all-mine default when creating a log for a former owner’s car', async () => {
+  renderFuel(null, true)
+  expect(payerRadio('M')).toBeChecked()
+  expect(splitRadio(t.splitType.allMine)).toBeChecked()
+  await save(t.assetDetail.fuelLog.submit)
+  expect(createFuelLog).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+    paidBy: viewer.id, splitType: 'all_mine',
   }))
 })
 
@@ -224,11 +241,7 @@ describe.each([
     render(
       <NewFuelLog
         open mode="edit" onClose={vi.fn()} lastOdometer={null} car={car}
-        initial={{
-          fuelLogId: 'fuel-1', transactionId: 'tx-1', liters: '30', odometer: 12000,
-          station: null, fuelType: '95', loggedAt: isoDate, cost: amount,
-          paidBy: partner.id, splitType: 'all_mine',
-        }}
+        initial={initialFuel}
       />,
       { wrapper: I18nWrapper },
     )
@@ -240,58 +253,215 @@ describe.each([
   })
 })
 
-describe.each([
-  { payer: 'M', paidBy: viewer.id, splitType: 'all_mine' },
-  { payer: 'T', paidBy: partner.id, splitType: 'all_theirs' },
-] as const)('former payer resolved by choosing $payer', ({ payer, paidBy, splitType }) => {
-  function resolvePayer() {
+type FormerEdit = {
+  entry: string
+  sheet: (open: boolean, former: boolean, id?: string) => ReactElement
+  label: string
+  action: typeof editTransaction | typeof editTripExpense | typeof editAndConfirmPending | typeof updateRule | typeof editFuelLog
+  payload: (paidBy: string, splitType: string) => object
+}
+
+const formerEdits: FormerEdit[] = [
+  {
+    entry: 'ordinary expense', label: t.common.update, action: editTransaction,
+    sheet: (open, former, id = 'tx-1') => (
+      <AddSheet open={open} onClose={vi.fn()} initial={{ ...initialExpense, id, payerId: former ? formerId : partner.id }} />
+    ),
+    payload: (payerId, splitType) => ({ oldId: initialExpense.id, payerId, splitType }),
+  },
+  {
+    entry: 'trip expense', label: t.common.update, action: editTripExpense,
+    sheet: (open, former, id = 'tx-1') => (
+      <AddSheet open={open} onClose={vi.fn()} initial={{
+        ...initialExpense, id, kind: 'trip-expense', tripId: 'trip-1', payerId: former ? formerId : partner.id,
+      }} />
+    ),
+    payload: (paidBy, splitType) => ({ tripId: 'trip-1', paidBy, splitType }),
+  },
+  {
+    entry: 'pending recurring expense', label: t.common.save, action: editAndConfirmPending,
+    sheet: (open, former, id = 'pending-1') => (
+      <AddSheet open={open} onClose={vi.fn()} pendingExpenseId={id} initial={{
+        ...initialExpense, id, payerFormer: former, payerId: former ? null : partner.id,
+      }} />
+    ),
+    payload: (paidBy, splitType) => ({ pendingId: 'pending-1', overrides: expect.objectContaining({ paidBy, splitType }) }),
+  },
+  {
+    entry: 'recurring expense rule', label: t.common.save, action: updateRule,
+    sheet: (open, former, id = 'rule-1') => (
+      <ToastProvider>
+        <RecurringRuleSheet type="expense" open={open} onClose={vi.fn()} onMutated={vi.fn()} initial={{
+          ...initialRule, id, paidByIsFormer: former, paidBy: former ? null : partner.id,
+        }} />
+      </ToastProvider>
+    ),
+    payload: (paidBy, splitType) => ({ id: initialRule.id, paidBy, splitType }),
+  },
+  {
+    entry: 'fuel log', label: t.common.update, action: editFuelLog,
+    sheet: (open, former, fuelLogId = 'fuel-1') => (
+      <NewFuelLog
+        open={open} mode="edit" onClose={vi.fn()} lastOdometer={null} car={car}
+        initial={{ ...initialFuel, fuelLogId, paidBy: former ? formerId : partner.id }}
+      />
+    ),
+    payload: (paidBy, splitType) => ({ id: initialFuel.fuelLogId, paidBy, splitType }),
+  },
+]
+
+function expectUnselectedSplit(disabled: boolean) {
+  const group = within(screen.getByRole('radiogroup', { name: t.splitTypeSelector.groupAriaLabel }))
+  expect(group.getAllByRole('radio')).toHaveLength(3)
+  for (const label of [t.splitType.even, t.splitType.allMine, t.splitType.allPartners]) {
+    const radio = group.getByRole('radio', { name: label })
+    expect(radio).not.toBeChecked()
+    expect(radio.textContent).toBe(label)
+    expect(radio.lastElementChild).toHaveStyle({ boxShadow: 'none' })
+    if (disabled) expect(radio).toBeDisabled()
+    else expect(radio).toBeEnabled()
+  }
+  expect(group.queryByRole('slider')).not.toBeInTheDocument()
+}
+
+async function submitDirectly(button: HTMLElement) {
+  // React suppresses clicks on disabled buttons. Call the wired handler to
+  // exercise the save guard independently of the button.
+  const propsKey = Object.keys(button).find((key) => key.startsWith('__reactProps$'))
+  if (!propsKey) throw new Error('Missing React button props')
+  const { onClick } = Reflect.get(button, propsKey) as { onClick: () => void }
+  await act(async () => { onClick() })
+}
+
+describe.each(formerEdits)('$entry with a former payer', ({ sheet, label, action, payload }) => {
+  it.each([false, true])('requires both choices and saves the selected allocation (flip again: %s)', async (flipAgain) => {
+    render(sheet(true, true), { wrapper: I18nWrapper })
     expect(payerRadio('M')).not.toBeChecked()
     expect(payerRadio('T')).not.toBeChecked()
-    expect(splitRadio(t.splitType.allMine)).toBeChecked()
-    fireEvent.click(payerRadio(payer))
-    expect(payerRadio(payer)).toBeChecked()
-    expect(splitRadio(t.splitType.allMine)).toBeChecked()
-  }
+    expectUnselectedSplit(true)
+    fireEvent.click(splitRadio(t.splitType.allMine))
+    const button = screen.getByRole('button', { name: label })
+    expect(button).toBeDisabled()
+    await submitDirectly(button)
+    expect(action).not.toHaveBeenCalled()
 
-  it('uses the displayed viewer perspective in AddSheet', async () => {
-    render(
-      <AddSheet open onClose={vi.fn()} initial={{ ...initialExpense, payerId: null, payerFormer: true }} pendingExpenseId="pending-1" />,
-      { wrapper: I18nWrapper },
-    )
-    resolvePayer()
-    await save()
-    expect(editAndConfirmPending).toHaveBeenCalledExactlyOnceWith({
-      pendingId: 'pending-1', overrides: expect.objectContaining({ paidBy, splitType }),
-    })
+    fireEvent.click(payerRadio('T'))
+    expect(payerRadio('T')).toBeChecked()
+    expectUnselectedSplit(false)
+    expect(button).toBeDisabled()
+    await submitDirectly(button)
+    expect(action).not.toHaveBeenCalled()
+
+    fireEvent.click(splitRadio(t.splitType.allMine))
+    if (flipAgain) fireEvent.click(payerRadio('M'))
+    expect(splitRadio(t.splitType.allMine)).toBeChecked()
+    await save(label)
+    expect(action).toHaveBeenCalledExactlyOnceWith(expect.objectContaining(
+      flipAgain ? payload(viewer.id, 'all_mine') : payload(partner.id, 'all_theirs'),
+    ))
   })
 
-  it('uses the displayed viewer perspective in RecurringRuleSheet', async () => {
-    renderRule({ ...initialRule, paidBy: null, paidByIsFormer: true })
-    resolvePayer()
-    await save()
-    expect(updateRule).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ paidBy, splitType }))
+  it('discards payer and split choices on reopen and when changing records', () => {
+    const { rerender } = render(sheet(true, true), { wrapper: I18nWrapper })
+    fireEvent.click(payerRadio('T'))
+    fireEvent.click(splitRadio(t.splitType.allMine))
+    rerender(sheet(false, true))
+    rerender(sheet(true, true))
+    expect(payerRadio('T')).not.toBeChecked()
+    expectUnselectedSplit(true)
+
+    fireEvent.click(payerRadio('M'))
+    fireEvent.click(splitRadio(t.splitType.allMine))
+    rerender(sheet(true, true, 'another-former-record'))
+    expect(payerRadio('M')).not.toBeChecked()
+    expectUnselectedSplit(true)
+
+    rerender(sheet(true, false, 'current-payer-record'))
+    expect(payerRadio('T')).toBeChecked()
+    expect(splitRadio(t.splitType.allPartners)).toBeChecked()
+    expect(screen.getByRole('button', { name: label })).toBeEnabled()
   })
 })
 
+it('can explicitly choose half when reassigning a former payer’s fuel log', async () => {
+  const fuel = formerEdits.find(({ entry }) => entry === 'fuel log')!
+  render(fuel.sheet(true, true), { wrapper: I18nWrapper })
+  fireEvent.click(payerRadio('T'))
+  fireEvent.click(splitRadio(t.splitType.even))
+  expect(splitRadio(t.splitType.even)).toBeChecked()
+  await save(t.common.update)
+  expect(editFuelLog).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ paidBy: partner.id, splitType: 'half' }))
+})
+
+it('shows a save error for an ordinary weighted fuel log and saves after choosing a supported split', async () => {
+  render(
+    <NewFuelLog
+      open mode="edit" onClose={vi.fn()} lastOdometer={null} car={car}
+      initial={{ ...initialFuel, splitType: 'weighted' }}
+    />,
+    { wrapper: I18nWrapper },
+  )
+  expect(splitRadio(t.splitType.even)).toBeChecked()
+  fireEvent.click(payerRadio('M'))
+  expect(splitRadio(t.splitType.even)).toBeChecked()
+  await save(t.common.update)
+  expect(screen.getByText(t.common.error)).toBeVisible()
+  expect(editFuelLog).not.toHaveBeenCalled()
+
+  fireEvent.click(splitRadio(t.splitType.allMine))
+  await save(t.common.update)
+  expect(screen.queryByText(t.common.error)).not.toBeInTheDocument()
+  expect(editFuelLog).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+    id: initialFuel.fuelLogId, paidBy: viewer.id, splitType: 'all_mine',
+  }))
+})
+
+it('starts a newly chosen ratio at the ledger default when the old payer left', async () => {
+  render(
+    <AddSheet open onClose={vi.fn()} groupDefaultRatioA={50} initial={{
+      ...initialExpense, payerId: formerId, splitType: 'weighted', splitRatioA: 77,
+    }} />,
+    { wrapper: I18nWrapper },
+  )
+  fireEvent.click(payerRadio('T'))
+  expectUnselectedSplit(false)
+  fireEvent.click(splitRadio(t.splitType.even))
+  const slider = screen.getByRole('slider', { name: t.splitTypeSelector.ratioAriaLabel })
+  expect(slider).toHaveValue('50')
+  fireEvent.change(slider, { target: { value: '63' } })
+  await save(t.common.update)
+  expect(editTransaction).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
+    payerId: partner.id, splitType: 'weighted', splitRatioA: 63,
+  }))
+})
+
 describe.each(splitFlipLocales)('AddSheet with locale $locale', ({ locale, t: strings }) => {
-  it.each([amount, undefined])('updates the checked card accessible name after switching with amount %s', (prefilledAmount) => {
+  it.each([amount, undefined])('updates visible subtitles and retains visual selection after switching with amount %s', (prefilledAmount) => {
     render(
       <TranslationsProvider value={strings} locale={locale}>
         <AddSheet open onClose={vi.fn()} prefilledAmount={prefilledAmount} />
       </TranslationsProvider>,
     )
-    fireEvent.click(splitRadio(strings.splitType.allMine, strings))
-    expect(splitRadio(strings.splitType.allMine, strings)).toHaveAccessibleName(
-      `${strings.splitType.allMine} ${strings.splitTypeSelector.allMineSelfPaid}`,
-    )
-    fireEvent.click(payerRadio('T', strings))
     const sts = strings.splitTypeSelector
+    fireEvent.click(splitRadio(strings.splitType.allMine, strings))
+    const before = splitRadio(strings.splitType.allMine, strings)
+    expect(before).toHaveAccessibleName(`${strings.splitType.allMine} ${sts.allMineSelfPaid}`)
+    expect(within(before).getByText(sts.allMineSelfPaid)).toBeVisible()
+    expect(before.lastElementChild).toHaveStyle({ boxShadow: 'inset 0 0 0 3px var(--surface)' })
+    fireEvent.click(payerRadio('T', strings))
     const subtitle = prefilledAmount
       ? sts.allTheirsPartnerPaid.replace('{amount}', formatLedgerAmount(prefilledAmount, 'twd'))
       : sts.allTheirsPartnerNoAmount
     const radio = splitRadio(strings.splitType.allMine, strings)
     expect(radio).toBeChecked()
     expect(radio).toHaveAccessibleName(`${strings.splitType.allMine} ${subtitle}`)
+    expect(within(radio).getByText(subtitle)).toBeVisible()
+    const other = splitRadio(strings.splitType.allPartners, strings)
+    expect(within(other).getByText(sts.allMinePartnerPaid)).toBeVisible()
+    expect(radio.lastElementChild).toHaveStyle({ boxShadow: 'inset 0 0 0 3px var(--surface)' })
+    expect(other.lastElementChild).toHaveStyle({ boxShadow: 'none' })
+    expect(radio.querySelector('[style*="width:"]')).toHaveStyle({ width: '100%' })
+    expect(other.querySelector('[style*="width:"]')).toHaveStyle({ width: '0%' })
   })
 })
 

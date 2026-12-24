@@ -6,7 +6,8 @@
 //     the current partner — any non-viewer id used to read as `partner`;
 //   - in the rule sheet, the dashboard IncomeSheet (edit-pending) and AddSheet
 //     (edit-pending-expense): duo → no person preselected, a hint, save
-//     disabled until a person is picked; solo → an explicit 「會改記在你名下」
+//     disabled until a person is picked and expenses have a split;
+//     solo → an explicit 「會改記在你名下」
 //     line, save allowed and writes the viewer.
 //
 // Failure looks like: B's salary rule shows the new partner's name; opening
@@ -154,7 +155,7 @@ describe('T7 — RecurringRuleSheet edit of a former-person rule', () => {
     const action = kind === 'income' ? incomeActions.updateRule : expenseActions.updateRule
     const personField = kind === 'income' ? 'recipientId' : 'paidBy'
 
-    it(`${kind}, duo: nothing preselected, hint, save disabled until a person is picked`, async () => {
+    it(`${kind}, duo: save requires a person and, for expenses, a split`, async () => {
       wrap(sheet())
       expect(screen.getByText(hint)).toBeInTheDocument()
       const people = screen.getAllByRole('radio', { name: /^(我|對方)$/ })
@@ -166,6 +167,10 @@ describe('T7 — RecurringRuleSheet edit of a former-person rule', () => {
 
       fireEvent.click(screen.getByRole('radio', { name: zhTW.common.partner }))
       expect(screen.queryByText(hint)).toBeNull()
+      if (kind === 'expense') {
+        expect(saveBtn()).toBeDisabled()
+        fireEvent.click(screen.getByRole('radio', { name: zhTW.splitType.allMine }))
+      }
       expect(saveBtn()).not.toBeDisabled()
       fireEvent.click(saveBtn())
       await waitFor(() => expect(action).toHaveBeenCalledTimes(1))
@@ -202,7 +207,7 @@ describe('T7 — dashboard edit-pending sheets of a former-person card', () => {
     />
   )
 
-  it('AddSheet, duo: no payer preselected, hint, save disabled; pick → editAndConfirmPending with the pick', async () => {
+  it('AddSheet, duo: confirms with the explicitly chosen payer and split', async () => {
     wrap(addSheet())
     expect(screen.getByText(zhTW.recurringExpense.sheet.paidByFormerHint)).toBeInTheDocument()
     const people = screen.getAllByRole('radio', { name: /^(我|對方)$/ })
@@ -210,11 +215,13 @@ describe('T7 — dashboard edit-pending sheets of a former-person card', () => {
       for (const r of people) expect(r).toHaveAttribute('aria-checked', 'false')
     expect(saveBtn()).toBeDisabled()
     fireEvent.click(screen.getByRole('radio', { name: zhTW.common.partner }))
+    expect(saveBtn()).toBeDisabled()
+    fireEvent.click(screen.getByRole('radio', { name: zhTW.splitType.allMine }))
     expect(saveBtn()).not.toBeDisabled()
     fireEvent.click(saveBtn())
     await waitFor(() => expect(expenseActions.editAndConfirmPending).toHaveBeenCalledTimes(1))
     expect(vi.mocked(expenseActions.editAndConfirmPending).mock.calls[0][0])
-      .toMatchObject({ pendingId: 'pe', overrides: { paidBy: PARTNER.id } })
+      .toMatchObject({ pendingId: 'pe', overrides: { paidBy: PARTNER.id, splitType: 'all_theirs' } })
   })
 
   it('AddSheet, solo: 「會改記在你名下」, save writes the viewer', async () => {
