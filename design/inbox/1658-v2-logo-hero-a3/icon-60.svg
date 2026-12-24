@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="60" height="60" viewBox="0 0 144 144" role="img" aria-label="60 CSS px 圖示">
+      <defs><radialGradient id="futari-a3-icon60-tile" cx=".48" cy=".42" r=".71">
+        <stop stop-color="#e6b49c"/><stop offset="1" stop-color="#b57861"/>
+      </radialGradient></defs>
+      <rect width="144" height="144" rx="28" fill="url(#futari-a3-icon60-tile)"/>
+      <g transform="translate(21 9) scale(.85)"><defs>
+    <linearGradient id="futari-a3-icon60-paper" x2="1" y2="0">
+      <stop offset="0" stop-color="#b57d45"/><stop offset="0.16" stop-color="#ffe3a2"/><stop offset="0.48" stop-color="#fff6dd"/><stop offset="0.73" stop-color="#ffe7b2"/><stop offset="1" stop-color="#a96a38"/>
+    </linearGradient>
+    <radialGradient id="futari-a3-icon60-glow" cx=".49" cy=".48" r=".61" gradientTransform="matrix(1 0 0 1.15 0 -.07)">
+      <stop stop-color="#fff6de" stop-opacity=".82"/><stop offset=".53" stop-color="#fff6de" stop-opacity=".32"/><stop offset="1" stop-color="#fff6de" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="futari-a3-icon60-ends" x2="0" y2="1">
+      <stop stop-color="#9c623b" stop-opacity=".4"/><stop offset=".16" stop-color="#9c623b" stop-opacity="0"/>
+      <stop offset=".77" stop-color="#9c623b" stop-opacity="0"/><stop offset="1" stop-color="#9c623b" stop-opacity=".43"/>
+    </linearGradient>
+    <linearGradient id="futari-a3-icon60-lacquer" x2="0" y2="1"><stop stop-color="#3d312d"/><stop offset=".58" stop-color="#211918"/><stop offset="1" stop-color="#151212"/></linearGradient>
+    <clipPath id="futari-a3-icon60-body"><path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z"/></clipPath>
+    </defs>
+    <path d="M60 5V20" fill="none" stroke="transparent" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M60 5V20" fill="none" stroke="#2d221e" stroke-width="3.3" stroke-linecap="round"/>
+    <g clip-path="url(#futari-a3-icon60-body)">
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-icon60-paper)"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-icon60-glow)"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-icon60-ends)"/>
+      <path d="M0 29.50 Q60 34.51 120 29.50 M0 38.50 Q60 43.29 120 38.50 M0 47.50 Q60 52.06 120 47.50 M0 56.50 Q60 60.84 120 56.50 M0 65.50 Q60 69.61 120 65.50 M0 74.50 Q60 78.39 120 74.50 M0 83.50 Q60 87.44 120 83.50 M0 92.50 Q60 96.66 120 92.50 M0 101.50 Q60 105.89 120 101.50 M0 110.50 Q60 115.11 120 110.50 M0 119.50 Q60 124.34 120 119.50 M0 128.50 Q60 133.56 120 128.50" fill="none" stroke="#763f26" stroke-width="1.5" opacity=".75"/>
+      <path d="M24 2L36 14L24 26L18 20L24 14L27 17L30 14L24 8L10 22L17 29L13 33L2 22ZM35 15L46 26L24 48L12 36L24 24L30 30L24 36L21 33L18 36L24 42L38 26L31 19Z" transform="translate(36 53)" fill="#8a3623" fill-rule="evenodd"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="none" stroke="#9c623b" stroke-width="1.5" opacity=".75"/>
+    </g>
+    <g transform="translate(43 18)">
+    <path d="M0 2Q0 0 17 0T34 2V5Q34 7 17 7T0 5Z" fill="url(#futari-a3-icon60-lacquer)" stroke="#231b1a" stroke-width=".75"/>
+    <path d="M3 2.5Q17 4.5 31 2.5" fill="none" stroke="#6b5248" stroke-width=".6" opacity=".73"/>
+    </g>
+    <g transform="translate(43 129)">
+    <path d="M0 2Q0 0 17 0T34 2V6Q34 8 17 8T0 6Z" fill="url(#futari-a3-icon60-lacquer)" stroke="#231b1a" stroke-width=".75"/>
+    <path d="M3 2.5Q17 4.5 31 2.5" fill="none" stroke="#6b5248" stroke-width=".6" opacity=".73"/>
+    </g></g>
+    </svg>

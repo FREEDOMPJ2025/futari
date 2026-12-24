@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 144 144" role="img" aria-label="32 CSS px 圖示">
+      <defs><radialGradient id="futari-a3-icon32-tile" cx=".48" cy=".42" r=".71">
+        <stop stop-color="#e6b49c"/><stop offset="1" stop-color="#b57861"/>
+      </radialGradient></defs>
+      <rect width="144" height="144" rx="28" fill="url(#futari-a3-icon32-tile)"/>
+      <g transform="translate(21 9) scale(.85)"><defs>
+    <linearGradient id="futari-a3-icon32-paper" x2="1" y2="0">
+      <stop offset="0" stop-color="#b57d45"/><stop offset="0.16" stop-color="#ffe3a2"/><stop offset="0.48" stop-color="#fff6dd"/><stop offset="0.73" stop-color="#ffe7b2"/><stop offset="1" stop-color="#a96a38"/>
+    </linearGradient>
+    <radialGradient id="futari-a3-icon32-glow" cx=".49" cy=".48" r=".61" gradientTransform="matrix(1 0 0 1.15 0 -.07)">
+      <stop stop-color="#fff6de" stop-opacity=".82"/><stop offset=".53" stop-color="#fff6de" stop-opacity=".32"/><stop offset="1" stop-color="#fff6de" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="futari-a3-icon32-ends" x2="0" y2="1">
+      <stop stop-color="#9c623b" stop-opacity=".4"/><stop offset=".16" stop-color="#9c623b" stop-opacity="0"/>
+      <stop offset=".77" stop-color="#9c623b" stop-opacity="0"/><stop offset="1" stop-color="#9c623b" stop-opacity=".43"/>
+    </linearGradient>
+    <linearGradient id="futari-a3-icon32-lacquer" x2="0" y2="1"><stop stop-color="#3d312d"/><stop offset=".58" stop-color="#211918"/><stop offset="1" stop-color="#151212"/></linearGradient>
+    <clipPath id="futari-a3-icon32-body"><path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z"/></clipPath>
+    </defs>
+    <path d="M60 5V20" fill="none" stroke="transparent" stroke-width="4.8" stroke-linecap="round"/>
+    <path d="M60 5V20" fill="none" stroke="#2d221e" stroke-width="3.3" stroke-linecap="round"/>
+    <g clip-path="url(#futari-a3-icon32-body)">
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-icon32-paper)"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-icon32-glow)"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-icon32-ends)"/>
+      <path d="M0 35.00 Q60 39.88 120 35.00 M0 55.00 Q60 59.38 120 55.00 M0 75.00 Q60 78.88 120 75.00 M0 95.00 Q60 99.22 120 95.00 M0 115.00 Q60 119.72 120 115.00" fill="none" stroke="#763f26" stroke-width="3.6" opacity=".75"/>
+      <path d="M8 5L11 8L8 11L5 8ZM8 7L7 8L8 9L9 8Z" transform="translate(12 30) scale(6)" fill="#8a3623" fill-rule="evenodd"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="none" stroke="#9c623b" stroke-width="1.5" opacity=".75"/>
+    </g>
+    <g transform="translate(43 18)">
+    <path d="M0 2Q0 0 17 0T34 2V5Q34 7 17 7T0 5Z" fill="url(#futari-a3-icon32-lacquer)" stroke="#231b1a" stroke-width=".75"/>
+    <path d="M3 2.5Q17 4.5 31 2.5" fill="none" stroke="#6b5248" stroke-width=".6" opacity=".73"/>
+    </g>
+    <g transform="translate(43 129)">
+    <path d="M0 2Q0 0 17 0T34 2V6Q34 8 17 8T0 6Z" fill="url(#futari-a3-icon32-lacquer)" stroke="#231b1a" stroke-width=".75"/>
+    <path d="M3 2.5Q17 4.5 31 2.5" fill="none" stroke="#6b5248" stroke-width=".6" opacity=".73"/>
+    </g></g>
+    </svg>
