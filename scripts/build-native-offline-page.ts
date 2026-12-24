@@ -170,7 +170,7 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="light">
+<meta name="color-scheme" content="${web ? 'light dark' : 'light'}">
 <meta name="robots" content="noindex">
 <title>${escapeHtml(COPY[FALLBACK_LOCALE].documentTitle)}</title>
 <script>
@@ -203,17 +203,39 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
   if (TITLES[locale]) document.title = TITLES[locale];
 })();
 </script>
-<style>
+<style>${web ? `
+  /* 離線頁載入自己的樣式，頁面色票與 app/globals.css 同步。
+     Fraunces / Noto Sans TC 離線時拿不到，所以只用系統字。 */
+  :root {
+    --bg: #efe4db;
+    --ink: #2e2319;
+    --ink-2: #635246;
+    --btn-primary-bg: #b74326;
+    --on-fill: #fffada;
+    --lamp-ink: ${LANTERN_COLORS.ink};
+    --lamp-accent: ${LANTERN_COLORS.accent};
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d0f0d;
+      --ink: #f7e9e6;
+      --ink-2: #c3b1a0;
+      --btn-primary-bg: #b8775c;
+      --on-fill: #1b0f07;
+      --lamp-ink: #f7e9e6;
+      --lamp-accent: #fdb18d;
+    }
+  }` : `
   /* 色票取自 app/globals.css（--bg / --ink / --ink-2 / --btn-primary-* 的 ink 填
      色 + --on-fill）。這頁在 Tailwind 與 CSS 變數之外，值只能寫死；改色票時連這裡
      一起改。字體同理：Fraunces / Noto Sans TC 是網路字體，離線時拿不到，所以只用
      系統字。 */
   :root {
     --bg: #FBEDE0;
-    --ink: #3A2419;
+    --ink: ${LANTERN_COLORS.ink};
     --ink-2: #7A5848;
     --on-fill: #FFFFFF;
-  }
+  }`}
   * { box-sizing: border-box; }
   html, body { margin: 0; padding: 0; }
   body {
@@ -263,7 +285,7 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
     min-height: 44px;
     padding: 0 20px;
     border-radius: 14px;
-    background: var(--ink);
+    background: var(${web ? '--btn-primary-bg' : '--ink'});
     color: var(--on-fill);
     font-size: 16px;
     font-weight: 500;
@@ -298,7 +320,7 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
 <body>
   <main>
     <!-- 品牌提燈（#1423）。形狀資料與 FutariMark 共用 lib/lanternMark.ts；純 inline SVG：離線頁拿不到任何外部資源，連 favicon 都不行。 -->
-    ${lanternSvg()}
+    ${lanternSvg(web ? 'web' : 'native')}
     ${localizedBlock('h1', 'title', '    ')}
     ${localizedBlock('p', 'body', '    ')}
     <div class="st" data-s="checking" role="status">
@@ -491,21 +513,28 @@ ${PAGE_LOGIC_SOURCE}
 })();`
 }
 
-// 色票同上方 :root（--ink / --accent 的寫死值）。
+// 原版燈籠的淺色及獨立 SVG 的 fallback。
 const LANTERN_COLORS = { ink: '#3A2419', accent: '#E08856' } as const
 
 function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 }
 
-export function lanternSvg(): string {
+export function lanternSvg(target: 'native' | 'web' | 'standalone' = 'standalone'): string {
   const parts = LANTERN_PARTS.map((p) => {
     const attrs = Object.entries(p.attrs).map(([k, v]) => `${kebab(k)}="${v}"`)
-    attrs.push(`fill="${p.fill === 'none' ? 'none' : LANTERN_COLORS[p.fill]}"`)
-    if (p.stroke) attrs.push(`stroke="${LANTERN_COLORS[p.stroke]}"`)
+    if (target === 'native') {
+      attrs.push(`fill="${p.fill === 'none' ? 'none' : LANTERN_COLORS[p.fill]}"`)
+      if (p.stroke) attrs.push(`stroke="${LANTERN_COLORS[p.stroke]}"`)
+    } else {
+      const fill = p.fill === 'none' ? 'none' : `var(--lamp-${p.fill},${LANTERN_COLORS[p.fill]})`
+      const stroke = p.stroke ? `;stroke:var(--lamp-${p.stroke},${LANTERN_COLORS[p.stroke]})` : ''
+      attrs.push(`style="fill:${fill}${stroke}"`)
+    }
     return `<${p.tag} ${attrs.join(' ')}/>`
   })
-  return `<svg class="lamp" viewBox="${LANTERN_VIEWBOX}" fill="none" aria-hidden="true">
+  const namespace = target === 'standalone' ? ' xmlns="http://www.w3.org/2000/svg"' : ''
+  return `<svg class="lamp"${namespace} viewBox="${LANTERN_VIEWBOX}" fill="none" aria-hidden="true">
       <g transform="${LANTERN_GROUP_TRANSFORM}">
         ${parts.join('\n        ')}
       </g>

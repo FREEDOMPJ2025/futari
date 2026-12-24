@@ -305,16 +305,16 @@ export function AssetDetailClient({
           fuelType === 'electric' ? (
             <>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M10 3v14M3 10h14" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
+                <path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
               </svg>
               <span>{t.assetDetail.addOtherExpense}</span>
             </>
           ) : (
             <>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <rect x="3" y="4" width="9" height="13" rx="1" stroke="#fff" strokeWidth="1.6"/>
-                <path d="M12 9h2a2 2 0 012 2v3a1 1 0 002 0V8l-2-2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round"/>
-                <path d="M5 7h5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round"/>
+                <rect x="3" y="4" width="9" height="13" rx="1" stroke="currentColor" strokeWidth="1.6"/>
+                <path d="M12 9h2a2 2 0 012 2v3a1 1 0 002 0V8l-2-2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+                <path d="M5 7h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
               </svg>
               <span>{t.assetDetail.refuel}</span>
             </>

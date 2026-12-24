@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect, vi, beforeEach, onTestFinished } from 'vitest'
 import type { ReactNode } from 'react'
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react'
 import { TranslationsProvider } from '@/lib/i18n/client'
@@ -300,6 +300,11 @@ describe('import wizard — focus and announcements', () => {
   it.each(['import_rollback_expired', 'import_rollback_chapter_closed'] as const)(
     'renders the shared confirmation and announces %s from history',
     async (code) => {
+      // Open the confirmation before the fixture deadline. The action mocks
+      // the server rejecting the rollback after the user confirms.
+      vi.useFakeTimers({ toFake: ['Date'] })
+      vi.setSystemTime(new Date('2026-12-09T12:00:00Z'))
+      onTestFinished(() => { vi.useRealTimers() })
       const batch = {
         id: 'b1', source: 'honeydue', fileName: 'history.csv', totalRows: 3, importedCount: 3,
         errorCount: 0, status: 'completed', createdAt: new Date(1796745600000),

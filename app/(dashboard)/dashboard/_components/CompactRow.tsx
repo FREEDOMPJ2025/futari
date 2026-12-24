@@ -98,7 +98,7 @@ export function CompactRow({ tx, isLast, onClick }: CompactRowProps) {
     ? (payerIsViewer ? tx.amount - delta : -delta)
     : 0
   const showMyShare = tx.kind === 'transaction' && myShare !== 0
-  const myShareColor = tx.kind === 'income' ? 'var(--credit-text)' : 'var(--debit-text)'
+  const myShareColor = tx.kind === 'income' ? 'var(--credit-text)' : 'var(--expense)'
 
   // For income rows, fall back to category label when source/description is empty.
   const displayLabel = tx.kind === 'income'
@@ -202,7 +202,7 @@ export function CompactRow({ tx, isLast, onClick }: CompactRowProps) {
 
   if (onClick) {
     return (
-      <button onClick={onClick} className={`${cls} cursor-pointer transition-colors duration-100 hover:bg-[rgba(31,27,22,0.03)]`} style={style}>
+      <button onClick={onClick} className={`${cls} cursor-pointer transition-colors duration-100 hover:bg-ink/3`} style={style}>
         <div className={gridCls}>{inner}</div>
       </button>
     )

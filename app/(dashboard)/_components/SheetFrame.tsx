@@ -68,7 +68,7 @@ export function SheetFrame({
   heightMode = 'max',
   heightDvh = 92,
   hideGrabber = false,
-  grabberColor = 'rgba(31,27,22,0.18)',
+  grabberColor = 'var(--grabber)',
   zIndex = 100,
   noBackdrop = false,
   panelRef,
