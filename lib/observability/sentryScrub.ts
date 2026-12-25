@@ -20,7 +20,14 @@
  *   every child span's `data` / `description` carry the raw URL;
  * - breadcrumbs: navigation `data.from` / `data.to`, fetch / xhr `data.url`;
  * - logs (`enableLogs` + `consoleLoggingIntegration`): whatever text was passed
- *   to `console.error` / `console.warn`.
+ *   to `console.error` / `console.warn`;
+ * - release-health sessions: `did` and `attrs.ip_address`, filled from the
+ *   scope user. No `beforeSend*` hook sees them; `sentryScrubIntegration`
+ *   strips them in the client's `beforeEnvelope` hook (#1982);
+ * - the envelope header of every item type: `trace.transaction` is the root
+ *   span's raw name. Same `beforeEnvelope` hook;
+ * - stack frames: an inline script's `filename` / `abs_path` is the page URL
+ *   (see "Frame locations"), copied to `debug_meta.images[].code_file`.
  *
  * Invite tokens (`/invite/<token>`, `?next=/invite/<token>`), outing share
  * tokens (`/<locale>/outing/<token>`, #1558) and ledger filter values
@@ -55,9 +62,8 @@
  *   instrumentation). On any internal failure the hook returns a minimal copy
  *   with URL-bearing fields removed or replaced by `REDACTED_URL` — never the
  *   raw input.
- * - Only fixed paths are walked (no recursion), so cyclic input is harmless.
- *   The one exception, console arguments / log parameters, is walked with
- *   a depth, node and size budget and an ancestor set (#1439).
+ * - Nested data is walked with a depth, node and size budget and an
+ *   ancestor set (#1439, #1982).
  * - Bounded work (#1439): the regex rules see at most 32 KiB of plain text
  *   at a time — a longer stretch is cut to its head and ends in
  *   ` [Filtered: too long]`, the rest dropped, never passed raw. Text up to
@@ -85,6 +91,7 @@ import type {
   BreadcrumbHint,
   Event,
   EventHint,
+  getClient,
   Log,
   NodeOptions,
 } from '@sentry/nextjs'
@@ -95,14 +102,20 @@ import {
   sanitizeAnalyticsUrl,
 } from '@/lib/analytics/urlSanitizer'
 import { isDataExceptionCode, maskFromFirstQuote } from '@/lib/db/sanitizeError'
+import {
+  FILTERED,
+  isLabelledItem,
+  isSensitiveKey,
+  labelledValues,
+  scrubHeaderValues,
+  scrubSensitiveText,
+  shouldFilterSensitiveValue,
+} from './sentrySensitive'
 
 /** `SpanJSON` is not re-exported by `@sentry/nextjs`; take it from the hook. */
 type SpanJSON = Parameters<NonNullable<NodeOptions['beforeSendSpan']>>[0]
 
 type AnyRecord = Record<string, unknown>
-
-/** Sentry's own marker for a removed value. */
-const FILTERED = '[Filtered]'
 
 const ALLOWED_PARAMS = new Set<string>(ANALYTICS_URL_PARAM_ALLOWLIST)
 
@@ -171,10 +184,18 @@ function isRecord(value: unknown): value is AnyRecord {
  * us from renaming parameterized transaction names, which would flip their
  * `transaction_info.source` to `custom`.
  */
-const TOKEN_ROUTE_PARAM_RE = /(^|\/)(invite|outing)\/(\[[^\]/?#]*\])(?=[/?#]|$)/gi
+const TOKEN_ROUTE_PARAM_RE = /(^|\/)(invite|outing)\/(\[{1,2}[\w.]{1,64}\]{1,2})(?=[/?#]|$)/gi
 
 /** A path segment that the URL sanitizer turns into `:token` (#1558 added `outing`). */
 const TOKEN_SEGMENT_RE = /(?:^|\/)(?:invite|outing)\//i
+
+/** The follower of `invite` / `outing` / `outing/r` when it is a route pattern or our placeholder. */
+const TOKEN_NAME_RE = /(^|\/)(?:invite|outing(?:\/r)?)\/(?:\[{1,2}[\w.]{1,64}\]{1,2}|:token|:id)(?=[/?#]|$)/gi
+
+/** An invite / outing segment followed by an actual value. */
+function hasTokenSegment(value: string): boolean {
+  return TOKEN_SEGMENT_RE.test(value) && TOKEN_SEGMENT_RE.test(value.replace(TOKEN_NAME_RE, '$1'))
+}
 
 function sanitizeUrl(value: string): string {
   const out = sanitizeAnalyticsUrl(value)
@@ -200,7 +221,8 @@ function looksLikeUrl(value: string): boolean {
  * unless they carry a query, hash or invite / outing segment — then privacy wins.
  */
 function scrubUrlValue(value: unknown): unknown {
-  if (typeof value !== 'string' || value === '') return value
+  if (typeof value !== 'string') return scrubLooseValue(value)
+  if (value === '') return value
   if (looksLikeUrl(value) || /[?#]/.test(value) || TOKEN_SEGMENT_RE.test(value)) {
     return sanitizeUrl(value)
   }
@@ -246,9 +268,50 @@ export const _URL_IN_TEXT_RE_FOR_TESTS = URL_IN_TEXT_RE
  */
 const SHORTCUT_KEY_IN_TEXT_RE = /fts_sk_[A-Za-z0-9_-]+/g
 
+/**
+ * Percent-encoded text (#1982): `next=%2Finvite%2F…`, `%3Fcode%3D…`, encoded up
+ * to `MAX_DECODE_LAYERS` times. A stretch between URL / quote delimiters whose
+ * decoded form holds a sensitive value is replaced as a whole. Escapes are
+ * decoded one by one, so an incomplete one (cut text) does not stop the check
+ * the way `decodeURIComponent` throwing would.
+ */
+const ENCODED_RUN_RE = /[^\s"'<>`&=(){}[\]\\]+/g
+const PERCENT_ESCAPE_RE = /%[0-9a-f]{2}/i
+const MAX_DECODE_LAYERS = 3
+
+function scrubEncodedText(text: string): string {
+  if (!PERCENT_ESCAPE_RE.test(text)) return text
+  return text.replace(ENCODED_RUN_RE, run => (encodesSensitiveText(run) ? FILTERED : run))
+}
+
+/** Encoded text goes last: a replaced stretch may contain the name of a value outside it. */
+function scrubSensitiveAndEncoded(text: string): string {
+  return scrubEncodedText(scrubSensitiveText(text))
+}
+
+function encodesSensitiveText(run: string): boolean {
+  let text = run
+  for (let layer = 0; layer < MAX_DECODE_LAYERS && PERCENT_ESCAPE_RE.test(text); layer++) {
+    text = text.replace(/%([0-9a-f]{2})/gi, (_escape, hex: string) => String.fromCharCode(parseInt(hex, 16)))
+    if (isSensitiveDecodedText(text)) return true
+  }
+  return false
+}
+
+function isSensitiveDecodedText(text: string): boolean {
+  if (hasTokenSegment(text) || text.includes('fts_sk_') || scrubSensitiveText(text) !== text) return true
+  if (/:\/\/[^/?#\s]*@/.test(text)) return true
+  if (looksLikeUrl(text) && /#./.test(text)) return true
+  const query = text.indexOf('?')
+  return query !== -1 && text.slice(query + 1).split('&').some(pair => {
+    const eq = pair.indexOf('=')
+    return eq > 0 && eq < pair.length - 1 && !isAllowedParam(pair.slice(0, eq))
+  })
+}
+
 function scrubText(value: unknown): unknown {
   if (typeof value !== 'string' || value === '') return value
-  return value.replace(SHORTCUT_KEY_IN_TEXT_RE, 'fts_sk_[Filtered]').replace(
+  return scrubHeaderValues(value).replace(SHORTCUT_KEY_IN_TEXT_RE, 'fts_sk_[Filtered]').replace(
     URL_IN_TEXT_RE,
     (match, lead: string, path: string | undefined, absLead: string, absDigits: string, abs: string | undefined) => {
       if (abs) return `${absLead}${absDigits}${sanitizeUrl(abs)}`
@@ -531,13 +594,13 @@ function errorText(error: Error): string {
  * an untouched argument keeps its exact text.
  */
 function scrubDbJson(value: unknown, depth: number): unknown {
-  if (typeof value === 'string') return scrubDbText(value, depth + 1)
+  if (typeof value === 'string') return scrubSensitiveMessage(scrubDbText(value, depth + 1))
   if (typeof value !== 'object' || value === null) return value
   if (depth > MAX_DEPTH) return FILTERED
   if (Array.isArray(value)) {
     let changed = false
-    const out = value.map(item => {
-      const cleaned = scrubDbJson(item, depth + 1)
+    const out = value.map((item, index) => {
+      const cleaned = isLabelledItem(value, index) ? FILTERED : scrubDbJson(item, depth + 1)
       if (cleaned !== item) changed = true
       return cleaned
     })
@@ -546,12 +609,12 @@ function scrubDbJson(value: unknown, depth: number): unknown {
   const record = value as AnyRecord
   const dataException = isDataExceptionRecord(record)
   let changed = false
-  const out: AnyRecord = {}
+  const out: AnyRecord = Object.create(null)
   for (const [key, item] of Object.entries(record)) {
     let cleaned: unknown
-    if (DB_VALUE_KEYS.has(key)) cleaned = FILTERED
-    else if (key === 'stack' && typeof item === 'string') cleaned = scrubDbStack(item, record.message, depth + 1, dataException)
-    else if (key === 'message' && dataException && typeof item === 'string') cleaned = scrubDbText(maskFromFirstQuote(item), depth + 1)
+    if (DB_VALUE_KEYS.has(key) || shouldFilterSensitiveValue(key, item)) cleaned = FILTERED
+    else if (key === 'stack' && typeof item === 'string') cleaned = scrubSensitiveMessage(scrubDbStack(item, record.message, depth + 1, dataException))
+    else if (key === 'message' && dataException && typeof item === 'string') cleaned = scrubSensitiveMessage(scrubDbText(maskFromFirstQuote(item), depth + 1))
     else cleaned = scrubDbJson(item, depth + 1)
     if (cleaned !== item) changed = true
     out[key] = cleaned
@@ -592,6 +655,17 @@ function scrubDbText(value: string, depth = 0): string {
   return out
 }
 
+/** URL and sensitive-value rules on text that already went through the database rules (#1982). */
+function scrubSensitiveMessage(value: string): string {
+  return scrubSensitiveAndEncoded(scrubText(value) as string)
+}
+
+/** Free text: the database and URL rules, then sensitive values and user ids (#1982). */
+function scrubMessageText(value: unknown): unknown {
+  const cleaned = scrubDbAndUrlText(value)
+  return typeof cleaned === 'string' ? scrubSensitiveAndEncoded(cleaned) : cleaned
+}
+
 /**
  * Free text: database values first, then URLs. Text up to
  * `MAX_STRUCTURED_LENGTH` keeps its structure (a bulk-insert error's JSON
@@ -599,7 +673,7 @@ function scrubDbText(value: string, depth = 0): string {
  * are cut); longer text is cut to its first `MAX_TEXT_LENGTH` characters
  * before anything else runs.
  */
-function scrubMessageText(value: unknown): unknown {
+function scrubDbAndUrlText(value: unknown): unknown {
   if (typeof value !== 'string' || value === '') return value
   if (value.length > MAX_STRUCTURED_LENGTH) {
     return `${scrubText(scrubDbText(value.slice(0, MAX_TEXT_LENGTH))) as string}${TRUNCATED_SUFFIX}`
@@ -641,9 +715,9 @@ function scrubLooseNode(
   ancestors: Set<object>,
   depth: number,
 ): unknown {
+  if (--budget.nodes < 0) throw new OverBudget()
   if (typeof value === 'string') {
     if (value === '') return value
-    if (--budget.nodes < 0) throw new OverBudget()
     spendText(budget, value)
     return scrubMessageText(value)
   }
@@ -656,14 +730,26 @@ function scrubLooseNode(
   // Binary: no text to scan (its JSON form was numbers), and walking a large
   // buffer index by index would blow the node budget for nothing.
   if (ArrayBuffer.isView(value) || value instanceof ArrayBuffer) return value
-  if (--budget.nodes < 0) throw new OverBudget()
   if (depth > MAX_DEPTH || ancestors.has(value)) return FILTERED
   ancestors.add(value)
   try {
+    // The SDK serializes an object through its `toJSON` after the hooks ran
+    // (a `URL` has no own keys, so walking it finds nothing): do it here and
+    // clean the result. A `Date` only ever yields a timestamp.
+    if (Object.prototype.toString.call(value) === '[object URL]') {
+      const href = String((value as URL).href)
+      spendText(budget, href)
+      return scrubUrlField(href)
+    }
+    const { toJSON } = value as { toJSON?: unknown }
+    if (typeof toJSON === 'function' && !(value instanceof Date)) {
+      const json: unknown = toJSON.call(value)
+      if (json !== value) return scrubLooseNode(json, budget, ancestors, depth + 1)
+    }
     if (Array.isArray(value)) {
       let changed = false
-      const out = value.map(item => {
-        const cleaned = scrubLooseNode(item, budget, ancestors, depth + 1)
+      const out = value.map((item, index) => {
+        const cleaned = isLabelledItem(value, index) ? FILTERED : scrubLooseNode(item, budget, ancestors, depth + 1)
         if (cleaned !== item) changed = true
         return cleaned
       })
@@ -672,16 +758,25 @@ function scrubLooseNode(
     const record = value as AnyRecord
     const dataException = isDataExceptionRecord(record)
     let changed = false
-    const out: AnyRecord = {}
+    const out: AnyRecord = Object.create(null)
     for (const key of Object.keys(record)) {
+      spendText(budget, key)
       const item = record[key]
+      // Left on the copy, it would hand the original back to the serializer.
+      if (key === 'toJSON' && typeof item === 'function') {
+        changed = true
+        continue
+      }
       let cleaned: unknown
-      if (DB_VALUE_KEYS.has(key)) {
+      if (DB_VALUE_KEYS.has(key) || shouldFilterSensitiveValue(key, item)) {
+        if (--budget.nodes < 0) throw new OverBudget()
         cleaned = FILTERED
       } else if (key === 'stack' && typeof item === 'string') {
+        if (--budget.nodes < 0) throw new OverBudget()
         spendText(budget, item)
-        cleaned = item.length > MAX_TEXT_LENGTH ? TOO_LONG : scrubText(scrubDbStack(item, record.message, 0, dataException))
+        cleaned = item.length > MAX_TEXT_LENGTH ? TOO_LONG : scrubSensitiveMessage(scrubDbStack(item, record.message, 0, dataException))
       } else if (key === 'message' && dataException && typeof item === 'string') {
+        if (--budget.nodes < 0) throw new OverBudget()
         spendText(budget, item)
         cleaned = scrubMessageText(maskFromFirstQuote(item))
       } else {
@@ -696,18 +791,37 @@ function scrubLooseNode(
   }
 }
 
+/** Values passed next to the text that labels them: console arguments, log and message parameters. */
+function scrubLabelledValues(template: string, values: readonly unknown[]): unknown[] {
+  const labelled = labelledValues(template, values)
+  return values.map((value, i) => (labelled[i] ? FILTERED : scrubLooseValue(value)))
+}
+
+function scrubConsoleArguments(args: readonly unknown[]): unknown[] {
+  const [first, ...rest] = args
+  const cleaned = typeof first === 'string'
+    ? [scrubLooseValue(first), ...scrubLabelledValues(first, rest)]
+    : scrubLabelledValues('', args)
+  return cleaned.map((value, i) => (isLabelledItem(args, i) ? FILTERED : value))
+}
+
 function scrubQueryBody(value: string): string {
   const hasMark = value.startsWith('?')
   const body = hasMark ? value.slice(1) : value
   if (body === '') return value
   const out = sanitizeAnalyticsUrl(`?${body}`)
   if (out === REDACTED_URL) return REDACTED_URL
-  const cleaned = out.startsWith('?') ? out.slice(1) : out
+  const cleaned = scrubSensitiveMessage(out.startsWith('?') ? out.slice(1) : out)
   return hasMark ? `?${cleaned}` : cleaned
 }
 
 function isAllowedParam(key: unknown): boolean {
   return typeof key === 'string' && ALLOWED_PARAMS.has(key.trim().toLowerCase())
+}
+
+/** An allowlisted parameter keeps its value, minus anything sensitive in it (#1982). */
+function scrubQueryValue(key: string, raw: unknown): string {
+  return isAllowedParam(key) && typeof raw === 'string' ? scrubSensitiveMessage(raw) : MASKED_VALUE
 }
 
 /**
@@ -722,14 +836,14 @@ function scrubQueryString(value: unknown): unknown {
     for (const pair of value) {
       if (!Array.isArray(pair) || typeof pair[0] !== 'string') continue
       const [key, raw] = pair as [string, unknown]
-      pairs.push([key, isAllowedParam(key) && typeof raw === 'string' ? raw : MASKED_VALUE])
+      pairs.push([scrubSensitiveMessage(key), scrubQueryValue(key, raw)])
     }
     return pairs
   }
   if (isRecord(value)) {
     const out: Record<string, string> = {}
     for (const [key, raw] of Object.entries(value)) {
-      out[key] = isAllowedParam(key) && typeof raw === 'string' ? raw : MASKED_VALUE
+      out[scrubSensitiveMessage(key)] = scrubQueryValue(key, raw)
     }
     return out
   }
@@ -907,13 +1021,90 @@ function isCodeFrame(frame: unknown, suspects: string): boolean {
   return true
 }
 
-/** `exception.values[]` with every frame that fails `isCodeFrame` removed. */
+// Frame locations (#1982)
+//
+// The frames that pass `isCodeFrame` still name where the code came from, and
+// for an inline script that is the page URL: invite token, OAuth code and all.
+// So each location is either
+//
+// - a bundle or file path, kept byte for byte except for its query, hash and
+//   `user:pass@`. Source maps and issue grouping match on it, and route chunks
+//   (`…/invite/[token]/page-x.js`) look like token URLs without being any; or
+// - anything else, cleaned like a URL. A location with nothing to remove comes
+//   back unchanged, without the URL parser's normalization.
+//
+// What decides is the start of the path, never a word somewhere in the URL.
+// Failure looks like nothing: either the page URL sits in the frame's file
+// name, or every frame of a route chunk stops matching its source map.
+
+const WEB_LOCATION_RE = /^((?:https?|app):\/\/)([^/\\]*)([^]*)$/i
+const PARENT_SEGMENT_RE = /(?:^|[/\\])(?:\.|%2e){2}(?:[/\\]|$)/i
+const FILE_LOCATION_RE = /^(?:file:\/\/|\/(?!\/)|[a-z]:[\\/])/i
+const BUILD_DIRECTORY_RE = /[/\\](?:\.next[/\\]server|node_modules)[/\\]/
+
+/** The path to keep for a bundle or file location (no query or hash in `path`), else `undefined`. */
+function assetLocation(path: string): string | undefined {
+  if (/^webpack-internal:/i.test(path)) return path
+  const web = WEB_LOCATION_RE.exec(path)
+  if (web) {
+    const [, scheme, authority, pathname] = web
+    if (!pathname.startsWith('/_next/') || PARENT_SEGMENT_RE.test(pathname)) return undefined
+    return `${scheme}${authority.slice(authority.lastIndexOf('@') + 1)}${pathname}`
+  }
+  if (!FILE_LOCATION_RE.test(path)) return undefined
+  const directory = BUILD_DIRECTORY_RE.exec(path)
+  return directory && !hasTokenSegment(path.slice(0, directory.index + 1)) ? path : undefined
+}
+
+function scrubFrameLocation(location: string): string {
+  const cut = location.search(/[?#]/)
+  const asset = assetLocation(cut === -1 ? location : location.slice(0, cut))
+  if (asset !== undefined) return asset
+  const hasUrlParts = cut !== -1 || /^[^/\\]*:\/\/[^/\\]*@/.test(location) || hasTokenSegment(location)
+  const cleaned = hasUrlParts ? sanitizeUrl(location) : location
+  return scrubSensitiveAndEncoded(cleaned.replace(SHORTCUT_KEY_IN_TEXT_RE, 'fts_sk_[Filtered]'))
+}
+
+/** `module` is derived from the file name, so it goes when the file name had to change. */
+function scrubFrame(frame: AnyRecord): AnyRecord {
+  const out: AnyRecord = { ...frame }
+  for (const key of ['filename', 'abs_path'] as const) {
+    const location = frame[key]
+    if (typeof location !== 'string') continue
+    out[key] = scrubFrameLocation(location)
+    if (out[key] !== location) delete out.module
+  }
+  if (typeof frame.function === 'string' && scrubSensitiveMessage(frame.function) !== frame.function) out.function = '?'
+  return out
+}
+
+/**
+ * `exception.values[]` with every frame that fails `isCodeFrame` removed and
+ * the others cleaned. A stack trace whose frames cannot be checked is removed.
+ */
 function scrubExceptionFrames(values: unknown[], suspects: string | null): unknown[] {
   return values.map(v => {
-    if (!isRecord(v) || !isRecord(v.stacktrace) || !Array.isArray(v.stacktrace.frames)) return v
-    const frames = suspects === null ? [] : v.stacktrace.frames.filter(f => isCodeFrame(f, suspects))
+    if (!isRecord(v) || v.stacktrace === undefined || v.stacktrace === null) return v
+    if (!isRecord(v.stacktrace) || !Array.isArray(v.stacktrace.frames)) {
+      const out = { ...v }
+      delete out.stacktrace
+      return out
+    }
+    const frames = suspects === null ? [] : v.stacktrace.frames.filter(f => isCodeFrame(f, suspects)).map(scrubFrame)
     return { ...v, stacktrace: { ...v.stacktrace, frames } }
   })
+}
+
+/** `code_file` is a copy of a frame's location: the same rule keeps the two equal. */
+function scrubDebugMeta(meta: AnyRecord): AnyRecord {
+  const out: AnyRecord = { ...meta }
+  if (Array.isArray(meta.images)) {
+    out.images = meta.images.map(image =>
+      isRecord(image) && typeof image.code_file === 'string'
+        ? { ...image, code_file: scrubFrameLocation(image.code_file) }
+        : image)
+  }
+  return out
 }
 
 // ---------------------------------------------------------------------------
@@ -921,37 +1112,61 @@ function scrubExceptionFrames(values: unknown[], suspects: string | null): unkno
 // ---------------------------------------------------------------------------
 
 /**
+ * A log's `sentry.message.parameter.<n>` attributes: the arguments as passed,
+ * labelled by `sentry.message.template` (`cookie: {}`, `token=%s`).
+ */
+function scrubMessageParameters(data: AnyRecord): Map<string, unknown> {
+  const template = data['sentry.message.template']
+  if (typeof template !== 'string') return new Map()
+  const values: unknown[] = []
+  while (`${MESSAGE_PARAMETER}${values.length}` in data) values.push(data[`${MESSAGE_PARAMETER}${values.length}`])
+  return new Map(scrubLabelledValues(template, values).map((value, i) => [`${MESSAGE_PARAMETER}${i}`, value]))
+}
+
+const MESSAGE_PARAMETER = 'sentry.message.parameter.'
+
+/**
  * Span / trace / breadcrumb / log attributes. `extraUrlKeys` adds keys that
  * are URLs only in that container (breadcrumb `from` / `to`).
  */
 function scrubAttributes(data: unknown, extraUrlKeys?: ReadonlySet<string>): unknown {
-  if (!isRecord(data)) return data
-  const out: AnyRecord = {}
+  if (!isRecord(data)) return scrubLooseValue(data)
+  const out: AnyRecord = Object.create(null)
+  const parameters = scrubMessageParameters(data)
   for (const [key, value] of Object.entries(data)) {
     const lower = key.toLowerCase()
+    if (parameters.has(key)) {
+      out[key] = parameters.get(key)
+      continue
+    }
     if (IP_KEYS.has(lower) || FRAGMENT_KEYS.has(lower)) continue
     if (DB_PARAMETER_KEYS.has(lower) || DB_PARAMETER_ATTRIBUTE_RE.test(lower)) continue
-    if (HEADER_ATTRIBUTE_RE.test(lower)) {
-      out[key] = KEPT_HEADER_ATTRIBUTES.has(lower) ? value : FILTERED
+    if (shouldFilterSensitiveValue(key, value)) {
+      out[key] = FILTERED
+    } else if (HEADER_ATTRIBUTE_RE.test(lower)) {
+      out[key] = KEPT_HEADER_ATTRIBUTES.has(lower) ? scrubLooseValue(value) : FILTERED
     } else if (QUERY_KEYS.has(lower)) {
       out[key] = typeof value === 'string' ? scrubQueryBody(value) : scrubQueryString(value)
     } else if (isUrlKey(lower) || extraUrlKeys?.has(lower)) {
-      out[key] = scrubUrlValue(value)
-    } else if (lower.startsWith('sentry.message.')) {
-      // Log template + parameters: free text that may embed a URL or
-      // database values; parameters need not be strings.
-      out[key] = scrubLooseValue(value)
+      out[key] = scrubUrlField(value)
+    } else if (extraUrlKeys === BREADCRUMB_URL_KEYS && lower === 'arguments' && Array.isArray(value)) {
+      out[key] = scrubConsoleArguments(value)
     } else {
-      out[key] = value
+      out[key] = scrubLooseValue(value)
     }
   }
   return out
 }
 
+function scrubUrlField(value: unknown): unknown {
+  const cleaned = scrubUrlValue(value)
+  return typeof cleaned === 'string' ? scrubSensitiveMessage(cleaned) : cleaned
+}
+
 function scrubRequest(request: unknown): AnyRecord | undefined {
   if (!isRecord(request)) return undefined
   const out: AnyRecord = { ...request }
-  if ('url' in out) out.url = scrubUrlValue(out.url)
+  if ('url' in out) out.url = scrubUrlField(out.url)
   if ('query_string' in out) {
     const qs = scrubQueryString(out.query_string)
     if (qs === undefined) delete out.query_string
@@ -974,22 +1189,34 @@ function scrubRequest(request: unknown): AnyRecord | undefined {
   return out
 }
 
+const TRACE_CONTEXT_SCALARS = new Set(['trace_id', 'span_id', 'parent_span_id', 'op', 'origin'])
+
 function scrubContexts(contexts: unknown): unknown {
-  if (!isRecord(contexts)) return contexts
-  const out: AnyRecord = {}
+  if (!isRecord(contexts)) return scrubLooseValue(contexts)
+  const out: AnyRecord = Object.create(null)
   for (const [name, context] of Object.entries(contexts)) {
-    if (!isRecord(context)) {
-      out[name] = context
+    if (shouldFilterSensitiveValue(name, context)) {
+      out[name] = FILTERED
       continue
     }
-    const copy: AnyRecord = { ...context }
-    for (const [key, value] of Object.entries(copy)) {
-      if (name === 'trace' && key === 'data') {
+    if (!isRecord(context)) {
+      out[name] = scrubLooseValue(context)
+      continue
+    }
+    const copy: AnyRecord = Object.create(null)
+    for (const [key, value] of Object.entries(context)) {
+      if (shouldFilterSensitiveValue(key, value)) {
+        copy[key] = FILTERED
+      } else if (name === 'trace' && key === 'data') {
         copy.data = scrubAttributes(value)
       } else if (name === 'trace' && key === 'status') {
         copy.status = scrubSpanStatus(value, context.data)
-      } else if (typeof value === 'string' && CONTEXT_URL_KEY_RE.test(key)) {
-        copy[key] = scrubUrlValue(value)
+      } else if (name === 'trace' && TRACE_CONTEXT_SCALARS.has(key) && typeof value !== 'object') {
+        copy[key] = value
+      } else if (CONTEXT_URL_KEY_RE.test(key)) {
+        copy[key] = scrubUrlField(value)
+      } else {
+        copy[key] = scrubLooseValue(value)
       }
     }
     out[name] = copy
@@ -999,17 +1226,41 @@ function scrubContexts(contexts: unknown): unknown {
 
 const BREADCRUMB_URL_KEYS: ReadonlySet<string> = new Set(['from', 'to'])
 
+/**
+ * A console breadcrumb's message is its arguments joined as text, where a list
+ * is only comma-separated values: `[['code_verifier', value]]` reads
+ * `code_verifier,<value>` and no text rule applies. A list that needed cleaning
+ * is replaced in the message by its cleaned form (#1982).
+ */
+function replaceCleanedLists(message: string, args: readonly unknown[]): string {
+  let out = message
+  for (const arg of args) {
+    if (!Array.isArray(arg)) continue
+    const cleaned = scrubLooseValue(arg)
+    if (cleaned === arg) continue
+    const raw = listText(arg)
+    if (raw) out = out.split(raw).join(listText(cleaned) ?? FILTERED)
+  }
+  return out
+}
+
+/** `String(value)`, or `undefined` for a list holding something without a text form. */
+function listText(value: unknown): string | undefined {
+  try {
+    return String(value)
+  } catch {
+    return undefined
+  }
+}
+
 function scrubBreadcrumbInner(breadcrumb: Breadcrumb): Breadcrumb {
   const out: Breadcrumb = { ...breadcrumb }
-  if ('message' in out) out.message = scrubMessageText(out.message) as string | undefined
-  if ('data' in out) {
-    const data = scrubAttributes(out.data, BREADCRUMB_URL_KEYS)
-    // Console breadcrumbs keep the raw `console.*` arguments here.
-    if (isRecord(data) && Array.isArray(data.arguments)) {
-      data.arguments = data.arguments.map(scrubLooseValue)
-    }
-    out.data = data as Breadcrumb['data']
+  if ('message' in out) {
+    const args = isRecord(out.data) && Array.isArray(out.data.arguments) ? out.data.arguments : []
+    const message = typeof out.message === 'string' ? replaceCleanedLists(out.message, args) : out.message
+    out.message = scrubMessageText(message) as string | undefined
   }
+  if ('data' in out) out.data = scrubAttributes(out.data, BREADCRUMB_URL_KEYS) as Breadcrumb['data']
   return out
 }
 
@@ -1022,7 +1273,8 @@ function scrubBreadcrumbInner(breadcrumb: Breadcrumb): Breadcrumb {
  * the trace view.
  */
 function scrubSpanStatus(status: unknown, data: unknown): unknown {
-  if (typeof status !== 'string' || status === '') return status
+  if (typeof status !== 'string') return scrubLooseValue(status)
+  if (status === '') return status
   const code = isRecord(data) ? data['db.response.status_code'] : undefined
   return scrubMessageText(isDataExceptionCode(code) ? maskFromFirstQuote(status) : status)
 }
@@ -1030,10 +1282,35 @@ function scrubSpanStatus(status: unknown, data: unknown): unknown {
 function scrubSpanInner(span: SpanJSON): SpanJSON {
   const out: SpanJSON = { ...span }
   if ('status' in out) out.status = scrubSpanStatus(out.status, span.data) as SpanJSON['status']
-  if ('description' in out) out.description = scrubText(out.description) as string | undefined
+  if (typeof out.description === 'string') out.description = scrubSensitiveMessage(out.description)
   if ('data' in out) out.data = scrubAttributes(out.data) as SpanJSON['data']
+  if (Array.isArray(out.links)) {
+    out.links = out.links.map(link =>
+      isRecord(link) && 'attributes' in link ? { ...link, attributes: scrubAttributes(link.attributes) } : link) as SpanJSON['links']
+  }
   return out
 }
+
+function scrubRecordValues(record: AnyRecord): AnyRecord {
+  return Object.fromEntries(Object.entries(record).map(([key, value]) => [
+    key,
+    shouldFilterSensitiveValue(key, value) ? FILTERED : scrubLooseValue(value),
+  ]))
+}
+
+/** Exception `type` and `mechanism.data` (#1982); the value and the frames have their own rules. */
+function scrubExceptionFields(exception: AnyRecord, heads: string[]): AnyRecord {
+  const out: AnyRecord = { ...exception }
+  if ('value' in out) out.value = scrubMessageText(maskDataExceptionValue(out.value, heads))
+  if ('type' in out) out.type = scrubMessageText(out.type)
+  if (isRecord(out.mechanism) && 'data' in out.mechanism) {
+    const { data } = out.mechanism
+    out.mechanism = { ...out.mechanism, data: isRecord(data) ? scrubRecordValues(data) : scrubLooseValue(data) }
+  }
+  return out
+}
+
+const USER_FIELDS = new Set(['ip_address', 'id', 'email', 'username', 'name'])
 
 function scrubEventInner<T extends Event>(event: T, hint: EventHint | undefined): T {
   const out = { ...event } as T & AnyRecord
@@ -1043,13 +1320,16 @@ function scrubEventInner<T extends Event>(event: T, hint: EventHint | undefined)
     else delete out.request
   }
   if (typeof out.transaction === 'string') {
-    out.transaction = scrubText(out.transaction) as string
+    out.transaction = scrubSensitiveMessage(out.transaction)
   }
   if (typeof out.message === 'string') out.message = scrubMessageText(out.message) as string
   if (isRecord(out.logentry)) {
     const logentry: AnyRecord = { ...out.logentry }
     if ('message' in logentry) logentry.message = scrubMessageText(logentry.message)
-    if (Array.isArray(logentry.params)) logentry.params = logentry.params.map(scrubLooseValue)
+    if (Array.isArray(logentry.params)) {
+      const template = typeof out.logentry.message === 'string' ? out.logentry.message : ''
+      logentry.params = scrubLabelledValues(template, logentry.params)
+    }
     out.logentry = logentry as Event['logentry']
   }
   if (isRecord(out.exception) && Array.isArray(out.exception.values)) {
@@ -1059,23 +1339,33 @@ function scrubEventInner<T extends Event>(event: T, hint: EventHint | undefined)
     out.exception = {
       ...out.exception,
       values: scrubExceptionFrames(out.exception.values, suspects).map(v =>
-        isRecord(v) && 'value' in v
-          ? { ...v, value: scrubMessageText(maskDataExceptionValue(v.value, heads)) }
-          : v),
+        isRecord(v) ? scrubExceptionFields(v, heads) : v),
     } as Event['exception']
   }
+  if (isRecord(out.debug_meta)) out.debug_meta = scrubDebugMeta(out.debug_meta) as Event['debug_meta']
+  if ('fingerprint' in out) {
+    if (Array.isArray(out.fingerprint)) out.fingerprint = out.fingerprint.map(part => scrubLooseValue(part) as string)
+    else delete out.fingerprint
+  }
   if ('contexts' in out) out.contexts = scrubContexts(out.contexts) as Event['contexts']
+  if ('extra' in out) {
+    out.extra = (isRecord(out.extra) ? scrubRecordValues(out.extra) : scrubLooseValue(out.extra)) as Event['extra']
+  }
   if (isRecord(out.tags)) {
     const tags: AnyRecord = { ...out.tags }
     for (const [key, value] of Object.entries(tags)) {
-      if (isUrlKey(key.toLowerCase())) tags[key] = scrubUrlValue(value)
+      if (shouldFilterSensitiveValue(key, value)) tags[key] = FILTERED
+      else tags[key] = isUrlKey(key.toLowerCase()) ? scrubUrlField(value) : scrubLooseValue(value)
     }
     out.tags = tags as Event['tags']
   }
-  if (isRecord(out.user)) {
-    const user: AnyRecord = { ...out.user }
-    delete user.ip_address
-    out.user = user as Event['user']
+  if ('user' in out) {
+    const entries = isRecord(out.user) ? Object.entries(out.user) : []
+    const user = Object.fromEntries(entries
+      .filter(([key]) => !USER_FIELDS.has(key.toLowerCase()) && !isSensitiveKey(key))
+      .map(([key, value]) => [key, scrubLooseValue(value)]))
+    if (Object.keys(user).length > 0) out.user = user as Event['user']
+    else delete out.user
   }
   if (Array.isArray(out.spans)) {
     out.spans = out.spans.filter(isRecord).map(s => scrubSpanInner(s as unknown as SpanJSON)) as Event['spans']
@@ -1252,6 +1542,92 @@ export function scrubSentryLog(log: Log): Log {
     return scrubLogInner(log)
   } catch {
     return fallbackLog(log)
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Envelopes
+// ---------------------------------------------------------------------------
+
+/** Release-health item types. None of the `beforeSend*` hooks sees them. */
+const SESSION_ITEM_TYPES = new Set(['session', 'sessions'])
+
+function isSessionItem(item: unknown): boolean {
+  return Array.isArray(item) && isRecord(item[0]) && SESSION_ITEM_TYPES.has(item[0].type as string)
+}
+
+/** Removes the identifying fields in place; `false` when the item cannot be checked. */
+function scrubSessionPayload(payload: unknown): boolean {
+  if (!isRecord(payload)) return false
+  delete payload.did
+  if (!('attrs' in payload)) return true
+  if (!isRecord(payload.attrs)) return false
+  delete payload.attrs.ip_address
+  return true
+}
+
+/**
+ * `trace.transaction` in the envelope header: the root span's name, raw. The
+ * trace object may be the one a running span still uses, so it is replaced by
+ * a copy, never written to. A header that cannot be cleaned loses its trace.
+ */
+function scrubTraceHeader(header: unknown): void {
+  if (!isRecord(header)) return
+  try {
+    if (!isRecord(header.trace) || !('transaction' in header.trace)) return
+    const trace: AnyRecord = { ...header.trace }
+    if (typeof trace.transaction === 'string') trace.transaction = scrubMessageText(trace.transaction)
+    else delete trace.transaction
+    header.trace = trace
+  } catch {
+    try {
+      delete header.trace
+    } catch {
+      // The SDK builds a fresh, writable header for every envelope.
+    }
+  }
+}
+
+/**
+ * `beforeEnvelope` client hook (#1982). Cleans the trace header of every
+ * envelope, then the session items. Release-health sessions skip every
+ * `beforeSend*` hook, yet the SDK fills a session's `did` from the scope user
+ * (`id`, else `email`, else `username`) and `attrs.ip_address` from
+ * `user.ip_address` — the fields `scrubSentryEvent` removes from events. Both
+ * are removed here; status, error count, duration and release still go out.
+ * A session item that cannot be checked is dropped. Never throws: the SDK
+ * emits this hook inside `sendEnvelope`.
+ */
+export function scrubSentryEnvelope(envelope: unknown): void {
+  if (!Array.isArray(envelope)) return
+  scrubTraceHeader(envelope[0])
+  if (!Array.isArray(envelope[1])) return
+  const items: unknown[] = envelope[1]
+  try {
+    const kept = items.filter(item => !isSessionItem(item) || scrubSessionPayload((item as unknown[])[1]))
+    if (kept.length !== items.length) items.splice(0, items.length, ...kept)
+  } catch {
+    try {
+      const kept = items.filter(item => !isSessionItem(item))
+      items.splice(0, items.length, ...kept)
+    } catch {
+      // The SDK builds a fresh, writable envelope for every send.
+    }
+  }
+}
+
+type SentryClient = NonNullable<ReturnType<typeof getClient>>
+
+/**
+ * Wires `scrubSentryEnvelope` into a client. Listed in every config's
+ * `integrations` (tests/sentry-scrub-wiring.test.ts guards this).
+ */
+export function sentryScrubIntegration() {
+  return {
+    name: 'SentryScrub',
+    setup(client: SentryClient) {
+      client.on('beforeEnvelope', scrubSentryEnvelope)
+    },
   }
 }
 

@@ -5,6 +5,7 @@ import {
   scrubSentryEvent,
   scrubSentryLog,
   scrubSentrySpan,
+  sentryScrubIntegration,
 } from '@/lib/observability/sentryScrub'
 
 Sentry.init({
@@ -32,6 +33,7 @@ Sentry.init({
     // second line. If `data: false` comes off, nothing errors — bodies just
     // reappear in Sentry.
     Sentry.requestDataIntegration({ include: { cookies: false, data: false } }),
+    sentryScrubIntegration(),
   ],
   // #1274 — every payload the SDK sends goes through the shared scrub:
   // invite tokens and ledger filter values out of URLs, cookies / headers /

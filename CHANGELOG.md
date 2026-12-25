@@ -73,6 +73,12 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
   使用者：這次僅更新文件，使用方式照舊，repo 提供公開層級的威脅模型與安全政策連結。
   技術：新增 `docs/THREAT-MODEL.md` 與 `.claude/skills/verify/SKILL.md`，並在 `SECURITY.md` 新增威脅模型連結小節。
 
+### Security
+
+- **強化既有 Sentry 事件／log 清洗鏈的敏感欄位遮蔽與去識別（#1982）**
+  使用者：無可見變化。
+  技術：清洗鏈對訊息、log、breadcrumb、extra、contexts、tags、user、span 與 release-health session 一律遮蔽 token、OAuth code、cookie、email 與使用者 id（新增 `sentrySensitive.ts`、`sentryTextScan.ts`）；範圍含堆疊檔名、整段 header 值、物件與成對的參數、編碼過的文字與 envelope 的 trace 名稱。`area`／`op`／`error_code` 等觀測欄位、路徑 id 與 bundle 路徑保留。
+
 ## [1.10.1] - 2026-12-10
 
 主題：**搜尋找得到、新手少卡關**——首頁與搬遷頁搜尋標題改版、台灣限定 App 搬遷頁不收錄、新手引導直接開始、匯入後可調整並整批復原、設定頁意見回饋入口、連線中斷自動恢復。
