@@ -9,7 +9,9 @@ import { onRadioGroupKeyDown, rovingTabIndex } from '@/app/(dashboard)/_componen
 import type { Translations } from '@/lib/i18n/locales/zh-TW'
 
 interface SplitTypeSelectorProps {
-  value: SplitType
+  /** Null leaves every card unchecked and hides payment previews. */
+  value: SplitType | null
+  disabled?: boolean
   splitRatioA: number            // 1–99; only meaningful when value = 'weighted' or 'half'
   onSplitRatioAChange: (r: number) => void
   onChange: (split: SplitType) => void
@@ -54,7 +56,7 @@ function splitSub(sts: STS, splitId: 'all_mine' | 'all_theirs', payerWho: 'M' | 
     : sts.allTheirsPartnerPaid.replace('{amount}', formatLedgerAmount(amount, baseCurrency))
 }
 
-export function SplitTypeSelector({ value, splitRatioA, onSplitRatioAChange, onChange, amount, payerWho, defaultViewerShare }: SplitTypeSelectorProps) {
+export function SplitTypeSelector({ value, disabled = false, splitRatioA, onSplitRatioAChange, onChange, amount, payerWho, defaultViewerShare }: SplitTypeSelectorProps) {
   const t = useTranslations()
   const baseCurrency = useBaseCurrency()
   const sts = t.splitTypeSelector
@@ -84,18 +86,21 @@ export function SplitTypeSelector({ value, splitRatioA, onSplitRatioAChange, onC
           type="button"
           role="radio"
           aria-checked={isWeighted}
+          disabled={disabled}
           tabIndex={rovingTabIndex(isWeighted, true, anyChecked)}
           onClick={() => onChange('weighted')}
-          className="flex items-center gap-3 w-full text-left bg-transparent border-0 p-0 cursor-pointer transition-all duration-150"
+          className="flex items-center gap-3 w-full text-left bg-transparent border-0 p-0 cursor-pointer disabled:cursor-default disabled:opacity-50 transition-all duration-150"
         >
           <SplitGlyph kind="weighted" active={isWeighted} ratioA={splitRatioA} />
           <div className="flex-1">
             <div className="text-base font-medium tracking-tight" style={{ color: 'var(--ink)' }}>
               {weightedLabel}
             </div>
-            <div className="text-sm mt-0.5" style={{ color: 'var(--ink-3)' }}>
-              {weightedSub(sts, payerWho, amount, splitRatioA, baseCurrency)}
-            </div>
+            {value !== null && (
+              <div className="text-sm mt-0.5" style={{ color: 'var(--ink-3)' }}>
+                {weightedSub(sts, payerWho, amount, splitRatioA, baseCurrency)}
+              </div>
+            )}
           </div>
           <div className="w-5 h-5 rounded-full transition-all duration-150"
             style={{
@@ -147,9 +152,10 @@ export function SplitTypeSelector({ value, splitRatioA, onSplitRatioAChange, onC
             type="button"
             role="radio"
             aria-checked={sel}
+            disabled={disabled}
             tabIndex={rovingTabIndex(sel, false, anyChecked)}
             onClick={() => onChange(s.id)}
-            className="flex items-center gap-3 px-3.5 py-3 rounded-bubble cursor-pointer text-left transition-all duration-150"
+            className="flex items-center gap-3 px-3.5 py-3 rounded-bubble cursor-pointer disabled:cursor-default disabled:opacity-50 text-left transition-all duration-150"
             style={{
               background: 'var(--surface)',
               border: sel ? '1.5px solid var(--ink)' : '1px solid var(--hairline)',
@@ -159,9 +165,11 @@ export function SplitTypeSelector({ value, splitRatioA, onSplitRatioAChange, onC
               <div className="text-base font-medium tracking-tight" style={{ color: 'var(--ink)' }}>
                 {s.label}
               </div>
-              <div className="text-sm mt-0.5" style={{ color: 'var(--ink-3)' }}>
-                {splitSub(sts, s.id, payerWho, amount, baseCurrency)}
-              </div>
+              {value !== null && (
+                <div className="text-sm mt-0.5" style={{ color: 'var(--ink-3)' }}>
+                  {splitSub(sts, s.id, payerWho, amount, baseCurrency)}
+                </div>
+              )}
             </div>
             <div className="w-5 h-5 rounded-full transition-all duration-150"
               style={{

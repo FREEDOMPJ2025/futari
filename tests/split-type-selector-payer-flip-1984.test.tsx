@@ -5,25 +5,16 @@ import { SplitTypeSelector } from '@/app/(dashboard)/dashboard/_components/Split
 import { transactionDelta, type SplitType } from '@/lib/balance'
 import { formatLedgerAmount } from '@/lib/currency'
 import { TranslationsProvider } from '@/lib/i18n/client'
-import { en } from '@/lib/i18n/locales/en'
-import { ja } from '@/lib/i18n/locales/ja'
-import { zhCN } from '@/lib/i18n/locales/zh-CN'
-import { zhTW } from '@/lib/i18n/locales/zh-TW'
+import { splitFlipLocales } from './_mocks/splitFlipLocales'
 
 vi.mock('@/app/(dashboard)/_components/MemberContext', () => ({
   useBaseCurrency: () => 'twd',
 }))
 
-const locales = [
-  { locale: 'zh-TW', t: zhTW },
-  { locale: 'zh-CN', t: zhCN },
-  { locale: 'en', t: en },
-  { locale: 'ja', t: ja },
-]
 const amount = 1000
 const formattedAmount = formatLedgerAmount(amount, 'twd')
 
-describe.each(locales)('SplitTypeSelector ($locale)', ({ locale, t }) => {
+describe.each(splitFlipLocales)('SplitTypeSelector ($locale)', ({ locale, t }) => {
   it.each([
     { payerWho: 'M', payerIs: 'a', mine: 'all_mine', partners: 'all_theirs', mineDelta: 0, partnersDelta: 1000 },
     { payerWho: 'T', payerIs: 'b', mine: 'all_theirs', partners: 'all_mine', mineDelta: -1000, partnersDelta: 0 },
