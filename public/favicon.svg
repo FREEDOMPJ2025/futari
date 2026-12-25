@@ -1,11 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <rect width="32" height="32" rx="6" fill="#FBEDE0"/>
-  <rect width="32" height="32" rx="6" fill="none" stroke="#3A2419" stroke-opacity="0.12"/>
-  <g transform="translate(16 16.4)">
-    <path d="M -3.5 -8.4 A 3.5 3.5 0 0 1 3.5 -8.4" fill="none" stroke="#3A2419" stroke-width="2.2" stroke-linecap="round"/>
-    <rect x="-5.676" y="-8.5" width="11.352" height="2.75" rx="1.21" fill="#3A2419"/>
-    <path d="M -6.6 -6.4 L 6.6 -6.4 L 5.7 6.4 L -5.7 6.4 Z" fill="none" stroke="#3A2419" stroke-width="2.2" stroke-linejoin="round"/>
-    <rect x="-7.128" y="6.07" width="14.256" height="2.97" rx="1.21" fill="#3A2419"/>
-    <path d="M 0 -4.62 C 1.995 -2.415, 2.625 -0.63, 2.625 0.945 C 2.625 2.94, 1.418 4.2, 0 4.2 C -1.418 4.2, -2.625 2.94, -2.625 0.945 C -2.625 -0.63, -1.995 -2.415, 0 -4.62 Z" fill="#E08856"/>
-  </g>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="16 CSS px favicon">
+    <rect width="16" height="16" rx="3" fill="#c68e75"/><path d="M6 4H10Q12 4 12 6V11Q12 13 10 13H6Q4 13 4 11V6Q4 4 6 4Z" fill="#fff0ca"/>
+    <path d="M4 11.4Q8 12.4 12 11.4" fill="none" stroke="#a46b51" stroke-width=".85"/>
+    <path d="M8 5L11 8L8 11L5 8ZM8 7L7 8L8 9L9 8Z" fill="#8a3623" fill-rule="evenodd"/>
+    <path d="M6 3h4v1H6zM6 13h4v1H6zM7.5 1h1v2h-1z" fill="#271e1b"/>
+    </svg>

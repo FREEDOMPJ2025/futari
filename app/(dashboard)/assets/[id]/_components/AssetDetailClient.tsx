@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation'
 import { BottomNav } from '@/app/(dashboard)/_components/BottomNav'
 import { TransactionFeed } from '@/app/(dashboard)/_components/TransactionFeed'
 import { AddSheet, type AddSheetInitial } from '@/app/(dashboard)/dashboard/_components/AddSheet'
+import type { AddSheetCreateEntry } from '@/lib/analytics/addSheet'
 import { AssetSheet, type AssetSheetInitial } from '@/app/(dashboard)/assets/_components/AssetSheet'
 import { useRealtimeEvents } from '@/app/(dashboard)/_components/RealtimeProvider'
 import { useMember } from '@/app/(dashboard)/_components/MemberContext'
@@ -77,6 +78,7 @@ export function AssetDetailClient({
   const { isPast } = useMember()
   const [editAssetOpen, setEditAssetOpen] = useState(false)
   const [addOpen, setAddOpen] = useState(false)
+  const [addEntry, setAddEntry] = useState<AddSheetCreateEntry>('fab')
   const [editingTx, setEditingTx] = useState<AddSheetInitial | null>(null)
   const [fuelSheetOpen, setFuelSheetOpen] = useState(false)
   const [fuelSheetMode, setFuelSheetMode] = useState<'create' | 'edit'>('create')
@@ -231,7 +233,7 @@ export function AssetDetailClient({
             {fuelType !== 'electric' && !isPast && (
               <button
                 type="button"
-                onClick={() => setAddOpen(true)}
+                onClick={() => { setAddEntry('car_other_expense'); setAddOpen(true) }}
                 className="relative h-7 px-2.5 rounded-lg inline-flex items-center gap-1.5 text-xs font-medium before:absolute before:-inset-y-2 before:inset-x-0 before:content-[''] bg-surface border border-hairline text-ink-2"
               >
                 <svg width="9" height="9" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -243,7 +245,7 @@ export function AssetDetailClient({
           </div>
         )}
         onItemClick={handleTxItemClick}
-        emptyState={<AibutsuHintCard type="car" onCtaPress={isPast ? undefined : () => setAddOpen(true)} />}
+        emptyState={<AibutsuHintCard type="car" onCtaPress={isPast ? undefined : () => { setAddEntry('aibutsu_hint'); setAddOpen(true) }} />}
         loader={async (cursor) => unwrapAction(await loadMoreTransactionsForAsset(assetId, cursor, pageSize))}
         acceptInsert={(row) => row.assetId === assetId}
         renderRow={(tx: PagedTxnRow) => {
@@ -292,6 +294,7 @@ export function AssetDetailClient({
       <BottomNav
         onAddClick={() => {
           if (fuelType === 'electric') {
+            setAddEntry('fab')
             setAddOpen(true)
           } else {
             setFuelSheetMode('create')
@@ -305,16 +308,16 @@ export function AssetDetailClient({
           fuelType === 'electric' ? (
             <>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <path d="M10 3v14M3 10h14" stroke="#fff" strokeWidth="1.8" strokeLinecap="round"/>
+                <path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"/>
               </svg>
               <span>{t.assetDetail.addOtherExpense}</span>
             </>
           ) : (
             <>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                <rect x="3" y="4" width="9" height="13" rx="1" stroke="#fff" strokeWidth="1.6"/>
-                <path d="M12 9h2a2 2 0 012 2v3a1 1 0 002 0V8l-2-2" stroke="#fff" strokeWidth="1.6" strokeLinecap="round"/>
-                <path d="M5 7h5" stroke="#fff" strokeWidth="1.6" strokeLinecap="round"/>
+                <rect x="3" y="4" width="9" height="13" rx="1" stroke="currentColor" strokeWidth="1.6"/>
+                <path d="M12 9h2a2 2 0 012 2v3a1 1 0 002 0V8l-2-2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
+                <path d="M5 7h5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"/>
               </svg>
               <span>{t.assetDetail.refuel}</span>
             </>
@@ -332,6 +335,7 @@ export function AssetDetailClient({
       />
 
       <AddSheet
+        entry={addEntry}
         open={addOpen || editingTx !== null}
         onClose={() => { setAddOpen(false); setEditingTx(null) }}
         initial={editingTx ?? undefined}

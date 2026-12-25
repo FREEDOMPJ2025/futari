@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { BottomNav } from '@/app/(dashboard)/_components/BottomNav'
 import { TransactionFeed } from '@/app/(dashboard)/_components/TransactionFeed'
 import { AddSheet, type AddSheetInitial } from '@/app/(dashboard)/dashboard/_components/AddSheet'
+import type { AddSheetCreateEntry } from '@/lib/analytics/addSheet'
 import { AssetSheet, type AssetSheetInitial } from '@/app/(dashboard)/assets/_components/AssetSheet'
 import { AibutsuHeader, useTint, type SiblingChip } from './AibutsuHeader'
 import { SectionHeader, InfoCard, InfoRow, MoneyLine, AgeDisplay } from './aibutsu-ui'
@@ -50,6 +51,7 @@ export function PetDetailClient({ assetId, name, notes, details, summary, assetS
   const today = useToday()
   const age = computeAge(details?.birthDate, today)
   const [addOpen, setAddOpen] = useState(false)
+  const [addEntry, setAddEntry] = useState<AddSheetCreateEntry>('fab')
   const [editOpen, setEditOpen] = useState(false)
   const [editingTx, setEditingTx] = useState<AddSheetInitial | null>(null)
   const tint = useTint('pet')
@@ -146,7 +148,7 @@ export function PetDetailClient({ assetId, name, notes, details, summary, assetS
         loader={async (cursor) => unwrapAction(await loadMoreTransactionsForAsset(assetId, cursor, pageSize))}
         acceptInsert={(row) => row.assetId === assetId}
         onItemClick={handleTxClick}
-        emptyState={<AibutsuHintCard type="pet" onCtaPress={isPast ? undefined : () => setAddOpen(true)} />}
+        emptyState={<AibutsuHintCard type="pet" onCtaPress={isPast ? undefined : () => { setAddEntry('aibutsu_hint'); setAddOpen(true) }} />}
         header={(count) => (
           <div className="text-xs tracking-[1.5px] uppercase text-ink-3 font-numeric">
             {pickPlural(locale, count, t.assetDetail.timelineEntries).replace('{count}', String(count))}
@@ -156,8 +158,9 @@ export function PetDetailClient({ assetId, name, notes, details, summary, assetS
 
       {/* Asset CRUD (onEditClick) is exempt from past-epoch guard, but FAB
           opens an AddSheet that creates a new transaction — hide it. */}
-      <BottomNav onAddClick={() => setAddOpen(true)} fabVariant="primary" hideFab={isPast} />
+      <BottomNav onAddClick={() => { setAddEntry('fab'); setAddOpen(true) }} fabVariant="primary" hideFab={isPast} />
       <AddSheet
+        entry={addEntry}
         open={addOpen || editingTx !== null}
         onClose={() => { setAddOpen(false); setEditingTx(null) }}
         initial={editingTx ?? undefined}

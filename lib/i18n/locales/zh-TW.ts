@@ -157,23 +157,28 @@ export type Translations = {
   }
 
   landing: {
-    /** ALL CAPS small kicker shown above the giant tagline on desktop. */
-    heroKicker: string
-    /** Tagline as inline HTML — uses `<br />` to break.
-     *  Mobile renders this twice (once as the headline, once larger);
-     *  desktop renders it once as the giant 96px headline. */
-    taglineHtml: string
-    /** Hero body copy — supports inline `<br />`. */
-    bodyHtml: string
-    /** Primary CTA label — appears in top nav (desktop), hero, and
-     *  must keep <= ~6 characters in CJK for the mobile pill. */
+    heroA3: {
+      wordmark: string
+      signIn: string
+      signInAria: string
+      titleLine1: string
+      titleLine2: string
+      subtitle: string
+      ledgerAria: string
+      ledgerTitle: string
+      ledgerSplit: string
+      payments: readonly [
+        { avatar: string; item: string; payer: string },
+        { avatar: string; item: string; payer: string },
+      ]
+      balanceLabel: string
+      balanceSentence: string
+      sampleNote: string
+    }
+    /** Primary hero CTA label for the web and native sign-in flows. */
     cta: string
     /** Caption under mobile CTA, e.g. 「免費 · 兩人一本帳 · 用 Google 或 Apple 繼續」 */
     ctaHint: string
-    /** Secondary desktop CTA — sign-in link for returning users. Swaps to
-     *  `useWebVersion` when the primary CTA is the Google Play link
-     *  (`playStoreCta`, Android browsers; #1413, #1901). */
-    alreadyHaveAccount: string
     /** Primary-CTA label for an iPhone/iPad browser visitor (#1413), replacing
      *  #1333's `appStoreNote`: the CTA itself now links out to the App Store,
      *  rather than a secondary footnote beside a web-first CTA. Never shown
@@ -218,10 +223,6 @@ export type Translations = {
       link: string
       closeAria: string
     }
-    /** Secondary link shown instead of `alreadyHaveAccount` when the primary
-     *  CTA is `playStoreCta` (#1413, #1901) — that CTA isn't a returning-user
-     *  sign-in, so this offers the web app as the alternative instead. */
-    useWebVersion: string
     /** Trust pills next to the desktop CTA (compact variant of `<TrustSection>`). */
     trustEncrypted: string
     trustFree: string
@@ -1419,6 +1420,12 @@ export type Translations = {
     quickAccessRow: string
     currency: string
     sectionApp: string
+    appearance: {
+      label: string
+      light: string
+      dark: string
+      system: string
+    }
     offlineBrowsing: string
     offlineHintOff: string
     offlineHintOn: string
@@ -3751,12 +3758,26 @@ export const zhTW: Translations = {
   },
 
   landing: {
-    heroKicker: 'A COUPLE\'S LEDGER',
-    taglineHtml: '兩個人，<br />一本帳。',
-    bodyHtml: '為伴侶與夫妻設計的共同記帳。<br />日子一天天記下來，回頭看會很暖。',
-    cta: '一起記錄',
+    heroA3: {
+      wordmark: 'Futari',
+      signIn: '登入',
+      signInAria: '已有帳號，登入',
+      titleLine1: '兩個人一起記，',
+      titleLine2: '誰先付不用算',
+      subtitle: '各自記下先付的那筆，共同帳本會算好誰欠誰多少。',
+      ledgerAria: '共同帳本示意',
+      ledgerTitle: '我們的帳本',
+      ledgerSplit: '兩人平分',
+      payments: [
+        { avatar: '安', item: '晚餐', payer: '小安先付' },
+        { avatar: '宏', item: '日用品', payer: '阿宏先付' },
+      ],
+      balanceLabel: '目前餘額',
+      balanceSentence: '阿宏欠小安',
+      sampleNote: '示意帳目',
+    },
+    cta: '建立帳本',
     ctaHint: '免費 · 兩人一本帳 · 用 Google 或 Apple 繼續',
-    alreadyHaveAccount: '已經有帳號 · 登入',
     appStoreCta: '在 App Store 下載',
     appStoreCtaHint: 'iPhone 與 iPad 都能用',
     playStoreCta: '在 Google Play 下載',
@@ -3772,7 +3793,6 @@ export const zhTW: Translations = {
       link: '到 Google Play 下載',
       closeAria: '關閉',
     },
-    useWebVersion: '先用網頁版',
     trustEncrypted: '只開放給你們倆',
     trustFree: '免費使用',
     trustPwa: 'iPhone App · Android App · 網頁版',
@@ -4662,6 +4682,12 @@ export const zhTW: Translations = {
     quickAccessRow: '個人與帳本設定',
     currency: '幣別',
     sectionApp: '應用',
+    appearance: {
+      label: '外觀',
+      light: '淺色',
+      dark: '深色',
+      system: '跟隨系統',
+    },
     offlineBrowsing: '離線瀏覽',
     offlineHintOff: '在無網路時看不到歷史記錄。開啟後，最近瀏覽過的頁面會存在這台裝置上。',
     offlineHintOn: '無網路時可看最近一次連線時的記錄。資料只存在這台裝置；登出時會一併關閉並清除，重新登入後需要再開啟一次。',

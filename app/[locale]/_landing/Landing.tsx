@@ -9,16 +9,13 @@ import {
   StatsGlyph,
   ShieldOutlineGlyph,
 } from './FutariMark'
-import { IllustrationSlot } from './IllustrationSlot'
 import { LandingCtaHint } from './LandingCtaHint'
 import { LandingCtaLink } from './LandingCtaLink'
 import { FeatureOutingTextLink } from '../_components/FeatureOutingTextLink'
 import { DesktopDownloadBlock } from './DesktopDownloadBlock'
-import { LandingExampleCard } from './LandingExampleCard'
 import { LandingPrimaryCta } from './LandingPrimaryCta'
-import { LandingSecondaryCta } from './LandingSecondaryCta'
 import { LandingStandaloneRedirect } from './LandingStandaloneRedirect'
-import { PhonePreview } from './PhonePreview'
+import { LandingHeroLedger } from './LandingHeroLedger'
 import { PlayLaunchBanner } from './PlayLaunchBanner'
 import { PlayStoreBadge } from './PlayStoreBadge'
 import { AppStoreBadge } from './AppStoreBadge'
@@ -31,12 +28,13 @@ import { Phrase } from '../_components/Phrase'
 import { phraseHtml } from '@/lib/i18n/phrase'
 import { localizedHref } from '@/lib/i18n/path'
 import './landing-motion.css'
+import './landing-hero.css'
 
 type LandingStrings = Translations['landing']
 
 type Props = {
   t: LandingStrings
-  /** 「已有帳號」次要 link + 主 CTA 的 SSR 預設 — 永遠指 sign-in（locale-aware）。
+  /** 頁首登入 link + 主 CTA 的 SSR 預設 — 永遠指 sign-in（locale-aware）。
    *  主 CTA 在 client hydrate 後若偵測到 session，會改指 dashboardHref (#920 P1)。 */
   signInHref: string
   /** 主 CTA 已登入時的目的地（/dashboard）— client-side 才會切過去。 */
@@ -82,7 +80,7 @@ type Props = {
 }
 
 // Public landing page. Mobile-first (single column, 2×2 feature grid),
-// promoted to a two-column hero + 4-column feature row at md+ (>=768px).
+// with a two-column hero on desktop.
 // All copy is i18n-driven via t.landing — see Translations type.
 
 // Body HTML with zh phrase breaks (#1528 F2): `ph` joins the class list only
@@ -93,7 +91,7 @@ function phraseBodyHtml(html: string) {
 }
 
 export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner, checkingLabel, useCaseHrefs, migrateHrefs, featureOutingHref, legalLinks, languageSwitcher }: Props) {
-  const body = phraseBodyHtml(t.bodyHtml)
+  const { heroA3 } = t
   const subtitle = phraseBodyHtml(t.featuresSubtitleHtml)
   return (
     <main
@@ -118,166 +116,60 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
           PLAY_LAUNCH_BANNER_LAST_DAY. */}
       {showLaunchBanner && <PlayLaunchBanner t={t.launchBanner} />}
 
-      {/* TOP BAR */}
-      <header className="relative z-10 flex items-center justify-between px-6 md:px-12 pt-3 md:pt-6 pb-1">
-        <div className="flex items-center gap-2">
-          <FutariMark size={22} />
-          <span
-            className="text-lg md:text-title font-medium"
-            style={{
-              fontFamily: 'var(--font-fraunces)',
-              letterSpacing: '-0.2px',
-            }}
-          >
-            Futari
+      <div className="landing-a3">
+        <header className="landing-a3-header">
+          <span className="landing-a3-wordmark">
+            <span aria-hidden="true" className="landing-a3-nav-lantern" />
+            {heroA3.wordmark}
           </span>
-          <span
-            aria-hidden="true"
-            className="hidden md:inline text-xs ml-2"
-            style={{ color: 'var(--ink-2)', letterSpacing: '3px' }}
+          <LandingCtaLink
+            href={signInHref}
+            ctaLocation="secondary"
+            target="sign_in"
+            ariaLabel={heroA3.signInAria}
+            className="landing-a3-sign-in"
           >
-            ふたり
-          </span>
-        </div>
-
-        {/* Desktop CTA in top-right; mobile relies on hero CTA only */}
-        <LandingPrimaryCta
-          signInHref={signInHref}
-          dashboardHref={dashboardHref}
-          ctaLocation="desktop_header"
-          className="fc-edge hidden md:inline-flex items-center justify-center h-11 px-5 rounded-xl text-sm font-medium cursor-pointer transition-opacity duration-150 ease-out hover:opacity-90 active:opacity-80 motion-reduce:transition-none"
-          style={{
-            background: 'var(--ink)',
-            color: 'var(--on-fill)',
-            letterSpacing: '1.2px',
-            textDecoration: 'none',
-          }}
-          appStoreLabel={t.appStoreCta}
-          playStoreLabel={t.playStoreCta}
-        >
-          {t.cta}
-        </LandingPrimaryCta>
-      </header>
-
-      {/* HERO — single column on mobile, two columns on md+ */}
-      <section id="landing-hero" className="relative z-10 px-6 md:px-16 pt-10 md:pt-12 pb-12 md:pb-20 max-w-md md:max-w-none mx-auto">
-        <div className="flex flex-col md:flex-row md:items-center md:gap-10 md:max-w-[1280px] md:mx-auto">
-          {/* Copy block */}
-          <div className="text-center md:text-left md:w-[400px] lg:w-[520px] md:shrink-0">
-            {/* mobile: illustration band leads — replaces the large mark */}
-            <div className="md:hidden mb-6 px-1">
-              <IllustrationSlot mobile />
-            </div>
-
-            {/* mobile only: Futari wordmark + kana, decorative — h1 below
-                carries the actual page heading (tagline) so screen-reader
-                navigation lands on page purpose, not the brand name. */}
-            <p
-              className="md:hidden m-0 text-center text-display-wordmark"
-              style={{
-                fontFamily: 'var(--font-fraunces)',
-                fontWeight: 500,
-                letterSpacing: '-1.5px',
-                lineHeight: 1,
-              }}
-            >
-              Futari
-            </p>
-            {/* desktop: small kicker above title */}
-            <p
-              className="hidden md:block m-0 mb-6 text-sm"
-              style={{
-                fontFamily: 'var(--font-fraunces)',
-                color: 'var(--ink-2)',
-                letterSpacing: '4px',
-              }}
-            >
-              <Phrase body text={t.heroKicker} />
-            </p>
-
-            <h1
-              className="cjk-h cjk-d m-0 leading-none md:leading-[1]"
-              style={{
-                fontFamily: 'var(--font-fraunces)',
-                fontWeight: 500,
-                letterSpacing: '-1.5px',
-              }}
-            >
-              <span
-                className="cjk-h cjk-d ph block text-display-tagline font-normal leading-[1.15] tracking-[-1px] md:inline md:text-display-tagline-lg md:font-medium md:leading-[1] md:tracking-[-3.5px]"
-                dangerouslySetInnerHTML={{ __html: phraseHtml(t.taglineHtml) }}
-              />
-            </h1>
-
-            {/* body — both layouts */}
-            <p
-              className={`${body.ph}m-0 mt-5 md:mt-7 text-base md:text-lg leading-[1.7] mx-auto md:mx-0`}
-              style={{
-                color: 'var(--ink-2)',
-                maxWidth: 320,
-              }}
-              dangerouslySetInnerHTML={{ __html: body.__html }}
-            />
-
-            {/* CTA row */}
-            <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 mt-10">
+            {heroA3.signIn}
+          </LandingCtaLink>
+        </header>
+        <section id="landing-hero">
+          <div className="landing-a3-layout">
+            <div className="landing-a3-copy">
+              <h1 className="landing-a3-title">
+                {heroA3.titleLine1}{' '}
+                <span>{heroA3.titleLine2}</span>
+              </h1>
+              <p className="landing-a3-subtitle">{heroA3.subtitle}</p>
               <LandingPrimaryCta
                 signInHref={signInHref}
                 dashboardHref={dashboardHref}
                 ctaLocation="hero"
-                className="fc-edge flex items-center justify-center w-full md:w-auto md:px-8 h-[54px] md:h-14 rounded-2xl md:rounded-bubble text-base font-medium cursor-pointer transition-opacity duration-150 ease-out hover:opacity-90 active:opacity-80 motion-reduce:transition-none"
-                style={{
-                  background: 'var(--ink)',
-                  color: 'var(--on-fill)',
-                  letterSpacing: '1.8px',
-                  textDecoration: 'none',
-                }}
+                className="landing-a3-primary"
                 appStoreLabel={t.appStoreCta}
                 playStoreLabel={t.playStoreCta}
               >
                 {t.cta}
               </LandingPrimaryCta>
-              <LandingSecondaryCta
-                signInHref={signInHref}
-                className="hidden md:inline-flex items-center justify-center h-14 px-5 rounded-bubble text-sm cursor-pointer transition-opacity duration-150 ease-out hover:opacity-70 active:opacity-60 motion-reduce:transition-none"
-                style={{
-                  color: 'var(--ink-2)',
-                  letterSpacing: '1px',
-                  textDecoration: 'none',
-                }}
-                androidLabel={t.useWebVersion}
+              <LandingCtaHint
+                className="landing-a3-cta-hint md:hidden m-0 mt-3 text-xs"
+                style={{ letterSpacing: '0.3px' }}
+                appStoreHint={t.appStoreCtaHint}
+                playStoreHint={t.playStoreCtaHint}
               >
-                {t.alreadyHaveAccount}
-              </LandingSecondaryCta>
+                {t.ctaHint}
+              </LandingCtaHint>
             </div>
 
-            {/* Mobile sub-CTA hint (#1413: text depends on the resolved CTA variant) */}
-            <LandingCtaHint
-              className="md:hidden m-0 mt-3 text-center text-xs"
-              style={{ color: 'var(--ink-2)', letterSpacing: '0.3px' }}
-              appStoreHint={t.appStoreCtaHint}
-              playStoreHint={t.playStoreCtaHint}
-            >
-              {t.ctaHint}
-            </LandingCtaHint>
-
-            {/* Mobile-only secondary entry (#1277): desktop already has the
-                sign-in link inline in the CTA row above; on mobile there was
-                no way for a returning user to reach it without retracing the
-                Google/Apple OAuth flow behind the primary CTA. Swaps to "先用
-                網頁版" when the primary CTA above is Google Play (#1413,
-                #1901) — that CTA isn't a returning-user sign-in, so the
-                default label would be wrong. */}
-            <div className="md:hidden mt-1 flex justify-center">
-              <LandingSecondaryCta
-                signInHref={signInHref}
-                className="min-h-11 inline-flex items-center justify-center px-3 text-sm text-ink-2 cursor-pointer transition-opacity duration-150 ease-out hover:opacity-70 active:opacity-60 motion-reduce:transition-none"
-                androidLabel={t.useWebVersion}
-              >
-                {t.alreadyHaveAccount}
-              </LandingSecondaryCta>
+            <div className="landing-a3-visual">
+              <div aria-hidden="true" className="landing-a3-lantern-field">
+                <div className="landing-a3-glow" />
+                <div className="landing-a3-lantern" />
+              </div>
+              <LandingHeroLedger t={heroA3} />
             </div>
+          </div>
 
+          <div className="landing-a3-downloads">
             {/* #1930 — official store badges under the CTA cluster (#1901
                 added the Play badge). Desktop and other browsers: App Store
                 left, Google Play right. iPhone/iPad: App Store only. Android:
@@ -300,14 +192,8 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
                 is Chinese only). Always shown (not tied to the launch banner);
                 hidden in the native shells like the Play badge. Order (Daphne,
                 #1906 issuecomment-6611277707): CTA row → store badges (#1930)
-                → QR card (#1906) → mt-10 → this film → example card. Keep the
-                film after the QR card and before the example card. */}
+                → QR card (#1906) → mt-10 → this film. */}
             {showsLaunchFilm(locale) && <LaunchFilm className="mt-10" />}
-
-            {/* #1852 — example card below the sign-in link: one expense and how it
-                splits. Below the CTA so the button keeps its first-screen spot;
-                shown up to 1279px, where PhonePreview takes over. */}
-            <LandingExampleCard t={t} />
 
             {/* Trust row — desktop only; full version lives below the
                 Features section (see <TrustSection variant="full" /> below). */}
@@ -315,26 +201,8 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
               <TrustSection t={t} variant="compact" />
             </div>
           </div>
-
-          {/* Illustration + demoted phone — desktop only */}
-          <div className="hidden md:flex flex-1 self-stretch relative min-h-[420px] items-stretch py-2">
-            <IllustrationSlot />
-            {/* PhonePreview demoted to secondary product proof — overlaps illo corner.
-                (#1528 F3) The wrapper's layout box is the unscaled 320x640 phone, so
-                at 1024-1580 it reached up under the header CTA and won hit-testing
-                (a centre click didn't navigate, no error). Two parts: -bottom-8 sits
-                the phone low enough that its tilted top edge clears the header, and
-                pointer-events-none because the mock is aria-hidden and not interactive.
-                (#1528 N1) From xl, not lg: at 1024-1279 the illustration column is
-                too narrow and the mock covered 41-72% of it, hiding the couple, so
-                those widths show the illustration alone and the dots leave the
-                couple's own phone (landing-motion.css keeps the same 1280 switch). */}
-            <div className="hidden xl:block absolute right-[-8px] -bottom-8 z-10 pointer-events-none">
-              <PhonePreview t={t} scale={0.78} />
-            </div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
       {/* FEATURES — 2 columns on mobile, 4 columns on md+ */}
       <section
@@ -496,9 +364,10 @@ export function Landing({ t, signInHref, dashboardHref, locale, showLaunchBanner
           <div className="flex flex-wrap items-center justify-center gap-3">
             {languageSwitcher}
             <span
-              className="text-xs whitespace-nowrap"
+              className="inline-flex items-center gap-2 text-xs whitespace-nowrap"
               style={{ color: 'var(--ink-2)', letterSpacing: '2px' }}
             >
+              <FutariMark size={18} />
               © 2026 · MADE IN TAIWAN
             </span>
           </div>

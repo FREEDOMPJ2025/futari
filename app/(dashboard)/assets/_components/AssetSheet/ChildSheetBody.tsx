@@ -341,7 +341,7 @@ export function ChildSheetBody({ open, onClose, onMutated, typePickerSlot, initi
               className="relative flex-1 h-9 rounded-chip text-sm font-medium before:absolute before:-inset-y-1 before:inset-x-0 before:content-[''] font-numeric"
               style={{
                 border: bloodType === b ? `1.5px solid var(--ink)` : `1px solid var(--hairline)`,
-                background: bloodType === b ? 'rgba(58,36,25,0.04)' : 'var(--surface)',
+                background: bloodType === b ? 'color-mix(in srgb, var(--ink) 4%, transparent)' : 'var(--surface)',
                 color: bloodType === b ? 'var(--ink)' : 'var(--ink-2)',
               }}>{b}</button>
           ))}

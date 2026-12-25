@@ -7,9 +7,9 @@ interface TextAreaProps extends ComponentPropsWithRef<'textarea'> {
 }
 
 /**
- * Multi-line sibling of TextInput (#1194): same `--input-bg`, hairline
- * border, `--radius-bubble`, 16px text and ember focus ring, with at least
- * the 44px control height. Grows with `rows`; the user can drag it taller.
+ * Multi-line sibling of TextInput (#1194): same `--input-bg`, `--input-border`,
+ * `--radius-bubble`, 16px text and solid focus ring. Starts at the 44px control
+ * height and grows with `rows` or when the user resizes it.
  *
  * Two things reviewed in #1252 and deliberately left as they are:
  *
@@ -39,7 +39,7 @@ export function TextArea({ error = false, className = '', rows = 3, ...rest }: T
         'oik-input-wrapper',
         'block w-full min-h-[var(--control-md)]',
         'rounded-bubble border',
-        error ? 'border-[var(--destructive)]' : 'border-[var(--hairline)]',
+        error ? 'border-[var(--destructive)]' : 'border-[var(--input-border)]',
         'bg-[var(--input-bg)]',
         'px-3.5 py-2.5 text-base leading-relaxed text-ink',
         'outline-none resize-y',

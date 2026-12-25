@@ -14,7 +14,7 @@ interface SizedIcon {
 export function DescIcon({ size = 22 }: SizedIcon = {}) {
   return (
     <svg width={size} height={size} viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <path d="M4 6h14M4 11h14M4 16h9" stroke="#9A9085" strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M4 6h14M4 11h14M4 16h9" stroke="var(--ink-3)" strokeWidth="1.6" strokeLinecap="round" />
     </svg>
   )
 }
@@ -22,9 +22,9 @@ export function DescIcon({ size = 22 }: SizedIcon = {}) {
 export function CalIcon({ size = 22 }: SizedIcon = {}) {
   return (
     <svg width={size} height={size} viewBox="0 0 22 22" fill="none" aria-hidden="true">
-      <rect x="3" y="5" width="16" height="14" rx="3" stroke="#5C544A" strokeWidth="1.5" />
-      <path d="M3 9h16" stroke="#5C544A" strokeWidth="1.5" />
-      <path d="M7 3v4M15 3v4" stroke="#5C544A" strokeWidth="1.5" strokeLinecap="round" />
+      <rect x="3" y="5" width="16" height="14" rx="3" stroke="var(--ink-2)" strokeWidth="1.5" />
+      <path d="M3 9h16" stroke="var(--ink-2)" strokeWidth="1.5" />
+      <path d="M7 3v4M15 3v4" stroke="var(--ink-2)" strokeWidth="1.5" strokeLinecap="round" />
     </svg>
   )
 }

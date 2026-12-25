@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 
 vi.mock('@/lib/analytics/track', () => ({ track: vi.fn() }))
 
@@ -30,7 +30,7 @@ const renderLanding = (locale: 'zh-TW' | 'zh-CN' | 'en' | 'ja' = 'zh-TW', messag
   render(
     <Landing
       t={messages.landing}
-      signInHref="/zh-TW/sign-in"
+      signInHref={`/${locale}/sign-in`}
       dashboardHref="/dashboard"
       locale={locale}
       showLaunchBanner
@@ -57,58 +57,140 @@ const renderLanding = (locale: 'zh-TW' | 'zh-CN' | 'en' | 'ja' = 'zh-TW', messag
     />,
   )
 
-describe('Landing — hero heading', () => {
-  it.each([
-    ['zh-TW', zhTW],
-    ['zh-CN', zhCN],
-    ['en', en],
-    ['ja', ja],
-  ] as const)('renders the %s tagline once in the only h1', (locale, messages) => {
-    getSession.mockResolvedValue({ data: { session: null } })
-    const { container } = renderLanding(locale, messages)
-    const headings = container.querySelectorAll('h1')
-    expect(headings).toHaveLength(1)
-    expect(headings[0].textContent).toBe(messages.landing.taglineHtml.replace(/<[^>]*>/g, ''))
-  })
-})
+// Approved four-locale copy from Aria's A3 handoff.
+const heroCopy = [
+  ['zh-TW', zhTW, '建立帳本', {
+    wordmark: 'Futari',
+    signIn: '登入',
+    signInAria: '已有帳號，登入',
+    titleLine1: '兩個人一起記，',
+    titleLine2: '誰先付不用算',
+    subtitle: '各自記下先付的那筆，共同帳本會算好誰欠誰多少。',
+    ledgerAria: '共同帳本示意',
+    ledgerTitle: '我們的帳本',
+    ledgerSplit: '兩人平分',
+    payments: [
+      { avatar: '安', item: '晚餐', payer: '小安先付' },
+      { avatar: '宏', item: '日用品', payer: '阿宏先付' },
+    ],
+    balanceLabel: '目前餘額',
+    balanceSentence: '阿宏欠小安',
+    sampleNote: '示意帳目',
+  }],
+  ['zh-CN', zhCN, '创建账本', {
+    wordmark: 'Futari',
+    signIn: '登录',
+    signInAria: '已有账号，登录',
+    titleLine1: '两个人一起记，',
+    titleLine2: '谁先付不用算',
+    subtitle: '各自记下先付的那笔，共同账本会算好谁欠谁多少。',
+    ledgerAria: '共同账本示意',
+    ledgerTitle: '我们的账本',
+    ledgerSplit: '两人平分',
+    payments: [
+      { avatar: '安', item: '晚餐', payer: '小安先付' },
+      { avatar: '宏', item: '日用品', payer: '阿宏先付' },
+    ],
+    balanceLabel: '当前余额',
+    balanceSentence: '阿宏欠小安',
+    sampleNote: '示意账目',
+  }],
+  ['en', en, 'Create ledger', {
+    wordmark: 'Futari',
+    signIn: 'Sign in',
+    signInAria: 'I already have an account, sign in',
+    titleLine1: 'Log it together,',
+    titleLine2: 'forget who paid first',
+    subtitle: 'Each of you logs what you paid for, and the shared ledger works out who owes whom.',
+    ledgerAria: 'Shared ledger sample',
+    ledgerTitle: 'Our ledger',
+    ledgerSplit: 'Split evenly',
+    payments: [
+      { avatar: 'A', item: 'Dinner', payer: 'Paid by An' },
+      { avatar: 'H', item: 'Household', payer: 'Paid by Hiro' },
+    ],
+    balanceLabel: 'Balance',
+    balanceSentence: 'Hiro owes An',
+    sampleNote: 'Sample entries',
+  }],
+  ['ja', ja, '家計簿を作成', {
+    wordmark: 'Futari',
+    signIn: 'サインイン',
+    signInAria: 'アカウントをお持ちの方はサインイン',
+    titleLine1: 'ふたりで記録、',
+    titleLine2: '計算はおまかせ',
+    subtitle: '立て替えた分を記録。誰にいくら返すかは自動で計算。',
+    ledgerAria: '共有家計簿のサンプル',
+    ledgerTitle: 'ふたりの家計簿',
+    ledgerSplit: '折半',
+    payments: [
+      { avatar: 'ア', item: '夕食', payer: 'アンが支払い' },
+      { avatar: 'ヒ', item: '日用品', payer: 'ヒロが支払い' },
+    ],
+    balanceLabel: '差額',
+    balanceSentence: 'ヒロはアンに借りています',
+    sampleNote: 'サンプルの記録',
+  }],
+] as const
 
-describe('Landing — ctaHint copy + mobile sign-in entry (#1277)', () => {
+describe('Landing — A3 hero', () => {
   beforeEach(() => {
     vi.clearAllMocks()
-    getSession.mockReturnValue(new Promise(() => {})) // never resolves — stay logged-out
+    getSession.mockReturnValue(new Promise(() => {}))
   })
 
-  it('no longer promises registration-free trial in ctaHint', () => {
+  it.each(heroCopy)('renders the approved %s copy and sign-in entry', (locale, messages, cta, copy) => {
+    expect(messages.landing.heroA3).toEqual(copy)
+    expect(messages.landing.cta).toBe(cta)
+
+    const { container } = renderLanding(locale, messages)
+    const hero = container.querySelector<HTMLElement>('#landing-hero')!
+    expect(container.querySelectorAll('h1')).toHaveLength(1)
+    expect(within(hero).getByRole('heading', { level: 1 }))
+      .toHaveAccessibleName(`${copy.titleLine1} ${copy.titleLine2}`)
+    const header = container.querySelector<HTMLElement>('.landing-a3-header')!
+    expect(within(header).getByText(copy.wordmark)).toBeInTheDocument()
+    const signIn = within(header).getByRole('link', { name: copy.signInAria })
+    expect(signIn).toHaveTextContent(copy.signIn)
+    expect(signIn).toHaveAttribute('href', `/${locale}/sign-in?from=landing`)
+    const primary = within(hero).getByRole('link', { name: cta })
+    expect(primary).toHaveAttribute('href', `/${locale}/sign-in?from=landing`)
+    expect(signIn.compareDocumentPosition(primary) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(within(hero).getByText(copy.subtitle)).toBeInTheDocument()
+
+    const ledger = within(screen.getByRole('region', { name: copy.ledgerAria }))
+    expect(ledger.getByRole('heading', { level: 2, name: copy.ledgerTitle })).toBeInTheDocument()
+    expect(ledger.getByText(copy.ledgerSplit)).toBeInTheDocument()
+    const payments = ledger.getAllByRole('listitem')
+    expect(payments).toHaveLength(2)
+    copy.payments.forEach(({ avatar, item, payer }, index) => {
+      const payment = within(payments[index])
+      expect(payment.getByText(avatar)).toHaveAttribute('aria-hidden', 'true')
+      expect(payment.getByText(item)).toBeInTheDocument()
+      expect(payment.getByText(payer)).toBeInTheDocument()
+      expect(payment.getByText(['NT$680', 'NT$320'][index])).toBeInTheDocument()
+    })
+    expect(ledger.getByText(copy.balanceLabel)).toBeInTheDocument()
+    expect(ledger.getByText(copy.balanceSentence)).toBeInTheDocument()
+    expect(ledger.getByText('NT$180')).toBeInTheDocument()
+    expect(within(hero).getByText(copy.sampleNote)).toBeInTheDocument()
+  })
+
+  it('keeps the mobile hint directly under the primary CTA', () => {
     renderLanding()
-    expect(screen.getByText(zhTW.landing.ctaHint)).toBeInTheDocument()
+    const primary = screen.getByRole('link', { name: zhTW.landing.cta })
+    const hint = screen.getByText(zhTW.landing.ctaHint)
+    expect(primary.nextElementSibling).toBe(hint)
+    expect(hint).toHaveClass('md:hidden')
     expect(screen.queryByText(/不需註冊/)).not.toBeInTheDocument()
-  })
-
-  it('renders a mobile-only "already have an account" link below the hint, hidden at md', () => {
-    renderLanding()
-    const links = screen.getAllByText(zhTW.landing.alreadyHaveAccount)
-    // One is the desktop `hidden md:inline-flex` link in the CTA row; the new
-    // one is the mobile-only entry below the ctaHint paragraph.
-    expect(links).toHaveLength(2)
-
-    const mobileLink = links.find((el) => el.closest('a')!.className.includes('min-h-11'))!
-    expect(mobileLink).toBeDefined()
-    const anchor = mobileLink.closest('a')!
-    expect(anchor.parentElement!.className).toContain('md:hidden')
-    expect(anchor.getAttribute('href')).toBe('/zh-TW/sign-in?from=landing')
-  })
-
-  it('gives the mobile link a >=44px touch target', () => {
-    renderLanding()
-    const links = screen.getAllByText(zhTW.landing.alreadyHaveAccount)
-    const mobileAnchor = links.map((el) => el.closest('a')!).find((a) => a.className.includes('min-h-11'))!
-    expect(mobileAnchor.className).toContain('min-h-11')
   })
 })
 
 describe('Landing — device-dependent primary CTA (#1413)', () => {
   const IPHONE_UA =
     'Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1'
+  const ANDROID_UA =
+    'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36'
 
   beforeEach(() => {
     vi.clearAllMocks()
@@ -116,6 +198,7 @@ describe('Landing — device-dependent primary CTA (#1413)', () => {
   })
 
   afterEach(() => {
+    vi.restoreAllMocks()
     delete (window as { Capacitor?: unknown }).Capacitor
   })
 
@@ -147,10 +230,20 @@ describe('Landing — device-dependent primary CTA (#1413)', () => {
     await act(async () => {})
     expect(screen.queryByText(zhTW.landing.appStoreCta)).not.toBeInTheDocument()
   })
+
+  it('keeps the header sign-in label when Android resolves to the Play Store CTA', async () => {
+    vi.spyOn(window.navigator, 'userAgent', 'get').mockReturnValue(ANDROID_UA)
+    const { container } = renderLanding()
+    const hero = within(container.querySelector<HTMLElement>('#landing-hero')!)
+    expect(await hero.findByRole('link', { name: zhTW.landing.playStoreCta })).toHaveClass('landing-a3-primary')
+    const signIn = screen.getByRole('link', { name: zhTW.landing.heroA3.signInAria })
+    expect(signIn).toHaveTextContent(zhTW.landing.heroA3.signIn)
+    expect(signIn).toHaveAttribute('href', '/zh-TW/sign-in?from=landing')
+  })
 })
 
 describe('Landing — SSR CTAs work without JS (#1521)', () => {
-  it('server HTML has labelled, clickable sign-in links for the header, hero and secondary CTAs', async () => {
+  it('server HTML has labelled, clickable sign-in links for the header and hero CTAs', async () => {
     const { renderToString } = await import('react-dom/server')
     const html = renderToString(
       <Landing
@@ -170,13 +263,12 @@ describe('Landing — SSR CTAs work without JS (#1521)', () => {
     const anchorsWith = (label: string) =>
       [...doc.querySelectorAll('a')].filter((a) => a.textContent?.trim() === label)
 
-    // Header CTA + hero CTA
     const primary = anchorsWith(zhTW.landing.cta)
-    expect(primary.length).toBe(2)
-    // Desktop secondary + mobile secondary
-    const secondary = anchorsWith(zhTW.landing.alreadyHaveAccount)
-    expect(secondary.length).toBe(2)
-    for (const a of [...primary, ...secondary]) {
+    const signIn = anchorsWith(zhTW.landing.heroA3.signIn)
+    expect(primary).toHaveLength(1)
+    expect(signIn).toHaveLength(1)
+    expect(doc.querySelectorAll('a[href="/zh-TW/sign-in?from=landing"]')).toHaveLength(2)
+    for (const a of [...signIn, ...primary]) {
       expect(a.getAttribute('href')).toBe('/zh-TW/sign-in?from=landing')
       expect(a.hasAttribute('aria-hidden')).toBe(false)
       expect(a.hasAttribute('tabindex')).toBe(false)
@@ -210,75 +302,34 @@ describe('Landing — SSR CTAs work without JS (#1521)', () => {
   })
 })
 
-describe('Landing — example card (#1852)', () => {
+describe('Landing — sample ledger (#1995)', () => {
   beforeEach(() => {
     vi.clearAllMocks()
     getSession.mockReturnValue(new Promise(() => {}))
   })
 
-  it('is a figure whose caption is the one sentence screen readers get', () => {
-    renderLanding()
-    const fig = screen.getByRole('figure')
-    // The caption is visually hidden, not aria-hidden: that is what VoiceOver reads.
-    // (jsdom's accessible-name code does not derive a figure's name from its
-    // figcaption, so assert on the figcaption itself rather than getByRole name.)
-    const caption = fig.querySelector('figcaption')!
-    expect(caption.textContent).toBe(zhTW.landing.exampleCardCaption)
-    expect(caption.className).toContain('sr-only')
-    expect(caption.closest('[aria-hidden="true"]')).toBeNull()
-    // The visual copy sits in one aria-hidden subtree so the numbers are not read twice.
-    const visual = fig.querySelector('[aria-hidden="true"]')!
-    expect(visual.textContent).toContain(zhTW.landing.exampleCardTitle)
-    expect(visual.textContent).toContain(zhTW.landing.exampleCardSub)
-    expect(visual.textContent).toContain(zhTW.landing.exampleCardAmount)
-    expect(visual.textContent).toContain(zhTW.landing.exampleCardResult)
+  it('renders exactly one sample ledger in the Hero', () => {
+    const { container } = renderLanding()
+    const ledgers = screen.getAllByRole('region', { name: heroCopy[0][3].ledgerAria })
+    expect(ledgers).toHaveLength(1)
+    expect(container.querySelector('#landing-hero')).toContainElement(ledgers[0])
   })
 
-  // The card stands in for the real app screen, so its numbers have to add up
-  // and its result line has to read exactly like the app's own split result.
-  it.each([
-    ['zh-TW', zhTW],
-    ['zh-CN', zhCN],
-    ['en', en],
-    ['ja', ja],
-  ] as const)('%s: the result is half the amount, in the app\'s wording', (_, t) => {
-    const amountText = t.landing.exampleCardAmount.match(/[\d,]+/)![0]
-    const resultText = t.landing.exampleCardResult.match(/[\d,]+/)![0]
-    const toNumber = (s: string) => Number(s.replace(/,/g, ''))
-    expect(toNumber(resultText) * 2).toBe(toNumber(amountText))
-    const resultMoney = t.landing.exampleCardResult.match(/[^\s\d,]*[\d,]+/)![0]
-    expect(t.landing.exampleCardResult).toBe(
-      t.splitTypeSelector.partnerOwesYouAmount.replace('{amount}', resultMoney),
-    )
-    expect(t.landing.exampleCardCaption).toContain(amountText)
-    expect(t.landing.exampleCardCaption).toContain(resultText)
+  it('omits the old example card copy and figure caption', () => {
+    renderLanding()
+    expect(screen.queryByText(zhTW.landing.exampleCardTitle)).toBeNull()
+    expect(screen.queryByText(zhTW.landing.exampleCardSub)).toBeNull()
+    expect(screen.queryByText(zhTW.landing.exampleCardAmount)).toBeNull()
+    expect(screen.queryByText(zhTW.landing.exampleCardResult)).toBeNull()
+    expect(screen.queryByText(zhTW.landing.exampleCardCaption, { selector: 'figcaption' })).toBeNull()
   })
 
-  it('hides from xl up and ships no image, script or interactive element', () => {
-    renderLanding()
-    const fig = screen.getByRole('figure')
-    expect(fig.className).toContain('xl:hidden')
-    expect(fig.querySelector('img, picture, svg, script, a, button')).toBeNull()
-  })
-
-  // #1901: the Google Play badge joins the CTA block (store entries together),
-  // so the card now follows the sign-in link and that badge, still below the
-  // CTA and above the compact trust row. #1906: the desktop QR card (md+) sits
-  // right under the badge row. #1910: on zh-TW the launch film sits between the
-  // QR card and the card (Daphne's order: badges → QR card → film → card).
-  it('sits right after the mobile sign-in link, the badge row, the desktop QR card and the zh-TW launch film, before the compact trust row', () => {
-    renderLanding()
-    const fig = screen.getByRole('figure')
-    const mobileSignIn = screen
-      .getAllByText(zhTW.landing.alreadyHaveAccount)
-      .find((el) => el.closest('a')!.className.includes('min-h-11'))!
-      .closest('div')!
-    const badge = mobileSignIn.nextElementSibling!
+  it('keeps the zh-TW launch film after the desktop QR card', () => {
+    const { container } = renderLanding()
+    const badge = container.querySelector('.landing-a3-downloads')!.firstElementChild!
     expect(badge.querySelector(`img[alt="${zhTW.landing.playBadgeAlt}"]`)).not.toBeNull()
-    const qrCard = badge.nextElementSibling!
-    expect(qrCard).toBe(screen.getByTestId('desktop-download-block'))
-    const film = qrCard.nextElementSibling!
-    expect(film.getAttribute('data-testid')).toBe('launch-film')
-    expect(film.nextElementSibling).toBe(fig)
+    const qrCard = screen.getByTestId('desktop-download-block')
+    expect(badge.nextElementSibling).toBe(qrCard)
+    expect(qrCard.nextElementSibling).toBe(screen.getByTestId('launch-film'))
   })
 })
