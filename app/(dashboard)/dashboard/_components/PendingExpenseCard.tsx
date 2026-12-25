@@ -14,9 +14,9 @@ export interface PendingExpenseCardProps {
   onEdit?: (pending: PendingExpenseView) => void
 }
 
-function splitLabel(split: SplitType, t: ReturnType<typeof useTranslations>): string {
-  if (split === 'all_mine') return t.splitType.allMine
-  if (split === 'all_theirs') return t.splitType.allPartners
+function splitLabel(split: SplitType, payerIsViewer: boolean, t: ReturnType<typeof useTranslations>): string {
+  if (split === 'all_mine') return payerIsViewer ? t.splitType.allMine : t.splitType.allPartners
+  if (split === 'all_theirs') return payerIsViewer ? t.splitType.allPartners : t.splitType.allMine
   // #1243 — a weighted card used to fall through to 「平分」, so the one card
   // whose split is not even was the one labelled even. Mirrors the rule list
   // (settings/recurring/_components/RuleListItem.tsx).
@@ -29,13 +29,14 @@ export function PendingExpenseCard({ pending, onEdit }: PendingExpenseCardProps)
   const locale = useLocale()
   const { viewer, partner, isSolo } = useMember()
   const cat = getCategory(pending.category)
+  const payerIsViewer = pending.proposedPaidBy === viewer.id
 
   // #1588 — a snapshot payer who left the ledger has no id here; they are
   // 「前伴侶」 (or unnamed for a pinned non-member viewer), never the current
   // partner. Shown in solo too: the card can't be confirmed as is.
   const payerName = pending.proposedPaidByIsFormer
     ? (pending.formerLabel ? t.common.formerPartner : null)
-    : pending.proposedPaidBy === viewer.id
+    : payerIsViewer
       ? t.common.you
       : (partner?.displayName ?? t.common.partner)
 
@@ -45,7 +46,7 @@ export function PendingExpenseCard({ pending, onEdit }: PendingExpenseCardProps)
       ? undefined
       : t.recurringExpense.pending.payerLine
           .replace('{payer}', payerName)
-          .replace('{splitType}', splitLabel(pending.proposedSplitType, t))
+          .replace('{splitType}', splitLabel(pending.proposedSplitType, payerIsViewer, t))
 
   return (
     <PendingCard

@@ -2,14 +2,15 @@ interface Props {
   kind: 'all_mine' | 'all_theirs' | 'half' | 'weighted'
   active: boolean
   ratioA?: number  // 1–99; only used when kind = 'weighted'
+  payerWho?: 'M' | 'T'
 }
 
-export function SplitGlyph({ kind, active, ratioA }: Props) {
+export function SplitGlyph({ kind, active, ratioA, payerWho = 'M' }: Props) {
   const fillMe = active ? 'var(--ink)' : 'var(--ink-3)'
   const fillThem = active ? 'var(--accent)' : 'var(--washi-rule)'
   let left: string
-  if (kind === 'all_mine') left = '100%'
-  else if (kind === 'all_theirs') left = '0%'
+  if (kind === 'all_mine') left = payerWho === 'M' ? '100%' : '0%'
+  else if (kind === 'all_theirs') left = payerWho === 'M' ? '0%' : '100%'
   else if (kind === 'weighted') left = `${ratioA ?? 50}%`
   else left = '50%'  // half
 

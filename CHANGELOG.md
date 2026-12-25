@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 使用者可見變化
 
+- **分攤選項的標題、圖示與待確認卡標籤，改以付款人為準（#1984、#1985）**
+  使用者：加入費用、定期支出、油耗的分攤選項固定列「全部我的」「全部對方的」，標題與圖示隨付款人翻轉，待確認卡的標籤同步；存檔值與結算金額不變。
+  技術：`SplitTypeSelector` 依付款人對應存檔 id（同 `RuleListItem`），`SplitGlyph` 新增 `payerWho`，`PendingExpenseCard` 的分攤標籤同樣翻轉。
+
 - **未登入首頁改成「燈下帳頁」Hero，四語文案上線（#1995）**
   使用者：首頁一眼看到提燈與付款、餘額範例帳頁，主按鈕統一為「建立帳本」，登入移到右上角。手機與平板不再多出一張舊範例卡，整頁只留一個示意帳目。
   技術：新增 `landing-hero.css`、`LandingHeroLedger.tsx` 與 `landing.heroA3` 四語訊息；`LandingPrimaryCta` 路由不變。
