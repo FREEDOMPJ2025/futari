@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ShieldOutlineGlyph } from '../../_landing/FutariMark'
+import { FutariMark, ShieldOutlineGlyph } from '../../_landing/FutariMark'
 import { Phrase } from '../../_components/Phrase'
 import { Ember } from '../../_components/Ember'
 import { s } from '../../_components/brand-inner'
@@ -85,9 +85,10 @@ export function MigrateFooter({
             footer (_landing/Landing.tsx). Translating it here alone would make
             the two brand footers disagree. */}
         <span
-          className="text-xs whitespace-nowrap"
+          className="inline-flex items-center gap-2 text-xs whitespace-nowrap"
           style={{ color: 'var(--ink-2)', letterSpacing: '2px' }}
         >
+          <FutariMark size={18} />
           © 2026 · MADE IN TAIWAN
         </span>
       </div>

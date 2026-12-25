@@ -47,6 +47,7 @@ import { TripSelector, type TripOption } from './TripSelector'
 import { loadedSplitRatioToViewerShare, toMemberAShare, toViewerShare } from '@/lib/splitRatio'
 import { flipStoredSplitOnPayerChange } from '@/lib/splitPayerFlip'
 import { isActionError, unwrapAction } from '@/lib/action-errors'
+import { resolveAddSheetEntry, useAddSheetTracking, type AddSheetCreateEntry } from '@/lib/analytics/addSheet'
 
 export interface AddSheetInitial {
   id: string
@@ -140,6 +141,13 @@ interface Props {
    * transaction, so a second tap or another device cannot record it twice.
    */
   shortcutPendingId?: string
+  /**
+   * #1665 — which button opened this sheet in create mode, for the
+   * `add_sheet_opened` baseline event. Required of every call site that can
+   * open it for create (tests/add-sheet-tracking-1665.test.tsx greps for it);
+   * edit and pending modes derive theirs, so an edit-only mount omits it.
+   */
+  entry?: AddSheetCreateEntry
   /** Called when an edit-pending submit loses to a partner race. */
   onRaceResolved?: (message: string) => void
   groupDefaultRatioA?: number | null
@@ -151,7 +159,7 @@ interface Props {
   rates?: RateEntry[]
 }
 
-export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, prefilledCategory, prefilledAmount, prefilledDescription, skipTripAutoDetect, prefilledTripId, pendingExpenseId, shortcutPendingId, onRaceResolved, groupDefaultRatioA, baseCurrency = 'twd', activeTrips = [] }: Props) {
+export function AddSheet({ open, onClose, entry, initial, onMutated, prefilledAssetId, prefilledCategory, prefilledAmount, prefilledDescription, skipTripAutoDetect, prefilledTripId, pendingExpenseId, shortcutPendingId, onRaceResolved, groupDefaultRatioA, baseCurrency = 'twd', activeTrips = [] }: Props) {
   const { viewer, partner, isSolo, viewerIsA } = useMember()
   const t = useTranslations()
   const [amount, setAmount] = useState('')
@@ -349,6 +357,12 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
     amount, desc, category, split, splitRatioA, payerWho, payerUnresolved, date, notes, status, assetId, tripId, currency,
   })
 
+  const { markSaved } = useAddSheetTracking({
+    open,
+    entry: resolveAddSheetEntry({ entry, hasInitial: !!initial, pendingExpenseId, shortcutPendingId }),
+    isDirty,
+  })
+
   const isPending = !!pendingExpenseId || !!shortcutPendingId
   // Edit affordance (delete button + editTransaction path) only for real tx.
   // Pending occurrences are not yet real tx → no delete; submit goes to
@@ -516,6 +530,7 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
         fallbackMsg: t.common.error,
         offlineMsg: t.common.offlineError,
         onSuccess: () => {
+          markSaved()
           onMutated?.({ isFirstTransaction, savedAmount: n, edit: isEdit || isPending })
           onClose()
         },
@@ -591,7 +606,7 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
             onClick={handleSave}
             disabled={!amount || pending || (!isSolo && (payerUnresolved || split === null))}
             className="relative font-medium before:absolute before:inset-x-0 before:-inset-y-1 before:content-['']"
-            style={{ color: 'var(--accent)' }}
+            style={{ color: 'var(--accent-text)' }}
           >
             {pending ? t.common.saving : isEdit ? t.common.update : t.common.save}
           </Button>
@@ -609,8 +624,7 @@ export function AddSheet({ open, onClose, initial, onMutated, prefilledAssetId, 
           <div
             id={errorBannerId}
             role="alert"
-            className="mx-4 mb-2 shrink-0 px-4 py-3 rounded-xl text-sm text-white"
-            style={{ background: 'var(--debit)' }}
+            className="mx-4 mb-2 shrink-0 px-4 py-3 rounded-xl text-sm bg-destructive text-[var(--on-fill)]"
           >
             {error}
           </div>

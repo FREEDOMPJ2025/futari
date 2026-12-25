@@ -79,7 +79,7 @@ export function InsuranceDetailClientLegacy({ assetId, name, notes, details, lin
             <AssetSwitcher
               currentAssetId={assetId}
               groups={allInsuranceGroups}
-              triggerBg="rgba(255,255,255,0.55)"
+              triggerBg="color-mix(in srgb, var(--surface) 55%, transparent)"
             >
               <span>{name}</span>
             </AssetSwitcher>
@@ -137,7 +137,7 @@ export function InsuranceDetailClientLegacy({ assetId, name, notes, details, lin
               {td.yearsLeft.replace('{years}', yearsLeft.toFixed(1))}
             </span>
           </div>
-          <div className="mt-2 h-1.5 rounded-full overflow-hidden" style={{ background: 'rgba(58,36,25,0.08)' }}>
+          <div className="mt-2 h-1.5 rounded-full overflow-hidden bg-ink/8">
             {/* .toFixed(2) — pct is recomputed from `new Date()` on both SSR and hydration; */}
             {/* without rounding, the few-ms wall-clock drift produces non-equal float strings */}
             {/* and React logs a hydration mismatch. Two decimal places of precision is more */}
@@ -200,6 +200,7 @@ export function InsuranceDetailClientLegacy({ assetId, name, notes, details, lin
           opens an AddSheet that creates a new transaction — hide it. */}
       <BottomNav onAddClick={() => setAddOpen(true)} fabVariant="primary" hideFab={isPast} />
       <AddSheet
+        entry="fab"
         open={addOpen}
         onClose={() => setAddOpen(false)}
         prefilledAssetId={assetId}

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 144" width="120" height="144" role="img" aria-label="Futari A3 lantern">
+  <style>
+    .futari-a3-lantern-cord-paint { stroke: var(--futari-a3-lantern-cord, transparent); }
+    @media (prefers-color-scheme: dark) {
+      .futari-a3-lantern-cord-paint { stroke: var(--futari-a3-lantern-cord, #ad7858); }
+    }
+    #futari-a3-lantern-cord-light:target ~ .futari-a3-lantern-cord-paint { stroke: transparent; }
+    #futari-a3-lantern-cord-dark:target ~ .futari-a3-lantern-cord-paint { stroke: #ad7858; }
+  </style>
+  <g id="futari-a3-lantern-cord-light"/>
+  <g id="futari-a3-lantern-cord-dark"/>
+  <defs>
+    <linearGradient id="futari-a3-lantern-paper" x2="1" y2="0">
+      <stop offset="0" stop-color="#b57d45"/><stop offset="0.16" stop-color="#ffe3a2"/><stop offset="0.48" stop-color="#fff6dd"/><stop offset="0.73" stop-color="#ffe7b2"/><stop offset="1" stop-color="#a96a38"/>
+    </linearGradient>
+    <radialGradient id="futari-a3-lantern-glow" cx=".49" cy=".48" r=".61" gradientTransform="matrix(1 0 0 1.15 0 -.07)">
+      <stop stop-color="#fff6de" stop-opacity=".82"/><stop offset=".53" stop-color="#fff6de" stop-opacity=".32"/><stop offset="1" stop-color="#fff6de" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="futari-a3-lantern-ends" x2="0" y2="1">
+      <stop stop-color="#9c623b" stop-opacity=".4"/><stop offset=".16" stop-color="#9c623b" stop-opacity="0"/>
+      <stop offset=".77" stop-color="#9c623b" stop-opacity="0"/><stop offset="1" stop-color="#9c623b" stop-opacity=".43"/>
+    </linearGradient>
+    <linearGradient id="futari-a3-lantern-lacquer" x2="0" y2="1"><stop stop-color="#3d312d"/><stop offset=".58" stop-color="#211918"/><stop offset="1" stop-color="#151212"/></linearGradient>
+    <clipPath id="futari-a3-lantern-body"><path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z"/></clipPath>
+    <pattern id="futari-a3-lantern-fibers" width="56" height="56" patternUnits="userSpaceOnUse" patternTransform="scale(.31)"><path d="M3 7l15 -3m10 21l16 -5m-40 13l10 -1m25 11l15 -4m-33 7l7 -2m18 -35l8 -3M8 53l13 -3" fill="none" stroke="currentColor" stroke-width=".65" opacity=".25"/></pattern>
+    </defs>
+    <path d="M60 5V20" fill="none" class="futari-a3-lantern-cord-paint" stroke="transparent" stroke-width="2.9" stroke-linecap="round"/>
+    <path d="M60 5V20" fill="none" stroke="#2d221e" stroke-width="1.55" stroke-linecap="round"/>
+    <g clip-path="url(#futari-a3-lantern-body)">
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-lantern-paper)"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-lantern-glow)"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-lantern-ends)"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="url(#futari-a3-lantern-fibers)" color="#763f26" opacity=".75"/>
+      <path d="M0 26.52 Q60 31.61 120 26.52 M0 29.57 Q60 34.59 120 29.57 M0 32.63 Q60 37.56 120 32.63 M0 35.67 Q60 40.53 120 35.67 M0 38.72 Q60 43.51 120 38.72 M0 41.77 Q60 46.48 120 41.77 M0 44.82 Q60 49.45 120 44.82 M0 47.87 Q60 52.43 120 47.87 M0 50.92 Q60 55.40 120 50.92 M0 53.97 Q60 58.38 120 53.97 M0 57.02 Q60 61.35 120 57.02 M0 60.07 Q60 64.32 120 60.07 M0 63.12 Q60 67.30 120 63.12 M0 66.17 Q60 70.27 120 66.17 M0 69.22 Q60 73.24 120 69.22 M0 72.27 Q60 76.22 120 72.27 M0 75.32 Q60 79.19 120 75.32 M0 78.37 Q60 82.18 120 78.37 M0 81.42 Q60 85.31 120 81.42 M0 84.47 Q60 88.44 120 84.47 M0 87.52 Q60 91.56 120 87.52 M0 90.57 Q60 94.69 120 90.57 M0 93.62 Q60 97.82 120 93.62 M0 96.67 Q60 100.94 120 96.67 M0 99.72 Q60 104.07 120 99.72 M0 102.77 Q60 107.19 120 102.77 M0 105.82 Q60 110.32 120 105.82 M0 108.87 Q60 113.45 120 108.87 M0 111.92 Q60 116.57 120 111.92 M0 114.97 Q60 119.70 120 114.97 M0 118.02 Q60 122.83 120 118.02 M0 121.07 Q60 125.95 120 121.07 M0 124.12 Q60 129.08 120 124.12 M0 127.17 Q60 132.20 120 127.17" transform="translate(0 .85)" fill="none" stroke="#fff2d8" stroke-width=".6" opacity=".31"/>
+      <path d="M0 26.52 Q60 31.61 120 26.52 M0 29.57 Q60 34.59 120 29.57 M0 32.63 Q60 37.56 120 32.63 M0 35.67 Q60 40.53 120 35.67 M0 38.72 Q60 43.51 120 38.72 M0 41.77 Q60 46.48 120 41.77 M0 44.82 Q60 49.45 120 44.82 M0 47.87 Q60 52.43 120 47.87 M0 50.92 Q60 55.40 120 50.92 M0 53.97 Q60 58.38 120 53.97 M0 57.02 Q60 61.35 120 57.02 M0 60.07 Q60 64.32 120 60.07 M0 63.12 Q60 67.30 120 63.12 M0 66.17 Q60 70.27 120 66.17 M0 69.22 Q60 73.24 120 69.22 M0 72.27 Q60 76.22 120 72.27 M0 75.32 Q60 79.19 120 75.32 M0 78.37 Q60 82.18 120 78.37 M0 81.42 Q60 85.31 120 81.42 M0 84.47 Q60 88.44 120 84.47 M0 87.52 Q60 91.56 120 87.52 M0 90.57 Q60 94.69 120 90.57 M0 93.62 Q60 97.82 120 93.62 M0 96.67 Q60 100.94 120 96.67 M0 99.72 Q60 104.07 120 99.72 M0 102.77 Q60 107.19 120 102.77 M0 105.82 Q60 110.32 120 105.82 M0 108.87 Q60 113.45 120 108.87 M0 111.92 Q60 116.57 120 111.92 M0 114.97 Q60 119.70 120 114.97 M0 118.02 Q60 122.83 120 118.02 M0 121.07 Q60 125.95 120 121.07 M0 124.12 Q60 129.08 120 124.12 M0 127.17 Q60 132.20 120 127.17" fill="none" stroke="#763f26" stroke-width=".57" opacity=".51"/>
+      <path d="M24 2L36 14L24 26L18 20L24 14L27 17L30 14L24 8L10 22L17 29L13 33L2 22ZM35 15L46 26L24 48L12 36L24 24L30 30L24 36L21 33L18 36L24 42L38 26L31 19Z" transform="translate(36 53)" fill="#8a3623" fill-rule="evenodd"/>
+      <path d="M46 23Q31 25 25 35C20 43 20 56 20 72V90C20 107 22 117 30 124Q37 130 46 131H74Q83 130 90 124C98 117 100 107 100 90V72C100 56 100 43 95 35Q89 25 74 23Z" fill="none" stroke="#9c623b" stroke-width="1.5" opacity=".75"/>
+    </g>
+    <g transform="translate(43 18)">
+    <path d="M0 2Q0 0 17 0T34 2V5Q34 7 17 7T0 5Z" fill="url(#futari-a3-lantern-lacquer)" stroke="#231b1a" stroke-width=".75"/>
+    <path d="M3 2.5Q17 4.5 31 2.5" fill="none" stroke="#6b5248" stroke-width=".6" opacity=".73"/>
+    </g>
+    <g transform="translate(43 129)">
+    <path d="M0 2Q0 0 17 0T34 2V6Q34 8 17 8T0 6Z" fill="url(#futari-a3-lantern-lacquer)" stroke="#231b1a" stroke-width=".75"/>
+    <path d="M3 2.5Q17 4.5 31 2.5" fill="none" stroke="#6b5248" stroke-width=".6" opacity=".73"/>
+    </g>
+</svg>

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 56 56" width="56" height="56" role="img" aria-label="Washi grain">
+  <style>
+    .futari-a3-grain-ink-paint { stroke: var(--futari-a3-grain-ink, #9c6248); }
+    @media (prefers-color-scheme: dark) {
+      .futari-a3-grain-ink-paint { stroke: var(--futari-a3-grain-ink, #d48765); }
+    }
+    #futari-a3-grain-ink-light:target ~ .futari-a3-grain-ink-paint { stroke: #9c6248; }
+    #futari-a3-grain-ink-dark:target ~ .futari-a3-grain-ink-paint { stroke: #d48765; }
+  </style>
+  <g id="futari-a3-grain-ink-light"/>
+  <g id="futari-a3-grain-ink-dark"/>
+  <path class="futari-a3-grain-ink-paint" d="M3 7l15 -3m10 21l16 -5m-40 13l10 -1m25 11l15 -4m-33 7l7 -2m18 -35l8 -3M8 53l13 -3" fill="none" stroke="#9c6248" stroke-width=".65" opacity=".14"/>
+</svg>

@@ -52,7 +52,7 @@ export function AssetSwitcher({
   allAssets,
   groups,
   chevronInk = 'var(--ink)',
-  triggerBg = 'rgba(58,36,25,0.06)',
+  triggerBg = 'color-mix(in srgb, var(--ink) 6%, transparent)',
   children,
 }: AssetSwitcherProps) {
   const router = useRouter()
@@ -105,7 +105,7 @@ export function AssetSwitcher({
         left: popoverPos.left,
         zIndex: 9999,
         maxHeight: 'min(60vh, 400px)',
-        boxShadow: '0 16px 40px rgba(58,36,25,0.18)',
+        boxShadow: '0 16px 40px rgba(0,0,0,0.18)',
       }}
     >
       {groups
@@ -150,7 +150,7 @@ export function AssetSwitcher({
         type="button"
         onClick={() => setOpen(v => !v)}
         className="relative inline-flex items-center gap-1.5 min-w-0 h-[30px] border-0 cursor-pointer text-left rounded-chip pl-2 pr-1.5 -ml-2 transition-colors hover:brightness-95 active:brightness-90 before:absolute before:-inset-y-[7px] before:inset-x-0 before:content-['']"
-        style={{ background: open ? 'rgba(255,255,255,0.75)' : triggerBg }}
+        style={{ background: open ? 'color-mix(in srgb, var(--surface) 75%, transparent)' : triggerBg }}
         // #1249 — no `aria-label` here on purpose. This trigger is rendered
         // inside the page's `<h1>` (AibutsuHeader `name`), and an aria-label
         // would override the visible asset name for BOTH the button and the
@@ -193,9 +193,9 @@ function SwitcherRow({
       onClick={() => onSelect(item.id)}
       className="w-full flex items-center gap-2.5 border-0 cursor-pointer text-left px-3.5 py-2.5"
       style={{
-        background: isCurrent ? 'rgba(58,36,25,0.05)' : 'transparent',
+        background: isCurrent ? 'color-mix(in srgb, var(--ink) 5%, transparent)' : 'transparent',
       }}
-      onMouseEnter={e => { if (!isCurrent) (e.currentTarget as HTMLElement).style.background = 'rgba(58,36,25,0.04)' }}
+      onMouseEnter={e => { if (!isCurrent) (e.currentTarget as HTMLElement).style.background = 'color-mix(in srgb, var(--ink) 4%, transparent)' }}
       onMouseLeave={e => { if (!isCurrent) (e.currentTarget as HTMLElement).style.background = 'transparent' }}
     >
       {/* Type icon square */}

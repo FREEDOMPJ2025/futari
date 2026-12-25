@@ -228,8 +228,7 @@ export function NewFuelLog({ open, onClose, car, lastOdometer, mode, initial }: 
           <button
             type="button"
             onClick={onClose}
-            className="relative w-8 h-8 rounded-chip flex items-center justify-center before:absolute before:-inset-1.5 before:content-['']"
-            style={{ background: 'rgba(58,36,25,0.06)' }}
+            className="relative w-8 h-8 rounded-chip flex items-center justify-center before:absolute before:-inset-1.5 before:content-[''] bg-ink/6"
             aria-label={tf.closeAriaLabel}
           >
             <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">

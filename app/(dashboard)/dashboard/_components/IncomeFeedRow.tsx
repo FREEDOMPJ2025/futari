@@ -16,7 +16,7 @@ export function renderIncomeFeedRow(
 ): React.ReactNode | undefined {
   if (tx.kind !== 'income') return undefined
   return (
-    <div style={{ background: `linear-gradient(90deg, ${P.glow}55, transparent 60%)` }}>
+    <div style={{ background: `linear-gradient(90deg, color-mix(in srgb, ${P.glow} 33%, transparent), transparent 60%)` }}>
       <CompactRow tx={tx} isLast={false} onClick={() => onClick(tx)} />
     </div>
   )

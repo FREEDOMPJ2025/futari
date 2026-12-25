@@ -77,7 +77,7 @@ export function IncomeEmptyState({ onAdd }: Props) {
             style={{
               background: P.tint,
               color: P.ink,
-              border: `1px solid ${P.ink}30`,
+              border: `1px solid color-mix(in srgb, ${P.ink} 19%, transparent)`,
             }}
           >
             {t.feed.addFirst}

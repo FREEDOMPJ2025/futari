@@ -1,45 +1,71 @@
 @import "tailwindcss";
 
 :root {
-  --bg: #FBEDE0;
-  --bg-page: #E8D5B8;     /* darker frame visible behind the 448px app on landscape / desktop */
-  /* Committed brand-surface ground — morning-gentle deepened cream.
+  color-scheme: light;
+  --washi-ground: #efe4db;
+  --washi-sheet: #f4e8e6;
+  --washi-sheet2: #f5eaea;
+  --washi-under: #e4dbd6;
+  --washi-rule: #877167;
+  --washi-ink: #2e2319;
+  --washi-ink-quiet: #635246;
+  --washi-action: #b74326;
+  --washi-on-action: #fffada;
+  --washi-focus: #240300;
+  --washi-glow: #a46558;
+  --washi-seal: #874948;
+  --washi-income: #3f5526;
+  --washi-expense: #4b4d63;
+  --washi-owed: #71521a;
+  --washi-balance: #25494d;
+  --washi-alert: #972b37;
+  --washi-edge-x: 2.6px;
+  --washi-edge-y: 3.9px;
+  --washi-seal-size: 22px;
+
+  --bg: var(--washi-ground);
+  /* The desktop frame deepens the underlayer with black (10% light, 35% dark). */
+  --bg-page: #cdc5c1;  /* darker frame visible behind the 448px app on landscape / desktop */
+  /* Committed brand-surface ground — the deeper underlayer of the washi stack.
      Brand-surface tier only (landing, sign-in, migrate, terms, privacy).
      App shell + task surfaces keep --bg. */
-  --bg-committed: #EFDDC4;
-  --surface: #FFFFFF;
-  --surface-alt: #FFF6EC;
-  --ink: #3A2419;
-  --ink-2: #7A5848;
-  /* Darkened for WCAG AA: was #B89C8B (2.24:1 on cream), now 4.66:1.
-     Used for tertiary text, captions, metadata; AA-compliant body text. */
-  --ink-3: #82654F;
-  --hairline: rgba(58, 36, 25, 0.10);
-  --grabber: rgba(58, 36, 25, 0.18);  /* sheet drag-handle bar */
-  --accent: #E08856;
-  --accent-soft: #F8D9C2;
-  /* Ember fill for white-text buttons only (5.14:1 vs white). --accent stays for rings, dots, art. #1850 */
-  --accent-fill: #A9572A;
-  /* Ember text on --bg / --surface / --accent-soft (5.30 / 6.08 / 4.55). #1850 */
-  --accent-text: #984E26;
-  --credit: #7A9F7E;
-  /* Income amount text (#1850): --credit is 2.58:1 on --bg, so text uses this. */
-  --credit-text: #557458;
-  --debit: #D17561;
-  --debit-soft: rgba(209, 117, 97, 0.10);  /* error message bg tint */
-  /* Muted clay for the balance-hero "you owe" amount: clay shifted toward
-     cocoa-ink so the debtor figure reads as calm earth, not alarm-red.
+  --bg-committed: var(--washi-under);
+  --surface: var(--washi-sheet);
+  --surface-alt: var(--washi-sheet2);
+  --ink: var(--washi-ink);
+  --ink-2: var(--washi-ink-quiet);
+  /* Tertiary text, captions, metadata. Same value as --ink-2 in the birch
+     palette (one quiet ink, 5.94:1 on --bg, 6.99:1 in dark); AA body text. */
+  --ink-3: var(--washi-ink-quiet);
+  --hairline: rgba(46, 35, 25, .10);
+  --grabber: rgba(46, 35, 25, .18);  /* sheet drag-handle bar */
+  /* Birch action red. Rings, dots, art, and the fill behind --on-fill text (5.19:1). */
+  --accent: var(--washi-action);
+  /* sRGB tints are precomputed for browsers without color-mix(). */
+  --accent-soft: #e8d1c5;
+  /* Fill for --on-fill text buttons only (5.19:1 light, 5.22:1 dark). #1850 */
+  --accent-fill: var(--washi-action);
+  /* Accent text on --bg / --surface / --accent-soft (≥4.5:1 in both themes; --accent itself is 4.37:1 on the light ground). #1850 */
+  --accent-text: #993c23;
+  --credit: var(--washi-income);
+  /* Income amount text (#1850): same olive as --credit in birch, 6.61:1 on --bg. */
+  --credit-text: var(--washi-income);
+  --expense: var(--washi-expense);
+  --balance: var(--washi-balance);
+  --debit: var(--washi-owed);
+  --debit-soft: rgba(151, 43, 55, .10);
+  /* Muted ochre for the balance-hero "you owe" amount: owed shifted toward
+     ink so the debtor figure reads as calm earth, not alarm-red.
      Witnessing tone (hero debtor framing); pairs with --credit for direction. */
   --debit-quiet: color-mix(in srgb, var(--debit) 72%, var(--ink));
-  /* Alert-text companion to --debit-soft: clay shifted toward cocoa-ink to
-     reach WCAG AA on the 10% tint over cream (~4.87:1). Use for any alert
-     body that sits on --debit-soft; plain --debit fails AA at ~2.7:1. */
-  --debit-text: color-mix(in srgb, var(--debit) 60%, var(--ink));
-  --destructive: #B85A48;        /* deeper red for destructive actions (logout, delete) */
-  --destructive-soft: rgba(184, 90, 72, 0.25);  /* outline / hairline variant */
-  --warning: #B45309;            /* amber for paused / warning states */
-  --warning-soft: rgba(180, 83, 9, 0.12);  /* paused pill badge bg */
-  --realtime-flash: #fffbe8;
+  /* Alert-text companion to --debit-soft: destructive shifted toward ink so any alert
+     body that sits on --debit-soft stays AA in both themes. */
+  --debit-text: color-mix(in srgb, var(--destructive) 60%, var(--ink));
+  --destructive: var(--washi-alert);  /* destructive actions (logout, delete) */
+  --destructive-soft: rgba(151, 43, 55, .25);  /* outline / hairline variant */
+  --warning: var(--washi-owed);  /* paused / warning states */
+  --warning-soft: rgba(113, 82, 26, .12);  /* paused pill badge bg */
+  --realtime-flash: #e3d0c6;
 
   /* Per-asset-type colors — primary identity (saturated). Mirrors the
    * categories/incomeCategories palette: each type has one `color` and the
@@ -56,17 +82,20 @@
      visually beneath the more emotive primary types. */
   --asset-color-item:      #B7AAA0;
 
-  --asset-tint-house:     color-mix(in srgb, var(--asset-color-house) 35%, white);
-  --asset-tint-car:       color-mix(in srgb, var(--asset-color-car) 35%, white);
-  --asset-tint-child:     color-mix(in srgb, var(--asset-color-child) 35%, white);
-  --asset-tint-pet:       color-mix(in srgb, var(--asset-color-pet) 35%, white);
-  --asset-tint-plant:     color-mix(in srgb, var(--asset-color-plant) 35%, white);
-  --asset-tint-insurance: color-mix(in srgb, var(--asset-color-insurance) 35%, white);
-  --asset-tint-item:      color-mix(in srgb, var(--asset-color-item) 35%, white);
+  /* Tint ground: white in light; dark mixes into --surface instead so the
+     icon boxes do not become pale blocks on a dark sheet. */
+  --asset-tint-base: white;
+  --asset-tint-house:     color-mix(in srgb, var(--asset-tint-base) 65%, var(--asset-color-house));
+  --asset-tint-car:       color-mix(in srgb, var(--asset-tint-base) 65%, var(--asset-color-car));
+  --asset-tint-child:     color-mix(in srgb, var(--asset-tint-base) 65%, var(--asset-color-child));
+  --asset-tint-pet:       color-mix(in srgb, var(--asset-tint-base) 65%, var(--asset-color-pet));
+  --asset-tint-plant:     color-mix(in srgb, var(--asset-tint-base) 65%, var(--asset-color-plant));
+  --asset-tint-insurance: color-mix(in srgb, var(--asset-tint-base) 65%, var(--asset-color-insurance));
+  --asset-tint-item:      color-mix(in srgb, var(--asset-tint-base) 65%, var(--asset-color-item));
 
   /* Savings (儲蓄險) badge — shares the muted-green family with insurance tint. */
-  --saving-soft: #DDE5DC;
-  --saving:      #5A7A66;
+  --saving-soft: #ded6cf;
+  --saving:      var(--washi-income);
 
   /* Bottom nav + FAB clearance for main scroll containers.
    * BottomNav is min-height 64px + env(safe-area-inset-bottom) at bottom-0
@@ -78,22 +107,21 @@
    * from being pinched by it. (issue #253) */
   --bottom-nav-offset: 112px;
 
-  /* Foreground on filled controls — single token shared by any "white text on
-   * ink/accent/destructive fill" pattern (#670 audit 1.1). Lets future
-   * theming (dark mode, high-contrast) shift the foreground for all filled
-   * controls at once instead of touching 25+ callsites. */
-  --on-fill: #fff;
+  /* Foreground on filled controls — single token shared by any text on an
+   * accent/destructive/primary fill (#670 audit 1.1). In birch it is
+   * on-action in both themes, so dark mode needed no per-callsite change. */
+  --on-fill: var(--washi-on-action);
 
   /* Button color tokens — foundation for issues #258 / #261 / #262.
-   * Map to existing brand colors so the warm-brown system stays put; later
-   * issues build on these (#262 destructive treatment, #261 Settings split). */
-  --btn-primary-bg:       var(--ink);          /* 主要 commit: 記下 / 儲存 / 繼續 / 確認 */
+   * Birch (#1993): the primary commit button is the action fill, same as the
+   * accent CTA; spec contrast for its text is 5.19 (light) / 5.22 (dark). */
+  --btn-primary-bg:       var(--accent-fill);  /* 主要 commit: 記下 / 儲存 / 繼續 / 確認 */
   --btn-primary-text:     var(--on-fill);
   --btn-accent-bg:        var(--accent-fill);       /* 重點 CTA: FAB / 邀請 / 月結 entry */
   --btn-accent-text:      var(--on-fill);
   --btn-secondary-bg:     var(--surface);      /* 次要: 取消 / 輔助 */
   --btn-secondary-text:   var(--ink);
-  --btn-secondary-border: var(--ink-3);
+  --btn-secondary-border: var(--washi-rule);
   --btn-destructive-bg:   var(--destructive);  /* 離開帳本 / 刪除 */
   --btn-destructive-text: var(--on-fill);
   --btn-disabled-bg:      var(--ink-3);
@@ -110,10 +138,11 @@
   --sheet-y-bottom: 24px;
 
   /* Input surface — separate from --surface so future theming can target inputs */
-  --input-bg: var(--surface);
-
-  /* Focus ring color — reuses accent hue from --toggle-focus-ring (issue #629) */
-  --focus-ring-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  --input-bg: var(--washi-sheet2);
+  /* Field border: ≥3:1 against the adjacent panel (3.82 light / 4.61 dark). */
+  --input-border: var(--washi-rule);
+  /* Focus ring color — solid birch focus ink, ≥3:1 on every surface (issue #629) */
+  --focus-ring-color: var(--washi-focus);
 
   /* Toggle / chip / switch tokens — unification for issue #263.
    * Three toggle families share these so the design language stays coherent:
@@ -122,24 +151,24 @@
    *   3. Segmented selector (PayerToggle, etc.)      — uses --toggle-segment-* surface
    * Heights kept compact (chip h-8 / segment h-7-9) for dense filter UIs;
    * touch comfort comes from focus rings + 150ms transition + opacity-50 disabled. */
-  --toggle-active-bg:        var(--ink);                          /* selected chip / segment fill */
+  --toggle-active-bg:        var(--accent-fill);                  /* selected chip / segment fill */
   --toggle-active-text:      var(--on-fill);
   --toggle-inactive-bg:      var(--surface);                      /* unselected chip surface */
   --toggle-inactive-text:    var(--ink-2);
   --toggle-border:           var(--hairline);                     /* hairline outline on chips */
-  --toggle-segment-track:    rgba(58, 36, 25, 0.05);              /* segmented toggle bg track */
+  --toggle-segment-track:    rgba(46, 35, 25, .05);               /* segmented toggle bg track */
   --toggle-segment-thumb:    var(--surface);                      /* selected segment "thumb" */
-  --toggle-segment-thumb-shadow: 0 1px 3px rgba(31, 27, 22, 0.10);
+  --toggle-segment-thumb-shadow: 0 1px 3px rgba(46, 35, 25, .10);
   --toggle-transition:       150ms ease;                          /* shared timing across all 3 */
   --toggle-disabled-opacity: 0.5;
-  --toggle-focus-ring:       0 0 0 2px color-mix(in srgb, var(--accent) 55%, transparent);
+  --toggle-focus-ring:       0 0 0 2px var(--focus-ring-color);
 
   /* Switch (settings on/off) specifics — separate so Settings page can keep
-   * the iOS-style accent fill while chips/segments use ink for selected. */
+   * the iOS-style accent fill while chips/segments use the action fill. */
   --switch-on-bg:        var(--accent);
-  --switch-off-bg:       var(--hairline);
-  --switch-thumb-bg:     var(--surface);
-  --switch-thumb-shadow: 0 1px 3px rgba(58, 36, 25, 0.20);
+  --switch-off-bg:       var(--washi-rule);
+  --switch-thumb-bg:     var(--on-fill);
+  --switch-thumb-shadow: 0 1px 3px rgba(46, 35, 25, .20);
 
   /* Status-bar inset that the topmost element on screen has to absorb (#1021).
    * Page headers read this instead of calling env() themselves, so that a shell
@@ -171,6 +200,85 @@
   --fs-amount-lg: 56px;   /* dashboard hero balance, add/income amount */
 }
 
+:root[data-theme="light"] { color-scheme: light; }
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --washi-ground: #1d0f0d;
+  --washi-sheet: #2d1714;
+  --washi-sheet2: #33271c;
+  --washi-under: #170d0a;
+  --washi-rule: #a48d7a;
+  --washi-ink: #f7e9e6;
+  --washi-ink-quiet: #c3b1a0;
+  --washi-action: #b8775c;
+  --washi-on-action: #1b0f07;
+  --washi-focus: #daffed;
+  --washi-glow: #fdb18d;
+  --washi-seal: #c88c85;
+  --washi-income: #9dc7a4;
+  --washi-expense: #a3a5bf;
+  --washi-owed: #e6bb84;
+  --washi-balance: #bee2e2;
+  --washi-alert: #fba5a5;
+  --bg-page: #0f0806;
+  --accent-soft: #301b16;
+  --accent-text: var(--washi-glow);
+  --saving-soft: #3a2c25;
+  --realtime-flash: #412921;
+  --hairline: rgba(247, 233, 230, .10);
+  --grabber: rgba(247, 233, 230, .18);
+  --debit-soft: rgba(251, 165, 165, .10);
+  --destructive-soft: rgba(251, 165, 165, .25);
+  --warning-soft: rgba(230, 187, 132, .12);
+  --toggle-segment-track: rgba(247, 233, 230, .05);
+  --toggle-segment-thumb-shadow: 0 1px 3px rgba(247, 233, 230, .10);
+  --switch-thumb-shadow: 0 1px 3px rgba(247, 233, 230, .20);
+  --asset-tint-base: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --washi-ground: #1d0f0d;
+    --washi-sheet: #2d1714;
+    --washi-sheet2: #33271c;
+    --washi-under: #170d0a;
+    --washi-rule: #a48d7a;
+    --washi-ink: #f7e9e6;
+    --washi-ink-quiet: #c3b1a0;
+    --washi-action: #b8775c;
+    --washi-on-action: #1b0f07;
+    --washi-focus: #daffed;
+    --washi-glow: #fdb18d;
+    --washi-seal: #c88c85;
+    --washi-income: #9dc7a4;
+    --washi-expense: #a3a5bf;
+    --washi-owed: #e6bb84;
+    --washi-balance: #bee2e2;
+    --washi-alert: #fba5a5;
+    --bg-page: #0f0806;
+    --accent-soft: #301b16;
+    --accent-text: var(--washi-glow);
+    --saving-soft: #3a2c25;
+    --realtime-flash: #412921;
+    --hairline: rgba(247, 233, 230, .10);
+    --grabber: rgba(247, 233, 230, .18);
+    --debit-soft: rgba(251, 165, 165, .10);
+    --destructive-soft: rgba(251, 165, 165, .25);
+    --warning-soft: rgba(230, 187, 132, .12);
+    --toggle-segment-track: rgba(247, 233, 230, .05);
+    --toggle-segment-thumb-shadow: 0 1px 3px rgba(247, 233, 230, .10);
+    --switch-thumb-shadow: 0 1px 3px rgba(247, 233, 230, .20);
+    --asset-tint-base: var(--surface);
+  }
+}
+
+:lang(zh-TW) { --washi-serif: "Songti TC", "Noto Serif CJK TC", "PMingLiU", "Times New Roman", serif; }
+:lang(zh-CN) { --washi-serif: "Songti SC", "Noto Serif CJK SC", "SimSun", "Times New Roman", serif; }
+:lang(ja) { --washi-serif: "Hiragino Mincho ProN", "Yu Mincho", "MS PMincho", serif; }
+:lang(en) { --washi-serif: "Iowan Old Style", Georgia, "Times New Roman", serif; }
+
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -183,9 +291,11 @@
   --color-credit: var(--credit);
   --color-credit-text: var(--credit-text);
   --color-accent-text: var(--accent-text);
+  --color-expense: var(--expense);
   --color-debit: var(--debit);
   --color-destructive: var(--destructive);
   --color-hairline: var(--hairline);
+  --font-washi-serif: var(--washi-serif);
   --font-serif: var(--font-fraunces);
   /* CJK fallback chain. TC system fonts first (primary locale: PingFang TC on
    * iOS/macOS → Microsoft JhengHei on Windows), then JP and SC system fonts so
@@ -308,10 +418,27 @@
   /* Recurring radii (issue #621). Tailwind defaults still apply (rounded-xl=12px,
    * rounded-2xl=16px, rounded-full); these cover sizes that fell between defaults
    * and were duplicated 13+ times each as `rounded-[Npx]` arbitrary values. */
+  --radius-washi: 4px;
   --radius-chip:   10px;  /* small chips, segment buttons (was rounded-[10px]) */
   --radius-bubble: 14px;  /* sheet bubbles, inputs (was rounded-[14px]) */
   --radius-tile:   18px;  /* tile / preview surfaces (was rounded-[18px]) */
   --radius-card:   20px;  /* primary card surface (was rounded-[20px]) */
+}
+
+@utility oik-rule-double {
+  border-block-start: 3px double var(--washi-rule);
+}
+
+@utility oik-paper-edge {
+  box-shadow: var(--washi-edge-x) var(--washi-edge-y) 0 -1px var(--washi-under),
+              var(--washi-edge-x) var(--washi-edge-y) 0 var(--washi-rule);
+}
+
+@utility oik-seal {
+  width: var(--washi-seal-size);
+  height: var(--washi-seal-size);
+  background: var(--washi-seal);
+  pointer-events: none;
 }
 
 /* h-chip: 34px-tall chip / pill control (issue #621). Used together with
@@ -408,7 +535,7 @@ body {
 /* Shared focus-visible treatment for unified toggles (issue #263).
  * Switch / Chip / Segment all opt-in by adding the `oik-toggle` class
  * (or one of `oik-switch` / `oik-chip` / `oik-segment` which inherit it).
- * Keyboard focus surfaces a soft accent ring; pointer clicks stay clean. */
+ * Keyboard focus shows the solid ring; pointer clicks stay clean. */
 .oik-toggle:focus-visible,
 .oik-switch:focus-visible,
 .oik-chip:focus-visible,

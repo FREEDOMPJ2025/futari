@@ -1,4 +1,7 @@
 import type { Metadata, Viewport } from 'next'
+import { cookies } from 'next/headers'
+import { parseThemePreference, THEME_COOKIE_NAME, THEME_COLOR_METADATA, THEME_COLORS } from '@/lib/theme'
+import { ThemeSync } from '@/components/ThemeSync'
 import { getLocale, getTranslations } from '@/lib/i18n/t'
 import { DEPLOY_ENV, IS_PROD_DEPLOY } from '@/lib/deployEnv'
 import { InAppBrowserGuardLazy } from '@/components/InAppBrowserGuardLazy'
@@ -74,36 +77,42 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/favicon.svg', type: 'image/svg+xml' },
-      { url: '/favicon.ico', sizes: 'any' },
+      { url: '/favicon.svg?v=a3', type: 'image/svg+xml' },
+      { url: '/favicon.ico?v=a3', sizes: 'any' },
     ],
-    apple: '/icons/apple-touch-icon.png',
+    apple: '/icons/apple-touch-icon.png?v=a3',
   },
 }
 
-export const viewport: Viewport = {
-  themeColor: '#FBEDE0',
-  width: 'device-width',
-  initialScale: 1,
-  // viewport-fit=cover lets env(safe-area-inset-*) resolve to real values on
-  // Android edge-to-edge PWA — without it they collapse to 0 and silently
-  // disable BottomNav/FAB/Sheet safe-area offsets. (#713)
-  viewportFit: 'cover',
-  // No maximumScale: WCAG 1.4.4 (Resize Text) requires letting users zoom.
-  // Inputs are sized at >= 16px to avoid iOS auto-zoom on focus.
-  // Android Chrome: shrink the layout viewport when the soft keyboard opens so
-  // `dvh`-sized sheets follow the keyboard and inputs stay visible. (#713)
-  interactiveWidget: 'resizes-content',
+// async so an explicit light/dark choice (cookie) paints the right browser-chrome
+// colour from the first byte; system follows the media-query pair. ThemeSync keeps
+// the tags right after client navigations. (#1993)
+export async function generateViewport(): Promise<Viewport> {
+  const preference = parseThemePreference((await cookies()).get(THEME_COOKIE_NAME)?.value)
+  return {
+    themeColor: preference === 'system' ? THEME_COLOR_METADATA : THEME_COLORS[preference],
+    width: 'device-width',
+    initialScale: 1,
+    // viewport-fit=cover lets env(safe-area-inset-*) resolve to real values on
+    // Android edge-to-edge PWA — without it they collapse to 0 and silently
+    // disable BottomNav/FAB/Sheet safe-area offsets. (#713)
+    viewportFit: 'cover',
+    // No maximumScale: WCAG 1.4.4 (Resize Text) requires letting users zoom.
+    // Inputs are sized at >= 16px to avoid iOS auto-zoom on focus.
+    // Android Chrome: shrink the layout viewport when the soft keyboard opens so
+    // `dvh`-sized sheets follow the keyboard and inputs stay visible. (#713)
+    interactiveWidget: 'resizes-content',
+  }
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale()
-  const t = await getTranslations()
+  const [locale, t, cookieStore] = await Promise.all([getLocale(), getTranslations(), cookies()])
+  const theme = parseThemePreference(cookieStore.get(THEME_COOKIE_NAME)?.value)
   return (
     // suppressHydrationWarning: Android 殼的 SystemBars 原生 plugin 在 hydrate 前
     // 就把 --safe-area-inset-* 寫進 document.documentElement.style（見 #1424）。
     // 只影響 <html> 這一層自己的屬性，不會蓋掉子樹的 hydration mismatch 偵測。
-    <html lang={locale} className="font-fraunces" suppressHydrationWarning>
+    <html lang={locale} data-theme={theme === 'system' ? undefined : theme} className="font-fraunces" suppressHydrationWarning>
       <head>
         {/* application-name lets Google Search Console and OS install prompts
             associate this PWA with the "雙人記帳" category rather than just
@@ -124,6 +133,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             were dead weight. (#921 / #978) */}
       </head>
       <body className="antialiased">
+        <ThemeSync />
         <InAppBrowserGuardLazy strings={t.inAppBrowser} />
         <PostHogProvider>
           <PostHogPageView />

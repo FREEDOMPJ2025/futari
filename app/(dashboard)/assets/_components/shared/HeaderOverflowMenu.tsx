@@ -85,7 +85,7 @@ export function HeaderOverflowMenu({ ariaLabel, items }: Props) {
           }}
           className="absolute right-0 top-full mt-1 min-w-[8rem] rounded-xl py-1 z-modal bg-surface border border-hairline"
           style={{
-            boxShadow: '0 12px 32px rgba(31,27,22,0.16)',
+            boxShadow: '0 12px 32px rgba(0,0,0,0.16)',
           }}
         >
           {items.map((item, i) => (

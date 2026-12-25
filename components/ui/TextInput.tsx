@@ -17,7 +17,7 @@ interface TextInputProps extends Omit<ComponentPropsWithRef<'input'>, 'className
 
 /**
  * The canonical single-line field (DESIGN.md "Inputs / Fields"): 44px tall,
- * `--radius-bubble`, hairline border, `--input-bg`, ember focus ring on the
+ * `--radius-bubble`, `--input-border`, `--input-bg`, solid focus ring on the
  * wrapper. `ref` and every native attribute (`id`, `aria-*`, `inputMode`,
  * `autoComplete`) land on the `<input>`, so label association works exactly
  * as it would on a bare input.
@@ -40,7 +40,7 @@ export function TextInput({
         'border',
         error
           ? 'border-[var(--destructive)]'
-          : 'border-[var(--hairline)]',
+          : 'border-[var(--input-border)]',
         'bg-[var(--input-bg)]',
         // Fade the whole field, not just the text. `disabled:opacity-50` on
         // the `<input>` alone left the border and the addons at full strength,

@@ -314,13 +314,13 @@ export function KofiWidget({
     // #1525: brand-page placement is icon-only at every width (see above).
     const iconOnly = isMobileViewport || !!revealAfterId
 
+    const colors = getComputedStyle(document.documentElement)
     window.kofiWidgetOverlay.draw(KOFI_USERNAME, {
       'type': 'floating-chat',
       'floating-chat.donateButton.text': iconOnly ? '' : buttonText,
-      // --color-warm-base (#FBEDE0) / --ink (#322B23) — keep the lamp warm,
-      // not Ko-fi default cobalt which collides with the brand palette.
-      'floating-chat.donateButton.background-color': '#FBEDE0',
-      'floating-chat.donateButton.text-color': '#322B23',
+      // Resolve the app colors before passing them into Ko-fi's iframe.
+      'floating-chat.donateButton.background-color': colors.getPropertyValue('--bg').trim(),
+      'floating-chat.donateButton.text-color': colors.getPropertyValue('--ink').trim(),
     })
 
     // #1304: wire the GA click listener now — by the time draw() returns,

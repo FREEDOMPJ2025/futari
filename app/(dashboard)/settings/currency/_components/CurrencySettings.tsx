@@ -183,6 +183,7 @@ export function CurrencySettings(props: {
       <BottomNav onAddClick={() => setAddOpen(true)} hideFab={props.isPast} />
 
       <AddSheet
+        entry="fab"
         open={addOpen}
         onClose={() => setAddOpen(false)}
         onMutated={() => {
