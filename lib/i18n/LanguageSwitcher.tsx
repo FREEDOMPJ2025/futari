@@ -159,11 +159,9 @@ export function LanguageSwitcher({ current, variant = 'pill', mode }: Props) {
                 // 空間不夠時改由外層 flex-wrap 把整個項目換行。
                 className: `inline-flex items-center justify-center min-h-11 min-w-11 whitespace-nowrap ${active ? '' : 'cursor-pointer disabled:cursor-default'}`,
                 style: {
-                  // 每一階都往下沉一格（--ink-2 / --ink），因為 --ink-3 (#82654F)
-                  // 在 brand 底色 --bg-committed (#EFDDC4) 上只有 4.02:1，12px/400
-                  // 屬 normal text，未達 WCAG AA 的 4.5:1（#1059）。--ink-2 (#7A5848)
-                  // 在同底色是 4.77:1，仍比 active 的 --ink 淺，
-                  // 「非當前語系在視覺上退後」這個層級意圖保留不變。
+                  // --ink-3 與 --ink-2 在 --bg-committed 上的對比分別為
+                  // 淺色 5.45:1、深色 9.21:1，均達 WCAG AA 的 4.5:1。
+                  // 非當前語系用 --ink-2，當前語系用對比更高的 --ink。
                   color: active ? 'var(--ink)' : 'var(--ink-2)',
                   fontWeight: active ? 500 : 400,
                 },

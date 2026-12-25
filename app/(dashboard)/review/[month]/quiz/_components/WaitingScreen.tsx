@@ -3,10 +3,6 @@
 import Link from 'next/link'
 import { useTranslations } from '@/lib/i18n/client'
 
-/** Soft halo background — no global token yet; see RevealScreen.tsx for the
- *  matching surface variant. */
-const SAGE_SOFT = '#DDEAD8'
-
 export function WaitingScreen({
   partnerName,
   reviewHref,
@@ -26,7 +22,7 @@ export function WaitingScreen({
             className="absolute inset-0 rounded-full"
             style={{
               width: 220, height: 220, left: -110, top: -110,
-              background: `radial-gradient(circle, ${SAGE_SOFT} 0%, transparent 70%)`,
+              background: `radial-gradient(circle, var(--saving-soft) 0%, transparent 70%)`,
             }}
           />
           <svg width="200" height="200" viewBox="0 0 200 200">

@@ -41,6 +41,38 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### 使用者可見變化
+
+- **換付款人時，「全部我的／全部對方的」的勾選保持不變（#1987）**
+  使用者：換付款人時保留原本選的分攤，說明小字會跟著更新。原付款人已離開時，雙人帳本要先選新付款人，再選分攤方式。
+  技術：已選分攤時，手動換付款人會對調 all_mine 與 all_theirs。雙人帳本的原付款人已離開時，三個表單在兩項都選好前停用儲存。
+
+- **分攤選項的標題、圖示與待確認卡標籤，改以付款人為準（#1984、#1985）**
+  使用者：加入費用、定期支出、油耗的分攤選項固定列「全部我的」「全部對方的」，標題與圖示隨付款人翻轉，待確認卡的標籤同步；存檔值與結算金額不變。
+  技術：`SplitTypeSelector` 依付款人對應存檔 id（同 `RuleListItem`），`SplitGlyph` 新增 `payerWho`，`PendingExpenseCard` 的分攤標籤同樣翻轉。
+
+- **未登入首頁改成「燈下帳頁」Hero，四語文案上線（#1995）**
+  使用者：首頁一眼看到提燈與付款、餘額範例帳頁，主按鈕統一為「建立帳本」，登入移到右上角。手機與平板不再多出一張舊範例卡，整頁只留一個示意帳目。
+  技術：新增 `landing-hero.css`、`LandingHeroLedger.tsx` 與 `landing.heroA3` 四語訊息；`LandingPrimaryCta` 路由不變。
+
+- **全站品牌換成暖白長筒提燈（#1994）**
+  使用者：分頁圖示、加到主畫面的 App 圖示、導覽列、登入頁與頁尾都換成相扣方結提燈。
+  技術：新增 `components/FutariLantern.tsx`、`FutariWordmark.tsx` 與 `public/brand/`；圖示網址加 `?v=a3` 避開一年 immutable 快取。
+
+- **全面換上樺色配色，可切換淺色、深色或跟隨系統（#1993）**
+  使用者：整個 App 改為樺色和紙淺色與暖墨深色；在設定的「外觀」選擇顯示方式，重整不閃爍。
+  技術：`app/globals.css` 兩套 token、`futari_theme` Cookie 由伺服器首屏套用；對比測試直接解析 CSS。
+
+### 技術變更
+
+- **記一筆的開關事件，改版前先量基線（#1665）**
+  使用者：沒有可見變化。
+  技術：新增 PostHog `add_sheet_opened`（`entry`、`page`、`open_id`）與 `add_sheet_closed`（再加 `saved`、`ms_open`、`had_input`）；只送列舉值、布林與毫秒，不送金額、備註、分類或任何 id，`page` 是路由樣板（`/assets/[id]`）；`tests/add-sheet-tracking-1665.test.tsx` 釘住屬性鍵與每個入口的 `entry`。
+
+- **新增公開威脅模型與 `verify` 技能（#1998）**
+  使用者：這次僅更新文件，使用方式照舊，repo 提供公開層級的威脅模型與安全政策連結。
+  技術：新增 `docs/THREAT-MODEL.md` 與 `.claude/skills/verify/SKILL.md`，並在 `SECURITY.md` 新增威脅模型連結小節。
+
 ### Security
 
 - **強化既有 Sentry 事件／log 清洗鏈的敏感欄位遮蔽與去識別（#1982）**

@@ -46,7 +46,7 @@ const BRAND_CSS =
   '.brand :where(a,summary):focus-visible{outline:2px solid transparent;box-shadow:0 0 0 2px var(--ink)}' +
   '.fc-edge:focus-visible,.skip:focus-visible,.oik-btn:focus-visible{box-shadow:0 0 0 2px var(--on-fill),0 0 0 4px var(--ink)}' +
   '.ph{word-break:keep-all;overflow-wrap:anywhere}' +
-  '.skip{position:fixed;left:8px;top:8px;z-index:81;padding:12px 16px;border-radius:var(--radius-bubble);background:var(--ink);color:var(--on-fill);transform:translateY(-200%)}' +
+  '.skip{position:fixed;left:8px;top:8px;z-index:81;padding:12px 16px;border-radius:var(--radius-bubble);background:var(--ink);color:var(--bg);transform:translateY(-200%)}' +
   '.skip:focus{transform:none;top:calc(env(safe-area-inset-top) + 8px)}' +
   '.brand::before{content:"";position:fixed;inset:0 0 auto;z-index:80;height:env(safe-area-inset-top);background:var(--bg-committed);pointer-events:none}' +
   '@media(forced-colors:active){.skip,.fc-edge{border:1px solid ButtonText}}'

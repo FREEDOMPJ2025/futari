@@ -185,8 +185,7 @@ export function TripDetailClient({ trip, records, baseCurrency, groupDefaultRati
               style={{ border: 'none' }}
             >
               <span
-                className="w-[30px] h-[30px] rounded-chip flex items-center justify-center"
-                style={{ background: 'rgba(31,27,22,0.06)' }}
+                className="w-[30px] h-[30px] rounded-chip flex items-center justify-center bg-ink/6"
                 aria-hidden="true"
               >
                 <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
@@ -430,6 +429,7 @@ export function TripDetailClient({ trip, records, baseCurrency, groupDefaultRati
 
       {/* Create sheet — locked to this trip via prefilledTripId. */}
       <AddSheet
+        entry="fab"
         open={addOpen}
         onClose={() => setAddOpen(false)}
         onMutated={() => { setAddOpen(false); router.refresh() }}

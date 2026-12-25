@@ -34,6 +34,7 @@ import { useRecurringRuleForm } from '@/lib/hooks/useRecurringRuleForm'
 import type { SplitType } from '@/lib/balance'
 import type { RecurringIncomeRuleView, RecurringExpenseRuleView } from '@/lib/recurringMemberLink'
 import { loadedSplitRatioToViewerShare, toMemberAShare, toViewerShare } from '@/lib/splitRatio'
+import { flipStoredSplitOnPayerChange } from '@/lib/splitPayerFlip'
 
 const INTERVAL_VALUES: (1 | 3 | 6 | 12)[] = [1, 3, 6, 12]
 const P = DEFAULT_INCOME_PALETTE
@@ -124,17 +125,14 @@ export function RecurringRuleSheet(props: Props) {
 
   const [expenseCategory, setExpenseCategory] = useState<CategoryId>('housing')
   const [payerWho, setPayerWho] = useState<'M' | 'T'>('M')
-  const [splitType, setSplitType] = useState<SplitType>('half')
+  const [splitType, setSplitType] = useState<SplitType | null>('half')
   const [splitRatioA, setSplitRatioA] = useState<number>(50)
   const [description, setDescription] = useState('')
   const [expenseAssetId, setExpenseAssetId] = useState<string | null>(null)
 
   // #1588 — editing a rule whose 收入歸屬 / 付款人 left the ledger (the page
-  // sent no id, only the *IsFormer flag): nothing is selected until the user
-  // picks a person. Duo: save stays disabled until then — `updateRule` only
-  // accepts a current member, and keeping the old person would leave a rule
-  // whose cards can never be confirmed. Solo: no picker; the sheet says the
-  // rule goes under the viewer. Never silently the current partner.
+  // sent no id, only the *IsFormer flag). Duo: pick a current member, then
+  // for expenses pick a fresh split (#1987). Solo records under the viewer.
   const [recipientUnresolved, setRecipientUnresolved] = useState(false)
   const [payerUnresolved, setPayerUnresolved] = useState(false)
   const personHintId = useId()
@@ -173,11 +171,14 @@ export function RecurringRuleSheet(props: Props) {
       )
       setPayerWho(!expenseInitial.paidByIsFormer && expenseInitial.paidBy !== viewer.id ? 'T' : 'M')
       setPayerUnresolved(expenseInitial.paidByIsFormer)
-      setSplitType(expenseInitial.splitType)
+      const needsNewSplit = expenseInitial.paidByIsFormer && !isSolo
+      setSplitType(needsNewSplit ? null : expenseInitial.splitType)
       // DB stores member A's share; slider tracks viewer's share. Flip for
       // viewer = B so the labels read truthfully (#783 / PR #784).
       setSplitRatioA(
-        loadedSplitRatioToViewerShare(expenseInitial.splitRatioA, viewerIsA, groupDefaultRatioA ?? 50),
+        needsNewSplit
+          ? toViewerShare(groupDefaultRatioA ?? 50, viewerIsA)
+          : loadedSplitRatioToViewerShare(expenseInitial.splitRatioA, viewerIsA, groupDefaultRatioA ?? 50),
       )
       setDescription(expenseInitial.description)
       setExpenseAssetId(expenseInitial.assetId)
@@ -285,7 +286,8 @@ export function RecurringRuleSheet(props: Props) {
       : payerWho === 'M'
         ? viewer.id
         : (partner?.id ?? viewer.id)
-    const effectiveSplit: SplitType = isSolo ? 'all_mine' : splitType
+    const effectiveSplit = isSolo ? 'all_mine' : splitType
+    if (effectiveSplit === null) return
     const payload = {
       amount,
       category: expenseCategory,
@@ -333,8 +335,8 @@ export function RecurringRuleSheet(props: Props) {
     .map((d) => formatDateShort(d, locale, { withYear: d.slice(0, 4) !== today.slice(0, 4) }))
     .join(tNs.sheet.nextDatesSeparator)
 
-  const saveColor = isIncome ? P.ink : 'var(--accent)'
-  const saveDisabled = !amount || pending || (!isSolo && personUnresolved)
+  const saveColor = isIncome ? 'var(--credit-text)' : 'var(--accent-text)'
+  const saveDisabled = !amount || pending || (!isSolo && (personUnresolved || (!isIncome && splitType === null)))
 
   return (
     <>
@@ -343,8 +345,7 @@ export function RecurringRuleSheet(props: Props) {
         onClose={onClose}
         isDirty={isDirty}
         ariaLabel={isEdit ? tNs.sheet.titleEdit : tNs.sheet.titleNew}
-        background={isIncome ? P.sheetBg : undefined}
-        boxShadow={isIncome ? '0 -10px 40px rgba(58,36,25,0.18)' : undefined}
+        background={isIncome ? 'var(--saving-soft)' : undefined}
         grabberColor="var(--grabber)"
       >
         {isIncome && (
@@ -352,7 +353,7 @@ export function RecurringRuleSheet(props: Props) {
             aria-hidden="true"
             style={{
               position: 'absolute', top: 0, left: 0, right: 0, height: 80,
-              background: `radial-gradient(120% 80% at 50% 0%, ${P.glow} 0%, transparent 70%)`,
+              background: `radial-gradient(120% 80% at 50% 0%, color-mix(in srgb, ${P.glow} 15%, transparent) 0%, transparent 70%)`,
               opacity: 0.7,
               pointerEvents: 'none',
             }}
@@ -391,8 +392,7 @@ export function RecurringRuleSheet(props: Props) {
             // only element in its row, so no change needed there either.
             <div
               role="alert"
-              className="sticky top-0 z-10 mx-5 mt-2 px-4 py-3 rounded-xl text-sm text-white"
-              style={{ background: 'var(--debit)' }}
+              className="sticky top-0 z-10 mx-5 mt-2 px-4 py-3 rounded-xl text-sm bg-destructive text-[var(--on-fill)]"
             >
               {error}
             </div>
@@ -419,7 +419,7 @@ export function RecurringRuleSheet(props: Props) {
               onChange={(next) => setAmount(next ? parseInt(next, 10) : 0)}
               symbol={currencySymbol(baseCurrency)}
               ariaLabel={tNs.sheet.amountLabel}
-              caretColor={isIncome ? P.ink : undefined}
+              caretColor={isIncome ? 'var(--credit-text)' : undefined}
             />
 
             {/* Payer / recipient toggle. Expense uses the shared PayerToggle's
@@ -484,6 +484,7 @@ export function RecurringRuleSheet(props: Props) {
                 <PayerToggle
                   value={payerWho}
                   onChange={(w) => {
+                    if (splitType !== null) setSplitType(flipStoredSplitOnPayerChange(payerWho, w, splitType))
                     setPayerWho(w)
                     setPayerUnresolved(false)
                   }}
@@ -524,7 +525,7 @@ export function RecurringRuleSheet(props: Props) {
               {tNs.sheet.categoryLabel}
             </div>
             {isIncome ? (
-              <ScrollFadeRow className="flex gap-2" style={{ padding: '0 20px' }} fadeTo={P.sheetBg}>
+              <ScrollFadeRow className="flex gap-2" style={{ padding: '0 20px' }} fadeTo="var(--saving-soft)">
                 {PICKABLE_INCOME_CATEGORIES.map((c) => (
                   <IncomeChip
                     key={c.id}
@@ -576,6 +577,7 @@ export function RecurringRuleSheet(props: Props) {
                 </div>
                 <SplitTypeSelector
                   value={splitType}
+                  disabled={payerUnresolved}
                   onChange={setSplitType}
                   amount={amount}
                   payerWho={payerWho}

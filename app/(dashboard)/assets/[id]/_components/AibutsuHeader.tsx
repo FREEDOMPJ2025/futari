@@ -63,8 +63,8 @@ function SiblingRail({ siblings, currentId }: { siblings: SiblingChip[]; current
             onClick={() => router.push(`/assets/${s.id}`)}
             className="flex items-center gap-1.5 shrink-0 border-0 cursor-pointer transition-opacity pl-2 pr-3 py-1.5 rounded-full h-9 snap-start"
             style={{
-              background: isCurrent ? 'var(--ink)' : 'rgba(255,255,255,0.55)',
-              border: isCurrent ? 'none' : '1px solid rgba(58,36,25,0.08)',
+              background: isCurrent ? 'var(--ink)' : 'color-mix(in srgb, var(--surface) 55%, transparent)',
+              border: isCurrent ? 'none' : '1px solid color-mix(in srgb, var(--ink) 8%, transparent)',
             }}
             onKeyDown={(e) => {
               if (e.key === 'ArrowRight') {
@@ -80,7 +80,7 @@ function SiblingRail({ siblings, currentId }: { siblings: SiblingChip[]; current
             <div
               className="rounded-md w-6 h-6 flex items-center justify-center shrink-0"
               style={{
-                background: isCurrent ? 'rgba(255,255,255,0.18)' : `var(--asset-tint-${s.type})`,
+                background: isCurrent ? 'color-mix(in srgb, var(--bg) 18%, transparent)' : `var(--asset-tint-${s.type})`,
               }}
             >
               <AssetIcon
@@ -182,7 +182,7 @@ export function AibutsuHeader({ kind, name, subtitle, onEditClick, siblings, cur
           <button
             onClick={onEditClick}
             className="relative w-[30px] h-[30px] rounded-chip shrink-0 flex items-center justify-center before:absolute before:-inset-[7px] before:content-[''] border-none"
-            style={{ background: 'rgba(58,36,25,0.08)' }}
+            style={{ background: 'color-mix(in srgb, var(--ink) 8%, transparent)' }}
             aria-label={t.assetDetail.editAriaLabel}
           >
             <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">

@@ -125,7 +125,7 @@ export function ImportRollbackControl({ batchId, onRollbackDone, onRollbackRefus
             onRollbackDone()
           })}
           disabled={disabled || pending}
-          className="flex-1 min-h-11 rounded-xl border border-[var(--debit)] bg-surface px-2 text-[var(--debit-text)] cursor-pointer disabled:opacity-50"
+          className="flex-1 min-h-11 rounded-xl border border-[var(--destructive)] bg-surface px-2 text-[var(--debit-text)] cursor-pointer disabled:opacity-50"
         >
           {pending ? result.rollbacking : result.rollbackCta}
         </button>

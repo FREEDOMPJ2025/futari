@@ -743,6 +743,7 @@ export function RecordsList({
       />
 
       <AddSheet
+        entry="fab"
         open={adding || editingTx !== null}
         onClose={handleSheetClose}
         initial={editingTx ?? undefined}

@@ -127,7 +127,7 @@ export function EditTextSheet({
       >
         {/* Grabber */}
         <div className="pt-2 flex justify-center">
-          <div className="w-9 h-[5px] rounded-full" style={{ background: 'rgba(31,27,22,0.18)' }} />
+          <div className="w-9 h-[5px] rounded-full bg-[var(--grabber)]" />
         </div>
 
         {/* Header: 取消 / title / 完成 */}
@@ -147,7 +147,7 @@ export function EditTextSheet({
             onClick={handleConfirm}
             disabled={pending || !value.trim()}
             className="bg-transparent border-0 text-base font-medium cursor-pointer p-1 disabled:opacity-50"
-            style={{ color: 'var(--accent)' }}
+            style={{ color: 'var(--accent-text)' }}
           >
             {pending ? t.common.saving : t.common.done}
           </button>
