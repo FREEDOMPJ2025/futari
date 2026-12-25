@@ -1,12 +1,27 @@
 /** #1982 — redact sensitive keys, user identifiers and credential-shaped values. */
 import { MASKED_VALUE } from '@/lib/analytics/urlSanitizer'
+import {
+  balancedEnd,
+  headerValue,
+  isQuote,
+  lineEnd,
+  quotedEnd,
+  QuoteTracker,
+  skipBackslashes,
+  stringLineEnd,
+  valuesAfterString,
+} from './sentryTextScan'
 
 export const FILTERED = '[Filtered]'
 
-const SENSITIVE_SUFFIX = /(?:token|secret|password|passwd|cookies?|verifier|authorization|email|apikey|jwt)$/
+const SENSITIVE_SUFFIX =
+  /(?:token|secret|password|passwd|cookies?|verifier|authorization|email|apikey|jwt|tokenhash|sessiontokens|ipaddress|xforwardedfor|verificationcode)$/
+/** Header names: outside a JSON field their value runs to the end of the line, whatever is in it. */
+const HEADER_SUFFIX = /(?:cookies?|authorization|xforwardedfor)$/
 const SENSITIVE_KEYS = new Set([
   'code', 'authcode', 'oauthcode', 'authorizationcode', 'state', 'sub',
   'userid', 'uid', 'username', 'session', 'sessionid', 'nonce', 'otp', 'phone', 'codechallenge',
+  'displayname', 'userdisplayname',
 ])
 // Values kept under `code`/`state`: snake_case words (`flow_state_not_found`, `pending`),
 // UPPER_SNAKE names (`ECONNRESET`), prefixed numbers (`PGRST116`), SQLSTATEs and short
@@ -34,49 +49,10 @@ export function shouldFilterSensitiveValue(key: string, value: unknown): boolean
   return normalized !== undefined && !isSafeValue(normalized, value)
 }
 
-function isQuote(char: string): boolean {
-  return char === '"' || char === "'"
-}
-
-function skipBackslashes(text: string, start: number): number {
-  let end = start
-  while (text[end] === '\\') end++
-  return end
-}
-
-function quotedEnd(text: string, start: number, quote: string, escapes: number): number {
-  for (let i = start; i < text.length; i++) {
-    const at = skipBackslashes(text, i)
-    if (text[at] === quote && (at - i) % (2 * (escapes + 1)) === escapes) return i
-    i = at
-  }
-  return -1
-}
-
-function balancedEnd(text: string, start: number): number {
-  const closers: string[] = []
-  for (let i = start; i < text.length; i++) {
-    const at = skipBackslashes(text, i)
-    const char = text[at]
-    if (isQuote(char)) {
-      const end = quotedEnd(text, at + 1, char, at - i)
-      if (end === -1) return -1
-      i = skipBackslashes(text, end)
-    } else if (at !== i) {
-      i = at
-    } else if (char === '{' || char === '[') {
-      closers.push(char === '{' ? '}' : ']')
-    } else if (char === '}' || char === ']') {
-      if (char !== closers.pop()) return -1
-      if (closers.length === 0) return i + 1
-    }
-  }
-  return -1
-}
-
 const FILTERED_TOO_LONG = '[Filtered: too long]'
 const UNQUOTED_VALUE = /[^\s&;,}\]"'\\]+/y
 const AUTH_SCHEME = /(?:Bearer|Basic)\s+/iy
+const AUTH_SCHEME_START = /^(?:Bearer|Basic)\s/i
 
 function readValue(text: string, start: number, key: string): { end: number; replacement: string } | undefined {
   for (const marker of [FILTERED_TOO_LONG, FILTERED]) {
@@ -111,37 +87,194 @@ function readValue(text: string, start: number, key: string): { end: number; rep
   return { end: UNQUOTED_VALUE.lastIndex, replacement: auth ? `Bearer ${FILTERED}` : FILTERED }
 }
 
-function scrubAssignments(text: string): string {
-  const keys = /(^|[^A-Za-z0-9_.-])([A-Za-z_][A-Za-z0-9_.-]{0,63})(?![A-Za-z0-9_.-])/g
-  const separator = /\s*[:=]\s*/y
-  const pieces: string[] = []
-  let copied = 0
-  for (let match = keys.exec(text); match; match = keys.exec(text)) {
-    const key = sensitiveKey(match[2])
-    if (key === undefined) continue
-    let end = keys.lastIndex
-    const quote = match[1]
-    if (isQuote(quote)) {
-      const closingQuote = skipBackslashes(text, end)
-      if (text[closingQuote] === quote) {
-        let openingQuote = match.index
-        while (openingQuote > 0 && text[openingQuote - 1] === '\\') openingQuote--
-        if (match.index - openingQuote === closingQuote - end) end = closingQuote + 1
+/**
+ * The name in `match`: an escaped line break or tab (`\\n`, `\\r`, `\\t`) in front
+ * of it is a boundary, but the letter may also be the name's own first one
+ * (`dir\\token`), so both readings count.
+ */
+function matchedKey(match: RegExpExecArray): string | undefined {
+  const [, lead, name] = match
+  return sensitiveKey(name) ?? (lead.length === 2 ? sensitiveKey(lead[1] + name) : undefined)
+}
+
+const NAME_PATTERN = '(^|\\\\[nrt]|[^A-Za-z0-9_.-])([A-Za-z0-9_.-]{1,64})(?![A-Za-z0-9_.-])'
+const SEPARATOR = /\s*[:=]+\s*/y
+/** Inside a header value the named value may also start after an escaped line break. */
+const NESTED_SEPARATOR = /\s*[:=]+(?:\s|\\+[nr])*/y
+/** `]`: the name was an index (`headers['cookie']: …`). */
+const HEADER_SEPARATOR = /\]?\s*[:=]/y
+
+/** The name's own quote with its backslashes (or '') and where the quoted name ends. */
+function quotedName(text: string, match: RegExpExecArray): { nameQuote: string; end: number } {
+  const quote = match[1]
+  const end = match.index + match[0].length
+  if (isQuote(quote)) {
+    const closing = skipBackslashes(text, end)
+    if (text[closing] === quote) {
+      let opening = match.index
+      while (opening > 0 && text[opening - 1] === '\\') opening--
+      if (match.index - opening === closing - end) {
+        return { nameQuote: text.slice(opening, match.index + 1), end: closing + 1 }
       }
     }
-    separator.lastIndex = end
-    if (!separator.test(text)) continue
-    const start = separator.lastIndex
-    const redaction = readValue(text, start, key)
-    if (!redaction) continue
-    pieces.push(text.slice(copied, start), redaction.replacement)
-    copied = redaction.end
-    keys.lastIndex = copied
+  }
+  return { nameQuote: '', end }
+}
+
+function endsWithSensitiveName(text: string): boolean {
+  const name = /([A-Za-z0-9_.-]{1,64})\s*[:=]+$/.exec(text.trimEnd())
+  return name !== null && sensitiveKey(name[1]) !== undefined
+}
+
+function afterSeparator(text: string, separator: RegExp, end: number): number | undefined {
+  separator.lastIndex = end
+  return separator.test(text) ? separator.lastIndex : undefined
+}
+
+/** Whether a quoted or bracketed value ran to the end of `scope` without closing. */
+function isOpenValue(scope: string, start: number, end: number, key: string): boolean {
+  if (end < scope.length || !/["'\\{[]/.test(scope[start] ?? '')) return false
+  return (readValue(`${scope} `, start, key)?.end ?? 0) > scope.length
+}
+
+/**
+ * A masked value may hold further names (`cookie: a=1; token="…"`,
+ * `token=password: …`), and the value of the last one may go on past `end`: a
+ * quote or bracket over several lines, or a value on the next line. Masking
+ * removes the name, so no later rule would find that rest. Returns the end that
+ * covers them all, and whether it is `open`: `scope` ran out inside a quote or
+ * bracket. `scope` stops at the string the value sits in, and
+ * `restOfLine` gives the end of the line after a part that spanned lines.
+ */
+function coverNestedValues(
+  scope: string,
+  start: number,
+  end: number,
+  restOfLine: (from: number) => number,
+): { end: number; open: boolean } {
+  const names = new RegExp(NAME_PATTERN, 'g')
+  let reach = end
+  let from = start
+  /** End of the last unquoted value: names inside it whose value is plain text end there too. */
+  let plainEnd = -1
+  let open = false
+  for (;;) {
+    // Two back: an escaped line break may be what separates the first name.
+    names.lastIndex = Math.max(0, from - 2)
+    for (let match = names.exec(scope); match && !open; match = names.exec(scope)) {
+      if (names.lastIndex - match[2].length >= reach) break
+      const key = matchedKey(match)
+      if (key === undefined) continue
+      const valueStart = afterSeparator(scope, NESTED_SEPARATOR, quotedName(scope, match).end)
+      if (valueStart === undefined) continue
+      const opening = scope[valueStart] ?? ''
+      const isPlain = !/["'\\{[]/.test(opening) && !AUTH_SCHEME_START.test(scope.slice(valueStart, valueStart + 7))
+      if (isPlain && valueStart < plainEnd) continue
+      const value = readValue(scope, valueStart, key)
+      if (!value) continue
+      if (isPlain) plainEnd = value.end
+      else open ||= isOpenValue(scope, valueStart, value.end, key)
+      // A bracket was read to where it closes, strings included. Anything else
+      // may contain the name of a further value.
+      if (opening === '{' || opening === '[') names.lastIndex = value.end - 1
+      else names.lastIndex = Math.max(match.index + match[0].length, valueStart - 2)
+      if (value.end > reach) reach = valueStart < reach ? restOfLine(value.end) : value.end
+    }
+    if (open || reach >= scope.length || !/(?:Bearer|Basic)\s*$/i.test(scope.slice(Math.max(start, reach - 16), reach))) return { end: reach, open }
+    from = reach
+    let next = reach
+    while (/\s/.test(scope[next] ?? '')) next++
+    UNQUOTED_VALUE.lastIndex = next
+    if (!UNQUOTED_VALUE.test(scope)) return { end: reach, open }
+    reach = UNQUOTED_VALUE.lastIndex
+  }
+}
+
+/**
+ * One pass over every `name: value` / `name=value`. `headers` masks the header
+ * names, the other pass all remaining sensitive names. Headers go first: the
+ * other rules (these names, URLs, encoded text) end a value at the next
+ * delimiter and could swallow a header's name while leaving its value.
+ */
+function scrubAssignments(text: string, headers: boolean): string {
+  const names = new RegExp(NAME_PATTERN, 'g')
+  const quotes = new QuoteTracker(text)
+  const pieces: string[] = []
+  let copied = 0
+  for (let match = names.exec(text); match; match = names.exec(text)) {
+    const key = matchedKey(match)
+    if (key === undefined) continue
+    // `?cookie=` / `&cookie=` is a query parameter: its value ends at the next `&`.
+    const isParameter = (match[1] === '?' || match[1] === '&') && text[names.lastIndex] === '='
+    if ((HEADER_SUFFIX.test(key) && !isParameter) !== headers) continue
+    const { nameQuote, end: nameEnd } = quotedName(text, match)
+    const start = afterSeparator(text, headers ? HEADER_SEPARATOR : SEPARATOR, nameEnd)
+    if (start === undefined) continue
+    const level = quotes.levelAt(nameEnd)
+    const read = headers ? undefined : readValue(text, start, key)
+    const value = headers
+      ? headerValue(text, start, level, nameQuote)
+      : read && { start, end: read.end, quote: '' }
+    if (!value) continue
+    /** The closing quote the value ends at, or -1. */
+    let closingQuote = -1
+    /** Whether the value goes on after that quote. */
+    let goesOn = false
+    let open = false
+    const replacement = read ? read.replacement : value.quote + FILTERED + value.quote
+    let end = value.end
+    if (value.quote === '' && (replacement === FILTERED || replacement === `Bearer ${FILTERED}`)) {
+      const closing = level === -1 ? text.length : quotes.stringEnd(level, start)
+      const inString = level !== -1 && value.start <= closing
+      const scope = inString ? text.slice(0, Math.max(closing, end)) : text
+      const restOfLine = (from: number) => {
+        if (!headers) return from
+        return inString ? Math.min(stringLineEnd(text, from, level), scope.length) : lineEnd(text, from)
+      }
+      const own = headers ? readValue(scope, value.start, key) : undefined
+      if (own && own.end > end) end = restOfLine(own.end)
+      const covered = coverNestedValues(scope, value.start, end, restOfLine)
+      end = covered.end
+      if (inString && end === closing && closing < text.length) {
+        closingQuote = closing
+        open = covered.open || (own !== undefined && isOpenValue(scope, value.start, own.end, key))
+        goesOn = open || end === value.start
+      }
+    } else {
+      const delimiter = value.quote || (/^\\*["']/.exec(replacement)?.[0] ?? '')
+      if (delimiter && replacement === delimiter + FILTERED + delimiter && end - delimiter.length > value.start) {
+        closingQuote = end - delimiter.length
+      }
+    }
+    if (end > value.start) {
+      pieces.push(text.slice(copied, value.start), replacement)
+      copied = end
+    }
+    if (closingQuote !== -1) {
+      goesOn ||= endsWithSensitiveName(text.slice(Math.max(value.start, closingQuote - 80), closingQuote))
+      for (const span of goesOn ? valuesAfterString(text, closingQuote, open) : []) {
+        pieces.push(text.slice(copied, span.start), span.quote + FILTERED + span.quote)
+        copied = span.end
+      }
+    }
+    if (copied <= value.start) continue
+    quotes.levelAt(value.start)
+    quotes.skipTo(copied)
+    // One back: the last masked character may be what separates the next name.
+    names.lastIndex = copied - 1
   }
   return copied === 0 ? text : pieces.join('') + text.slice(copied)
 }
 
-const EMAIL = /(^|[^A-Za-z0-9._%+-])[A-Za-z0-9._%+-]{1,64}(?:@|%40)(?:[A-Za-z0-9-]{1,63}\.){1,126}[A-Za-z]{2,63}(?![A-Za-z0-9-])/g
+/** The value of every header-style name in `text` (#1982). See `headerValue`. */
+export function scrubHeaderValues(text: string): string {
+  return scrubAssignments(text, true)
+}
+
+// Emails written back to back count as one: the first match would otherwise
+// take the character in front of the second.
+const EMAIL_PATTERN = '[A-Za-z0-9._%+-]{1,64}(?:@|%40)(?:[A-Za-z0-9-]{1,63}\\.){1,126}[A-Za-z]{2,63}'
+const EMAIL = new RegExp(`(^|[^A-Za-z0-9._%+-])(?:${EMAIL_PATTERN})+`, 'g')
 const CREDENTIAL = /eyJ[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]{5,}\.[A-Za-z0-9_-]*|eyJ[A-Za-z0-9_-]{16,}|base64-[A-Za-z0-9+/_=-]{16,}/g
 const AUTHORIZATION = /(^|[^A-Za-z0-9_])(?:Bearer|Basic)\s+(?:\[Filtered\]|[A-Za-z0-9._~+/-]+=*)/gi
 // A UUID that is a URL path segment (right after `/`) is a route id and is kept,
@@ -155,10 +288,74 @@ const LENGTH_MARKER = ` ${FILTERED_TOO_LONG}`
 export function scrubSensitiveText(text: string): string {
   const marked = text.endsWith(LENGTH_MARKER)
   const body = marked ? text.slice(0, -LENGTH_MARKER.length) : text
-  const cleaned = scrubAssignments(body)
+  const cleaned = scrubAssignments(scrubHeaderValues(body), false)
     .replace(EMAIL, `$1${FILTERED}`)
     .replace(CREDENTIAL, FILTERED)
     .replace(AUTHORIZATION, `$1Bearer ${FILTERED}`)
     .replace(UUID, `$1${FILTERED}`)
   return marked ? cleaned + LENGTH_MARKER : cleaned
+}
+
+// ---------------------------------------------------------------------------
+// Values next to their label, in separate items
+// ---------------------------------------------------------------------------
+
+/**
+ * `console.error('cookie:', value)`, `[['code_verifier', value]]`: name and value
+ * are separate items, so neither rule above sees both. The question "would this
+ * value be masked if it were written after that text?" is answered by the text
+ * rules themselves, with a stand-in for the value: gone afterwards → masked.
+ */
+const STAND_IN = 'Zq-Value-zQ'
+/** Stand-in for a value that `code` / `state` keep (`isSafeValue`). */
+const SAFE_STAND_IN = 'zq_value_zq'
+
+function masksWhatFollows(text: string, value: unknown): boolean {
+  if (!/[:=]/.test(text)) return false
+  const standIn = isSafeValue('code', value) ? SAFE_STAND_IN : STAND_IN
+  return !scrubSensitiveText(text + standIn).includes(standIn)
+}
+
+/** Text looked at in front of a value; less once there are many values. */
+const MAX_LABEL_TEXT = 2_048
+const MAX_LABEL_TEXT_MANY = 256
+const MANY_VALUES = 64
+
+/**
+ * For each value filled into `template` (at `%s`-style or `{}` placeholders,
+ * then appended), whether the text in front of it labels it as sensitive.
+ */
+export function labelledValues(template: string, values: readonly unknown[]): boolean[] {
+  const percent = template.split(/%[sdifocOj]/)
+  const braces = template.split('{}')
+  let literals = percent
+  if (percent.length <= values.length && braces.length > values.length) {
+    // The SDK appends one `{}` per value; earlier ones are the message's own.
+    const own = braces.length - values.length
+    literals = [braces.slice(0, own).join('{}'), ...braces.slice(own)]
+  }
+  let text = ''
+  return values.map((value, i) => {
+    const limit = i < MANY_VALUES ? MAX_LABEL_TEXT : MAX_LABEL_TEXT_MANY
+    text = (text + (literals[i] ?? '') + (i > 0 && i >= literals.length - 1 ? ' ' : '')).slice(-limit)
+    const labelled = masksWhatFollows(text, value)
+    text += labelled || typeof value !== 'string' ? 'x' : value.slice(-limit)
+    return labelled
+  })
+}
+
+/**
+ * Whether `items[index]` is the value of the item before it: a
+ * `[name, value]` pair, a header name in a flat list, or a text ending in
+ * `name:` / `name=`.
+ */
+export function isLabelledItem(items: readonly unknown[], index: number): boolean {
+  const label = index > 0 && index < items.length ? items[index - 1] : undefined
+  if (typeof label !== 'string') return false
+  if (label.length <= 64 && /^[\w.-]+$/.test(label)) {
+    const key = sensitiveKey(label)
+    return key !== undefined && (HEADER_SUFFIX.test(key) || items.length === 2) && !isSafeValue(key, items[index])
+  }
+  const tail = label.slice(-MAX_LABEL_TEXT_MANY)
+  return /[:=]\s*$/.test(tail) && masksWhatFollows(`${tail} `, items[index])
 }

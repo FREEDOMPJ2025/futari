@@ -77,7 +77,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - **強化既有 Sentry 事件／log 清洗鏈的敏感欄位遮蔽與去識別（#1982）**
   使用者：無可見變化。
-  技術：清洗鏈對訊息、log、breadcrumb、extra、contexts、tags、user、span 與 release-health session 一律遮蔽 token、OAuth code、cookie、email 與使用者 id（新增 `sentrySensitive.ts`），`area`／`op`／`error_code` 等觀測欄位與路徑 id 保留。
+  技術：清洗鏈對訊息、log、breadcrumb、extra、contexts、tags、user、span 與 release-health session 一律遮蔽 token、OAuth code、cookie、email 與使用者 id（新增 `sentrySensitive.ts`、`sentryTextScan.ts`）；範圍含堆疊檔名、整段 header 值、物件與成對的參數、編碼過的文字與 envelope 的 trace 名稱。`area`／`op`／`error_code` 等觀測欄位、路徑 id 與 bundle 路徑保留。
 
 ## [1.10.1] - 2026-12-10
 

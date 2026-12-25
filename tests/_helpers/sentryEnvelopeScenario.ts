@@ -165,6 +165,13 @@ export async function driveScenario(Sentry: SentryModule): Promise<void> {
     cause: new Error(`cause access_token=${ACCESS_TOKEN} email=${EMAIL}`),
   })
   console.error(err)
+  // Values the SDK only turns into text after the log hook ran.
+  const callback = new URL(`https://futari.example/auth/callback?code=${OAUTH_CODE}#access_token=${ACCESS_TOKEN}`)
+  console.error('callback url', callback, { nested: [callback] })
+  console.error('cookie:', COOKIE_TEXT)
+  console.error('cookie:', { theme: PASSWORD }, PASSWORD)
+  console.warn('pairs', [['code_verifier', CODE_VERIFIER]])
+  Sentry.logger.warn(Sentry.logger.fmt`cookie: ${`theme=dark; sid=${PASSWORD}`}`)
 
   Sentry.addBreadcrumb({
     category: 'auth',
@@ -188,6 +195,17 @@ export async function driveScenario(Sentry: SentryModule): Promise<void> {
       attributes: { access_token: ACCESS_TOKEN, 'enduser.email': EMAIL, body: json },
     },
     () => {},
+  )
+  // The span name also goes out in the envelope header (`trace.transaction`).
+  Sentry.startSpan(
+    { name: `GET /invite/${PASSWORD}`, op: 'auth.invite', forceTransaction: true, attributes: { 'sentry.source': 'custom' } },
+    span => {
+      Sentry.startSpan(
+        { name: 'child', links: [{ context: span.spanContext(), attributes: { access_token: ACCESS_TOKEN } }] },
+        () => {},
+      )
+      Sentry.captureException(new Error('inside a span'), { fingerprint: ['{{ default }}', `email=${EMAIL}`] })
+    },
   )
 
   // Events.
@@ -252,6 +270,19 @@ export function defineEnvelopeSuite(configModule: () => Promise<unknown>): void 
     it('contains no placeholder sensitive value in any request body', () => {
       expect(findLeaks(bodies.join('\n'))).toEqual([])
       expect(bodies.join('\n')).not.toContain(DOC_IP)
+    })
+
+    it('sends a trace header with a cleaned transaction name', () => {
+      const headers = bodies.map(body => JSON.parse(body.split('\n')[0]) as { trace?: { transaction?: string } })
+      expect(headers.map(header => header.trace?.transaction)).toContain('GET /invite/:token')
+    })
+
+    it('sends a URL logged as an object with its query values masked', () => {
+      const logs = items
+        .filter(item => item.type === 'log')
+        .flatMap(item => (item.payload.items as Array<{ attributes: Record<string, { value: unknown }> }>) ?? [])
+      expect(logs.map(log => log.attributes['sentry.message.parameter.0']?.value))
+        .toContain('https://futari.example/auth/callback?code=<masked>')
     })
 
     it('sends sessions without the user identity', () => {
