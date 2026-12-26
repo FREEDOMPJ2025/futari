@@ -1,8 +1,8 @@
 import type { Metadata, Viewport } from 'next'
-import { cookies } from 'next/headers'
-import { parseThemePreference, THEME_COOKIE_NAME, THEME_COLOR_METADATA, THEME_COLORS } from '@/lib/theme'
+import { THEME_COLOR_METADATA, THEME_INIT_SCRIPT, type ThemePreference } from '@/lib/theme'
 import { ThemeSync } from '@/components/ThemeSync'
-import { getLocale, getTranslations } from '@/lib/i18n/t'
+import { dictionaries } from '@/lib/i18n/t'
+import type { Locale } from '@/lib/i18n/locales-meta'
 import { DEPLOY_ENV, IS_PROD_DEPLOY, IS_VERCEL_DEPLOY } from '@/lib/deployEnv'
 import { InAppBrowserGuardLazy } from '@/components/InAppBrowserGuardLazy'
 import { PostHogProvider } from './providers'
@@ -84,36 +84,28 @@ export const metadata: Metadata = {
   },
 }
 
-// async so an explicit light/dark choice (cookie) paints the right browser-chrome
-// colour from the first byte; system follows the media-query pair. ThemeSync keeps
-// the tags right after client navigations. (#1993)
-export async function generateViewport(): Promise<Viewport> {
-  const preference = parseThemePreference((await cookies()).get(THEME_COOKIE_NAME)?.value)
-  return {
-    themeColor: preference === 'system' ? THEME_COLOR_METADATA : THEME_COLORS[preference],
-    width: 'device-width',
-    initialScale: 1,
-    // viewport-fit=cover lets env(safe-area-inset-*) resolve to real values on
-    // Android edge-to-edge PWA — without it they collapse to 0 and silently
-    // disable BottomNav/FAB/Sheet safe-area offsets. (#713)
-    viewportFit: 'cover',
-    // No maximumScale: WCAG 1.4.4 (Resize Text) requires letting users zoom.
-    // Inputs are sized at >= 16px to avoid iOS auto-zoom on focus.
-    // Android Chrome: shrink the layout viewport when the soft keyboard opens so
-    // `dvh`-sized sheets follow the keyboard and inputs stay visible. (#713)
-    interactiveWidget: 'resizes-content',
-  }
+export const viewport: Viewport = {
+  themeColor: THEME_COLOR_METADATA,
+  // Keep safe-area insets and let the keyboard resize the content layout.
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  interactiveWidget: 'resizes-content',
 }
 
-export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locale, t, cookieStore] = await Promise.all([getLocale(), getTranslations(), cookies()])
-  const theme = parseThemePreference(cookieStore.get(THEME_COOKIE_NAME)?.value)
+export function Document({ children, locale, theme }: {
+  children: React.ReactNode
+  locale: Locale
+  theme?: ThemePreference
+}) {
+  const t = dictionaries[locale]
   return (
     // suppressHydrationWarning: Android 殼的 SystemBars 原生 plugin 在 hydrate 前
     // 就把 --safe-area-inset-* 寫進 document.documentElement.style（見 #1424）。
     // 只影響 <html> 這一層自己的屬性，不會蓋掉子樹的 hydration mismatch 偵測。
     <html lang={locale} data-theme={theme === 'system' ? undefined : theme} className="font-fraunces" suppressHydrationWarning>
       <head>
+        {theme === undefined && <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />}
         {/* application-name lets Google Search Console and OS install prompts
             associate this PWA with the "雙人記帳" category rather than just
             the brand name "Futari", disambiguating from same-named apps. (#845) */}
@@ -140,10 +132,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           {children}
         </PostHogProvider>
         {/* Only on Vercel (#1733): /_vercel/* is served by the platform there.
-            Off Vercel the two script requests fall through to proxy.ts and are
-            redirected to /sign-in, so a local `next start` logs
-            "SyntaxError: Unexpected token '<'" and fetches /sign-in twice on
-            every brand-page load — noise in local Lighthouse runs. */}
+            Off Vercel the script URLs are absent, so loading them produces 404s
+            in local Lighthouse runs. */}
         {IS_VERCEL_DEPLOY && DEPLOY_ENV !== 'local' && <VercelInsights />}
         {/* Gated off URLs that carry a bearer token: outing share links (#1558),
             invites and the sign-in bounce whose `next` is one (#1583). */}

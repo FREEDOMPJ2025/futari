@@ -1,14 +1,13 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, it, vi } from 'vitest'
 import { cookies } from 'next/headers'
-import RootLayout, { generateViewport } from '@/app/layout'
-import { zhTW } from '@/lib/i18n/locales/zh-TW'
+import RootLayout, { generateViewport } from '@/app/session-document'
 import { THEME_COLOR_METADATA, THEME_COLORS } from '@/lib/theme'
 
 vi.mock('next/headers', () => ({ cookies: vi.fn() }))
-vi.mock('@/lib/i18n/t', () => ({
+vi.mock('@/lib/i18n/t', async () => ({
   getLocale: async () => 'zh-TW',
-  getTranslations: async () => zhTW,
+  dictionaries: { 'zh-TW': (await import('@/lib/i18n/locales/zh-TW')).zhTW },
 }))
 vi.mock('@/components/ThemeSync', () => ({ ThemeSync: () => <span data-theme-sync /> }))
 vi.mock('@/components/InAppBrowserGuardLazy', () => ({ InAppBrowserGuardLazy: () => null }))

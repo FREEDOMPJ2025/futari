@@ -2,9 +2,8 @@
 /**
  * #1536 S3 — the parts of `POST /api/shortcut/pending` that need no database:
  *
- *   - proxy.ts lets exactly `/api/shortcut/pending` through without asking
- *     Supabase who the user is (a Shortcut has no cookie); every look-alike
- *     stays behind the auth gate.
+ *   - /api/shortcut/pending skips the session proxy and uses its own key.
+ *     Look-alike URLs skip the proxy too, leaving Next to handle them.
  *   - the route rejects a missing / malformed key, and every non-POST
  *     method, before any query runs, with `no-store` and a fixed body.
  *   - parseQuickAddJson's type gate (what the body may contain).
@@ -16,21 +15,13 @@
  * HTTP-level note (plan R1-4): a request for `/api/shortcut/pending/` never
  * reaches the proxy as that path in production — Next 308s a trailing slash
  * to `/api/shortcut/pending` first (trailingSlash: false), and that exact
- * path still needs the bearer key. The proxy-level test below only proves
- * the slash form is not treated as public on its own.
+ * path still needs the bearer key.
  */
 import { describe, it, expect, vi, beforeEach } from 'vitest'
-import { NextRequest } from 'next/server'
 import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 import type { Event } from '@sentry/nextjs'
 
-const h = vi.hoisted(() => ({
-  getUser: vi.fn(async () => ({ data: { user: null } })),
-  dbTouched: vi.fn(),
-}))
-vi.mock('@supabase/ssr', () => ({
-  createServerClient: vi.fn(() => ({ auth: { getUser: h.getUser } })),
-}))
+const h = vi.hoisted(() => ({ dbTouched: vi.fn() }))
 // Any query at all fails the test: the 401 / 405 paths must not reach it.
 vi.mock('@/lib/db/client', () => ({
   db: new Proxy({}, { get: () => { h.dbTouched(); throw new Error('db must not be touched') } }),
@@ -41,7 +32,7 @@ vi.mock('@/lib/supabase/server', () => ({
   getCurrentUser: () => { throw new Error('cookie session used') },
 }))
 
-import { proxy, config } from '@/proxy'
+import { config } from '@/proxy'
 import * as route from '@/app/api/shortcut/pending/route'
 import { parseQuickAddJson, parseQuickAddHash } from '@/lib/quickAdd'
 import { scrubSentryEvent } from '@/lib/observability/sentryScrub'
@@ -52,19 +43,12 @@ const PATH = '/api/shortcut/pending'
 const KEY = `fts_sk_${'A'.repeat(43)}`
 
 beforeEach(() => {
-  h.getUser.mockClear()
   h.dbTouched.mockClear()
 })
 
 describe('proxy: the shortcut endpoint is public, exact (#1536 F9)', () => {
-  it('the path goes through the proxy matcher (so the exception below is what lets it in)', () => {
-    expect(unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${PATH}` })).toBe(true)
-  })
-
-  it(`${PATH} → passes through without getUser or a redirect`, async () => {
-    const res = await proxy(new NextRequest(`${ORIGIN}${PATH}`, { method: 'POST' }))
-    expect(res.headers.get('location')).toBeNull()
-    expect(h.getUser).not.toHaveBeenCalled()
+  it('matches only its own bearer-auth route, with no session proxy', () => {
+    expect(unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${PATH}` })).toBe(false)
   })
 
   it.each([
@@ -82,11 +66,8 @@ describe('proxy: the shortcut endpoint is public, exact (#1536 F9)', () => {
     '/API/shortcut/pending',
     '/api/Shortcut/Pending',
     '/api/shortcut/PENDING',
-  ])('%s stays protected (getUser + redirect to sign-in)', async (p) => {
-    const res = await proxy(new NextRequest(`${ORIGIN}${p}`, { method: 'POST' }))
-    expect(h.getUser).toHaveBeenCalled()
-    expect(res.status).toBe(307)
-    expect(new URL(res.headers.get('location')!).pathname).toMatch(/\/sign-in$/)
+  ])('%s also bypasses the proxy so Next can handle the URL', (path) => {
+    expect(unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${path}` })).toBe(false)
   })
 })
 

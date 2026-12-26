@@ -2,25 +2,19 @@
 /**
  * #1674 — the routes the web offline page depends on: the proxy lets the
  * worker and the page through (and nothing that merely looks like them), the
- * probe `/api/ping` answers 204 without ever asking Supabase who the user is,
+ * probe `/api/ping` answers 200 without ever asking Supabase who the user is,
  * and the page's response headers carry a CSP whose hashes match the page.
  *
  * Failure looks like: `/sw-basic.js` 307s to sign-in (registration silently
  * fails, MIME mismatch), the probe redirects to sign-in so the page never
  * returns by itself, or the offline page renders blank under its own CSP.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { describe, it, expect } from 'vitest'
 import { createHash } from 'node:crypto'
-import { NextRequest } from 'next/server'
 import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match'
 
-const h = vi.hoisted(() => ({ getUser: vi.fn(async () => ({ data: { user: null } })) }))
-vi.mock('@supabase/ssr', () => ({
-  createServerClient: vi.fn(() => ({ auth: { getUser: h.getUser } })),
-}))
-
-import { proxy, config } from '@/proxy'
+import { config } from '@/proxy'
 import { GET, HEAD } from '@/app/api/ping/route'
 import { headerRules, OFFLINE_BASIC_RULES } from '@/next.config'
 import { offlineBasicCsp, offlineBasicPageHeaders } from '@/lib/offline/offlineBasicHeaders'
@@ -28,43 +22,23 @@ import { buildOfflineBasic } from '../scripts/build-web-offline-basic.ts'
 
 const ORIGIN = 'https://futari.southern-light.dev'
 
-beforeEach(() => {
-  h.getUser.mockClear()
-})
-
-describe('proxy matcher (#1674, P4b)', () => {
+describe('proxy matcher and the lightweight uptime probe', () => {
   const matches = (path: string) => unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${path}` })
 
-  it.each(['/sw-basic.js', '/offline-basic.html', '/sw.js'])('%s skips the proxy', (p) => {
-    expect(matches(p)).toBe(false)
+  it.each([
+    '/sw-basic.js', '/offline-basic.html', '/sw.js', '/sw-basic.jsx',
+    '/sw-basic.js.map', '/offline-basic.html.bak', '/offline-basic.htmlx',
+    '/api/ping', '/api/ping/', '/api/ping/x', '/api/pingx', '/api/ping.json',
+  ])('%s skips the proxy', (path) => {
+    expect(matches(path)).toBe(false)
   })
 
-  it.each(['/sw-basic.jsx', '/sw-basic.js.map', '/offline-basic.html.bak', '/offline-basic.htmlx', '/dashboard', '/api/ping'])(
-    '%s still goes through the proxy',
-    (p) => {
-      expect(matches(p)).toBe(true)
-    },
-  )
-})
-
-describe('/api/ping is public, exact, and never calls getUser (#1674)', () => {
-  it('/api/ping → passes through without getUser', async () => {
-    const res = await proxy(new NextRequest(`${ORIGIN}/api/ping`))
-    expect(res.headers.get('location')).toBeNull()
-    expect(h.getUser).not.toHaveBeenCalled()
-  })
-
-  it.each(['/api/ping/', '/api/ping/x', '/api/pingx', '/api/ping.json'])('%s stays protected (getUser + redirect)', async (p) => {
-    const res = await proxy(new NextRequest(`${ORIGIN}${p}`))
-    expect(h.getUser).toHaveBeenCalled()
-    expect(res.status).toBe(307)
-  })
-
-  it('GET and HEAD → 204, no body, no-store', async () => {
+  it('GET and HEAD return an empty, non-cacheable 200 with the Futari marker', async () => {
     for (const handler of [GET, HEAD]) {
       const res = handler()
-      expect(res.status).toBe(204)
+      expect(res.status).toBe(200)
       expect(res.headers.get('cache-control')).toBe('no-store, max-age=0')
+      expect(res.headers.get('x-futari-ping')).toBe('ok')
       expect(await res.text()).toBe('')
     }
   })

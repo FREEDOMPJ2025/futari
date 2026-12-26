@@ -42,3 +42,18 @@ export function applyThemeToDocument(preference: ThemePreference): void {
 export function systemScheme(): 'light' | 'dark' {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
 }
+
+// Static HTML is shared in the CDN. Apply an explicit local theme before paint
+// without including any request cookies in the rendered HTML.
+export const THEME_INIT_SCRIPT = `(function () {
+  var entry = document.cookie.split('; ').find(function (cookie) {
+    return cookie.startsWith('${THEME_COOKIE_NAME}=');
+  });
+  var preference = entry && entry.split('=')[1];
+  if (preference !== 'light' && preference !== 'dark') return;
+  document.documentElement.dataset.theme = preference;
+  var colors = ${JSON.stringify(THEME_COLORS)};
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (tag) {
+    tag.content = colors[preference];
+  });
+})();`

@@ -49,6 +49,7 @@
 // 需要 Node ≥ 22.18（原生 TypeScript type stripping）才能直接執行 .ts。
 // `.nvmrc` 是 24，CI 用同一份，所以這裡不額外裝 loader。
 
+import { PING_HEADER, PING_VALUE } from '../lib/offline/ping.ts'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
@@ -135,7 +136,7 @@ export interface RenderOptions {
   /**
    * `native`（預設）：殼內 `out/offline.html`，`serverUrl` 是重試與探測的目標。
    * `web`（#1674）：`public/offline-basic.html`，由網頁的基本 service worker 在原本
-   * 要求的網址上回應。探測同源 `/api/ping`（要 `204` 且沒有被轉址），通了就
+   * 要求的網址上回應。探測同源 `/api/ping`（驗證 Futari 回應標頭且沒有被轉址），通了就
    * `location.reload()`；語系先看 `lang` cookie（四語白名單），再看
    * `navigator.languages`；離線瀏覽提示只在支援 service worker、且使用者還沒打開
    * 離線瀏覽時顯示。web target 不使用 `serverUrl`。
@@ -436,8 +437,7 @@ function webCookieLocaleSnippet(): string {
  * web target 的自動返回 controller（ES5，#1674）。與 native 版共用
  * PAGE_LOGIC_SOURCE 的規則（探測逾時 4 → 8 → 16 → 30 秒、每 5 秒一次、失敗的
  * 自動返回 2 次就停）。差別：
- *   - 探測同源 `/api/ping`，只有 `status === 204 && !redirected` 算通（轉址到
- *     sign-in 或 captive portal 的 200 都不算）；
+ *   - 探測同源 `/api/ping`，驗證 Futari 回應標頭（轉址和 captive portal 的 200 都不算）；
  *   - 通了就 `location.reload()`：基本 worker 是在原本要求的網址上回應這頁的，
  *     重新載入就回到那一頁，不需要帶任何目標參數；
  *   - 頁面上的字只來自烤進去的四語區塊，script 只切換 `<html>` 的屬性；
@@ -503,7 +503,8 @@ ${PAGE_LOGIC_SOURCE}
     if (ctrl) opts.signal = ctrl.signal;
     fetch(PROBE_URL, opts).then(function (res) {
       if (finished) return;
-      if (!res || res.status !== 204 || res.redirected) { fail(); return; }
+      if (!res || res.redirected || (res.status !== 204 &&
+          (res.status !== 200 || res.headers.get(${toJsLiteral(PING_HEADER)}) !== ${toJsLiteral(PING_VALUE)}))) { fail(); return; }
       finished = true; clearTimeout(to); inflight = false;
       go();
     }, fail);

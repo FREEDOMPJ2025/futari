@@ -81,7 +81,7 @@ export default function GlobalError({
   }
 
   return (
-    // suppressHydrationWarning: 同 app/layout.tsx（#1424）——Android 殼在 hydrate
+    // suppressHydrationWarning: 同 app/document.tsx（#1424）——Android 殼在 hydrate
     // 前寫入的 --safe-area-inset-* 只影響 <html> 自己的屬性。
     <html lang={locale} className="font-fraunces" suppressHydrationWarning>
       <body>

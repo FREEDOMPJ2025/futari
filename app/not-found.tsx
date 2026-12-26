@@ -1,42 +1,16 @@
-import type { Metadata } from 'next'
-import Link from 'next/link'
-import { getTranslations } from '@/lib/i18n/t'
+import { dictionaries } from '@/lib/i18n/t'
+import type { Locale } from '@/lib/i18n/locales-meta'
+import { LocalizedNotFound } from './localized-not-found'
+import './globals.css'
+import './fonts/fraunces.css'
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations()
-  return {
-    title: t.notFoundPage.metadataTitle,
-    robots: { index: false, follow: false },
-  }
-}
+// Only the 404 strings cross to the client, not the whole dictionaries.
+const copy = Object.fromEntries(
+  Object.entries(dictionaries).map(([locale, t]) => [locale, t.notFoundPage]),
+) as Record<Locale, (typeof dictionaries)[Locale]['notFoundPage']>
 
-export default async function NotFound() {
-  const t = await getTranslations()
-
-  return (
-    <main className="min-h-dvh flex flex-col items-center justify-center px-6 py-16 text-center bg-bg">
-      <div className="max-w-md w-full">
-        <h1 className="font-serif font-medium text-ink text-page mb-3">
-          {t.notFoundPage.title}
-        </h1>
-        <p className="text-sm leading-relaxed mb-8 text-ink-2">
-          {t.notFoundPage.body}
-        </p>
-
-        <Link
-          href="/dashboard"
-          className="w-full inline-flex items-center justify-center gap-2 rounded-bubble font-medium oik-btn transition-opacity duration-150 h-12 px-6 text-base bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
-        >
-          {t.notFoundPage.linkLedger}
-        </Link>
-
-        <Link
-          href="/"
-          className="block mt-6 text-sm underline-offset-4 hover:underline focus-visible:oik-focus-ring outline-none text-ink-2"
-        >
-          {t.notFoundPage.linkHome}
-        </Link>
-      </div>
-    </main>
-  )
+// No request APIs here: this boundary is part of every page tree, so reading
+// cookies would turn the static public pages dynamic.
+export default function NotFound() {
+  return <LocalizedNotFound copy={copy} />
 }

@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'fs'
 import { join, relative } from 'path'
 import { getPathMatch } from 'next/dist/shared/lib/router/utils/path-match'
 import { matchHas } from 'next/dist/shared/lib/router/utils/prepare-destination'
-import { headerRules, OUTING_PUBLIC_SOURCES } from '@/next.config'
+import nextConfig, { headerRules, OUTING_PUBLIC_SOURCES } from '@/next.config'
 import robots from '@/app/robots'
 import sitemap from '@/app/sitemap'
 import { SUPPORTED_LOCALES } from '@/lib/i18n/locales-meta'
@@ -130,8 +130,11 @@ describe('proxy on outing paths', () => {
   )
 
   it('the unprefixed form is rewritten to the default locale', async () => {
-    const res = await proxy(new NextRequest(`${ORIGIN}/outing/r/${ID}`))
-    expect(res.headers.get('x-middleware-rewrite')).toBe(`${ORIGIN}/zh-TW/outing/r/${ID}`)
+    const rewrites = await nextConfig('test').rewrites?.()
+    expect(rewrites && !Array.isArray(rewrites) && rewrites.afterFiles).toContainEqual({
+      source: '/outing/r/:outingId',
+      destination: '/zh-TW/outing/r/:outingId',
+    })
   })
 
   it('other public pages still skip getUser (#920)', async () => {

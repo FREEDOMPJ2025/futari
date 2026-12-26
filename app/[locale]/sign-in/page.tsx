@@ -37,23 +37,10 @@ const SUPABASE_ORIGIN = (() => {
   }
 })()
 
-// AboutNarrative picks a random featured article per request (silent rotation
-// — one story per visit, others kept in DOM via sr-only for SEO). Without
-// force-dynamic, Next would cache the static-ish sign-in page and freeze
-// whichever article won at build time.
-export const dynamic = 'force-dynamic'
-
-// Count of about-sections (kept in sync with the `sections` array in
-// AboutNarrative, which also `% length`-guards against drift).
+// The page stays dynamic because the server renders OAuth error notices and
+// token-sensitive metadata from searchParams. Article selection stays per visit.
 const ABOUT_SECTION_COUNT = 7
 
-// Which section is visually featured this request. Math.random() lives here,
-// OUTSIDE the component body, on purpose: this page is `force-dynamic` and
-// renders server-side once per request, so picking an article is a legitimate
-// per-request side effect — the client only hydrates the already-rendered HTML,
-// it never re-runs this, so there's no value to desync. Keeping the call out of
-// render is also what react-hooks/purity requires (it can't tell server from
-// client components). (#926)
 function pickFeaturedIndex(): number {
   return Math.floor(Math.random() * ABOUT_SECTION_COUNT)
 }

@@ -13,7 +13,7 @@
  * a Tailwind arbitrary variant on each element hides it before the first
  * paint. A returning visitor who dismissed the banner therefore never sees it
  * or the gap it would leave. `<html>` carries `suppressHydrationWarning`
- * (app/layout.tsx), so these attributes don't trip hydration. The script only
+ * (app/document.tsx), so these attributes don't trip hydration. The script only
  * runs on a full load, so the components repeat the same checks in a layout
  * effect (`isPlayLaunchBannerOff`, `isInNativeShell`) for client-side
  * navigation back to the landing.
