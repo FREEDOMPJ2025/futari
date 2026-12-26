@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import vercelConfig from "./vercel.json";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { PHASE_PRODUCTION_BUILD } from "next/constants";
@@ -19,6 +20,14 @@ import {
 } from "./lib/offline/offlineBasicHeaders";
 
 const isDev = process.env.NODE_ENV === "development";
+const isWorkersBuild = process.env.FUTARI_WORKERS_BUILD === "1";
+const workersPublicCacheHeaders = vercelConfig.headers
+  .filter(({ source }) => !source.endsWith("/sign-in"))
+  .map((rule) => ({
+    ...rule,
+    // Public pages currently still render the theme from a cookie.
+    missing: [{ type: "header" as const, key: "cookie" }, { type: "header" as const, key: "authorization" }],
+  }));
 
 // Bundle analyzer — outermost wrapper so the report covers everything
 // Sentry's webpack plugin and Serwist inject. Gated by ANALYZE=true so it's a
@@ -192,6 +201,10 @@ export const headerRules = [
   },
   ...OUTING_PUBLIC_SOURCES.map((source) => ({ source, headers: OUTING_PUBLIC_HEADERS })),
   ...INVITE_REFERRER_RULES,
+  {
+    source: "/auth/callback",
+    headers: [{ key: "Cache-Control", value: "private, no-store" }],
+  },
   ...OFFLINE_BASIC_RULES,
 ];
 
@@ -208,17 +221,15 @@ const nextConfig: NextConfig = {
   // Default is true; flip off so responses don't leak `X-Powered-By: Next.js`.
   poweredByHeader: false,
   env: {
-    // Exposed to sw.ts at build time so /offline can be precached with a
-    // valid revision. VERCEL_GIT_COMMIT_SHA changes on every deploy; falls
-    // back to 'dev' for local builds where the var isn't set.
-    NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev',
-    // #1116 — which deployment this build belongs to, for the Sentry /
-    // PostHog gates. Injected here rather than read from Vercel's mirrored
-    // NEXT_PUBLIC_VERCEL_ENV so the client value can't vanish if the
-    // "expose System Environment Variables" project setting is ever turned
-    // off. Falls back to 'local' for any build off Vercel. See lib/deployEnv.ts
-    // for why NODE_ENV was the wrong question.
-    NEXT_PUBLIC_DEPLOY_ENV: process.env.VERCEL_ENV ?? 'local',
+    // The same commit revision feeds the offline service worker on both hosts.
+    NEXT_PUBLIC_BUILD_ID: isWorkersBuild
+      ? process.env.FUTARI_BUILD_SHA ?? process.env.WORKERS_CI_COMMIT_SHA ?? 'dev'
+      : process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev',
+    // Keep local/preview telemetry off the production project.
+    NEXT_PUBLIC_DEPLOY_ENV: isWorkersBuild
+      ? process.env.FUTARI_DEPLOY_ENV ?? 'local'
+      : process.env.VERCEL_ENV ?? 'local',
+    NEXT_PUBLIC_DEPLOY_PLATFORM: isWorkersBuild ? 'workers' : process.env.VERCEL_ENV ? 'vercel' : 'local',
   },
   images: {
     // AVIF first, then WebP — Next.js negotiates via the request Accept header
@@ -267,7 +278,10 @@ const nextConfig: NextConfig = {
     };
   },
   async headers() {
-    return headerRules;
+    // Vercel injects these public-page defaults at its edge. On Workers the
+    // Next response can still override them for dynamic HTML. Sign-in may
+    // carry bearer tokens in next=, so leave its cache policy to Next.
+    return isWorkersBuild ? [...workersPublicCacheHeaders, ...headerRules] : headerRules;
   },
 };
 

@@ -347,6 +347,7 @@ describe('#1274 — PostHog events must not carry invite tokens or filter values
     render(
       // preventDefault only stops jsdom's "navigation not implemented" noise;
       // PostHog's document-level listener still sees the click.
+      // eslint-disable-next-line @next/next/no-html-link-for-pages -- exercise the literal anchor PostHog observes
       <a
         href={`/invite/${SECRET_TOKEN}?fAmtMin=${SECRET_AMOUNT}`}
         className="invite-link"

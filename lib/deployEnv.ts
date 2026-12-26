@@ -39,7 +39,7 @@
  * `'production'` for the web, the iOS shell and the Android shell alike,
  * because they are all loading the same production deployment.
  *
- * `NEXT_PUBLIC_DEPLOY_ENV` is injected in `next.config.ts` from `VERCEL_ENV`
+ * `NEXT_PUBLIC_DEPLOY_ENV` is injected in `next.config.ts` from the hosting build environment
  * rather than read from Vercel's own `NEXT_PUBLIC_VERCEL_ENV`. The mirrored
  * `NEXT_PUBLIC_*` system variables depend on a per-project Vercel setting
  * staying enabled; `VERCEL_ENV` itself does not. Injecting it ourselves means
@@ -49,11 +49,11 @@
  * `env` block already does this for `NEXT_PUBLIC_BUILD_ID`.
  */
 
-/** Where this build is deployed. `'local'` covers every non-Vercel build. */
+/** Where this build is deployed. `'local'` covers builds with no explicit deployment target. */
 export type DeployEnv = 'production' | 'preview' | 'local'
 
 function resolve(): DeployEnv {
-  // Injected by next.config.ts from VERCEL_ENV; inlined at build time, so it
+  // Injected by next.config.ts and inlined at build time, so it
   // reads identically on the client, the server and the edge runtime.
   const value = process.env.NEXT_PUBLIC_DEPLOY_ENV
   if (value === 'production' || value === 'preview') return value
@@ -65,6 +65,8 @@ function resolve(): DeployEnv {
 }
 
 export const DEPLOY_ENV: DeployEnv = resolve()
+export const IS_VERCEL_DEPLOY = process.env.NEXT_PUBLIC_DEPLOY_PLATFORM === 'vercel'
+export const IS_WORKERS_BUILD = process.env.NEXT_PUBLIC_DEPLOY_PLATFORM === 'workers'
 
 /**
  * The single gate for "may this send telemetry to the production project".

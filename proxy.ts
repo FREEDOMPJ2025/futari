@@ -17,9 +17,13 @@ import { isKnownProtectedPath } from './lib/auth/protectedPaths'
 import { MIGRATE_SOURCES } from './lib/migrate/sources'
 import { USE_CASE_SLUGS } from './lib/use-case/cases'
 
-function copyCookies(from: NextResponse, to: NextResponse): NextResponse {
+function copyAuthResponse(from: NextResponse, to: NextResponse): NextResponse {
   for (const cookie of from.cookies.getAll()) {
     to.cookies.set(cookie)
+  }
+  for (const name of ['cache-control', 'expires', 'pragma']) {
+    const value = from.headers.get(name)
+    if (value !== null) to.headers.set(name, value)
   }
   return to
 }
@@ -122,11 +126,15 @@ export async function proxy(request: NextRequest) {
         getAll() {
           return request.cookies.getAll()
         },
-        setAll(cookiesToSet) {
+        setAll(cookiesToSet, cacheHeaders = {}) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value))
           supabaseResponse = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) =>
             supabaseResponse.cookies.set(name, value, options)
+          )
+          // A refreshed session is user-specific even when this response redirects.
+          Object.entries(cacheHeaders).forEach(([name, value]) =>
+            supabaseResponse.headers.set(name, value)
           )
         },
       },
@@ -164,9 +172,10 @@ export async function proxy(request: NextRequest) {
     // (Supabase's default; it also removes the session when a refresh fails
     // non-retryably). Then, only for a definitive rejection, expire the
     // session cookie ourselves — auth-js leaves e.g. a bad_jwt cookie alone.
-    const redirect = copyCookies(supabaseResponse, NextResponse.redirect(target))
+    const redirect = copyAuthResponse(supabaseResponse, NextResponse.redirect(target))
     if (isDefinitiveRejection(error)) {
       expireSessionCookies(request, redirect)
+      redirect.headers.set('Cache-Control', 'private, no-store')
     }
     return redirect
   }

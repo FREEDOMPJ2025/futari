@@ -3,7 +3,7 @@ import { THEME_COLOR_METADATA, THEME_INIT_SCRIPT, type ThemePreference } from '@
 import { ThemeSync } from '@/components/ThemeSync'
 import { dictionaries } from '@/lib/i18n/t'
 import type { Locale } from '@/lib/i18n/locales-meta'
-import { DEPLOY_ENV, IS_PROD_DEPLOY } from '@/lib/deployEnv'
+import { DEPLOY_ENV, IS_PROD_DEPLOY, IS_VERCEL_DEPLOY } from '@/lib/deployEnv'
 import { InAppBrowserGuardLazy } from '@/components/InAppBrowserGuardLazy'
 import { PostHogProvider } from './providers'
 import { PostHogPageView } from './posthog-pageview'
@@ -134,7 +134,7 @@ export function Document({ children, locale, theme }: {
         {/* Only on Vercel (#1733): /_vercel/* is served by the platform there.
             Off Vercel the script URLs are absent, so loading them produces 404s
             in local Lighthouse runs. */}
-        {DEPLOY_ENV !== 'local' && <VercelInsights />}
+        {IS_VERCEL_DEPLOY && DEPLOY_ENV !== 'local' && <VercelInsights />}
         {/* Gated off URLs that carry a bearer token: outing share links (#1558),
             invites and the sign-in bounce whose `next` is one (#1583). */}
         {IS_PROD_DEPLOY && <GoogleAnalyticsGate gaId={GA_MEASUREMENT_ID} />}
