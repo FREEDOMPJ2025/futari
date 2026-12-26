@@ -21,8 +21,8 @@
  * the OS.
  *
  * The old outline lantern (`components/FutariMark.tsx` + `lib/lanternMark.ts`)
- * stays only because the native-shell offline page is generated from it; the
- * native batch replaces it.
+ * stays because the web offline page (`offline-basic.html`) is still generated
+ * from the path data; the native-shell page moved to A3 in #2006.
  */
 interface Props {
   /** Height of the square box the lantern is contained in, in CSS px. */

@@ -58,6 +58,8 @@ import { zhCN } from '../lib/i18n/locales/zh-CN.ts'
 import { en } from '../lib/i18n/locales/en.ts'
 import { ja } from '../lib/i18n/locales/ja.ts'
 import {
+  LANTERN_A3_ART,
+  LANTERN_A3_VIEWBOX,
   LANTERN_GROUP_TRANSFORM,
   LANTERN_PARTS,
   LANTERN_VIEWBOX,
@@ -232,7 +234,7 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
      一起改。字體同理：Fraunces / Noto Sans TC 是網路字體，離線時拿不到，所以只用
      系統字。 */
   :root {
-    --bg: #FBEDE0;
+    --bg: ${web ? '#FBEDE0' : '#efe4db'};
     --ink: ${LANTERN_COLORS.ink};
     --ink-2: #7A5848;
     --on-fill: #FFFFFF;
@@ -265,6 +267,11 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
     margin: 0 auto 20px;
     width: 56px;
     height: 56px;
+  }${
+    web
+      ? ''
+      : `
+  .lamp { width: 100px; height: 120px; }`
   }
   h1 {
     margin: 0 0 12px;
@@ -321,7 +328,7 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
 <body>
   <main>
     <!-- 品牌提燈（#1423）。形狀資料與 FutariMark 共用 lib/lanternMark.ts；純 inline SVG：離線頁拿不到任何外部資源，連 favicon 都不行。 -->
-    ${lanternSvg(web ? 'web' : 'native')}
+    ${web ? lanternSvg() : lanternA3Svg()}
     ${localizedBlock('h1', 'title', '    ')}
     ${localizedBlock('p', 'body', '    ')}
     <div class="st" data-s="checking" role="status">
@@ -521,21 +528,22 @@ function kebab(name: string): string {
   return name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
 }
 
-export function lanternSvg(target: 'native' | 'web' | 'standalone' = 'standalone'): string {
+function lanternA3Svg(): string {
+  return `<svg class="lamp" viewBox="${LANTERN_A3_VIEWBOX}" aria-hidden="true">
+${LANTERN_A3_ART}
+    </svg>`
+}
+
+/** web 版離線頁的線稿提燈；殼內版用 lanternA3Svg（#2006）。 */
+function lanternSvg(): string {
   const parts = LANTERN_PARTS.map((p) => {
     const attrs = Object.entries(p.attrs).map(([k, v]) => `${kebab(k)}="${v}"`)
-    if (target === 'native') {
-      attrs.push(`fill="${p.fill === 'none' ? 'none' : LANTERN_COLORS[p.fill]}"`)
-      if (p.stroke) attrs.push(`stroke="${LANTERN_COLORS[p.stroke]}"`)
-    } else {
-      const fill = p.fill === 'none' ? 'none' : `var(--lamp-${p.fill},${LANTERN_COLORS[p.fill]})`
-      const stroke = p.stroke ? `;stroke:var(--lamp-${p.stroke},${LANTERN_COLORS[p.stroke]})` : ''
-      attrs.push(`style="fill:${fill}${stroke}"`)
-    }
+    const fill = p.fill === 'none' ? 'none' : `var(--lamp-${p.fill},${LANTERN_COLORS[p.fill]})`
+    const stroke = p.stroke ? `;stroke:var(--lamp-${p.stroke},${LANTERN_COLORS[p.stroke]})` : ''
+    attrs.push(`style="fill:${fill}${stroke}"`)
     return `<${p.tag} ${attrs.join(' ')}/>`
   })
-  const namespace = target === 'standalone' ? ' xmlns="http://www.w3.org/2000/svg"' : ''
-  return `<svg class="lamp"${namespace} viewBox="${LANTERN_VIEWBOX}" fill="none" aria-hidden="true">
+  return `<svg class="lamp" viewBox="${LANTERN_VIEWBOX}" fill="none" aria-hidden="true">
       <g transform="${LANTERN_GROUP_TRANSFORM}">
         ${parts.join('\n        ')}
       </g>

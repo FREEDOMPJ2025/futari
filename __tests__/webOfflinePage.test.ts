@@ -38,13 +38,13 @@ function inlineScripts(page: string): string[] {
 }
 
 describe('native out/offline.html is byte-identical after the web target (#1674)', () => {
-  // Hashes of the renderer's output at 2aecefc, before the web target existed.
+  // Hashes of the native renderer's output, last re-pinned for the A3 lantern (#2006).
   // A change here means the shell's offline page changed: that is a native
   // re-submission concern, not a web one — fix the renderer, not the hash.
   it.each([
-    ['prod', () => renderOfflinePage(PROD_SERVER_URL), 'e19db842bcc3a8e9b63800e900dbe1243195566813f2c38e1acec350847d6f02'],
-    ['prod + Android hint', () => renderOfflinePage(PROD_SERVER_URL, { androidOfflineHint: true }), '5392fcf15ae9e2dadd775215c6bbea2209cec4d9ff5fb80b3f09b6c9b71ff3ef'],
-    ['CAP_SERVER_URL override', () => renderOfflinePage('http://localhost:3000'), '006113b8d8dacb4be01bcb3aabcc0bb4f7115730f1f5a58b4387e8cf47a6f335'],
+    ['prod', () => renderOfflinePage(PROD_SERVER_URL), 'ab4b15b804d0cf954fcfa77a0a3595a3a63e43af60d733c29047a3fa5835e220'],
+    ['prod + Android hint', () => renderOfflinePage(PROD_SERVER_URL, { androidOfflineHint: true }), '7c34b2315603bf2fa59f6e0abce97ff54b7a0debff82a4c94979903400b44263'],
+    ['CAP_SERVER_URL override', () => renderOfflinePage('http://localhost:3000'), '09a1c6c4da94cbacd8af855438e3dd2c9edc08f28487c1787d44ba8c8abe839e'],
   ])('%s', (_name, render, expected) => {
     expect(hex(render())).toBe(expected)
   })
