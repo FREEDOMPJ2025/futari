@@ -4,6 +4,9 @@ import type { Translations } from '@/lib/i18n/locales/zh-TW'
 export function NotFoundContent({ t }: { t: Translations['notFoundPage'] }) {
   return (
     <main className="min-h-dvh flex flex-col items-center justify-center px-6 py-16 text-center bg-bg">
+      {/* Rendered here, not via `metadata`: the client keeps it in step with the
+          chosen locale, and it survives the client render of a thrown notFound(). */}
+      <title>{t.metadataTitle}</title>
       <div className="max-w-md w-full">
         <h1 className="font-serif font-medium text-ink text-page mb-3">
           {t.title}

@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { THEME_COLOR_METADATA, THEME_COLORS, THEME_COOKIE_NAME, type ThemePreference } from '@/lib/theme'
+import { THEME_COLOR_METADATA, THEME_INIT_SCRIPT, type ThemePreference } from '@/lib/theme'
 import { ThemeSync } from '@/components/ThemeSync'
 import { dictionaries } from '@/lib/i18n/t'
 import type { Locale } from '@/lib/i18n/locales-meta'
@@ -92,21 +92,6 @@ export const viewport: Viewport = {
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
 }
-
-// The localized root is shared in the CDN. Apply an explicit local theme
-// before paint without including any request cookies in the rendered HTML.
-const THEME_INIT_SCRIPT = `(function () {
-  var entry = document.cookie.split('; ').find(function (cookie) {
-    return cookie.startsWith('${THEME_COOKIE_NAME}=');
-  });
-  var preference = entry && entry.split('=')[1];
-  if (preference !== 'light' && preference !== 'dark') return;
-  document.documentElement.dataset.theme = preference;
-  var colors = ${JSON.stringify(THEME_COLORS)};
-  document.querySelectorAll('meta[name="theme-color"]').forEach(function (tag) {
-    tag.content = colors[preference];
-  });
-})();`
 
 export function Document({ children, locale, theme }: {
   children: React.ReactNode
