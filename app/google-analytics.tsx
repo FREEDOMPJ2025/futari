@@ -59,7 +59,7 @@ export { isOutingSharePath, isInviteTokenPath, isTokenBearingUrl } from '@/lib/a
  * for Ko-fi attribution — can read it. `tests/google-analytics-gate.test.tsx`
  * is the only place this turns red. The other direction matters too: gating a
  * normal path (or every path) off by mistake zeroes its GA traffic and Ko-fi
- * attribution with no error anywhere (see the GA comment in `app/layout.tsx`).
+ * attribution with no error anywhere (see the GA comment in `app/document.tsx`).
  */
 export function GoogleAnalyticsGate({ gaId }: { gaId: string }) {
   return (

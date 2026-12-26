@@ -6,7 +6,8 @@ import withSerwistInit from "@serwist/next";
 import { withSentryConfig } from "@sentry/nextjs";
 import withBundleAnalyzer from "@next/bundle-analyzer";
 import { PROTECTED_ROOT_SEGMENTS } from "./lib/auth/protectedPaths";
-import { SUPPORTED_LOCALES } from "./lib/i18n/locales-meta";
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from "./lib/i18n/locales-meta";
+import { PUBLIC_LOCALIZED_PATHS } from "./lib/i18n/path";
 import { TOKEN_BEARING_NEXT_PATTERN } from "./lib/analytics/tokenBearingUrl";
 import {
   OFFLINE_BASIC_BUILD_ARTIFACT,
@@ -201,6 +202,7 @@ const nextConfig: NextConfig = {
   // `next build --webpack` so the hook actually runs and emits public/sw.js.
   turbopack: {},
   reactStrictMode: true,
+  experimental: { globalNotFound: true },
   // Default is true but explicit prevents future regression on framework changes.
   compress: true,
   // Default is true; flip off so responses don't leak `X-Powered-By: Next.js`.
@@ -236,6 +238,33 @@ const nextConfig: NextConfig = {
       // Without this, next/image returns 400 and the avatar falls back to initials.
       { protocol: 'https', hostname: 'lh3.googleusercontent.com' },
     ],
+  },
+  async rewrites() {
+    const publicPaths = [
+      ...PUBLIC_LOCALIZED_PATHS,
+      "/migrate",
+      "/migrate/:source",
+      "/use-case",
+      "/use-case/:slug",
+      "/features/outing",
+      "/features/shortcuts",
+      "/android-beta",
+      "/outing/:shareToken",
+      "/outing/r/:outingId",
+    ];
+    return {
+      // A scan under a real dynamic branch (e.g. /assets/login.php) also
+      // bypasses its server layout, which would otherwise ask for sign-in.
+      beforeFiles: [{
+        source: "/:section(assets|trips|outings|review|settings)/:prefix*/:file([^/]*\\.(?:php|env))/:suffix*",
+        destination: "/404",
+      }],
+      afterFiles: publicPaths.map((source) => ({
+        source,
+        destination: `/${DEFAULT_LOCALE}${source === "/" ? "" : source}`,
+      })),
+      fallback: [],
+    };
   },
   async headers() {
     return headerRules;

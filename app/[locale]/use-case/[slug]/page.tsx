@@ -18,6 +18,8 @@ import { s } from '../../_components/brand-inner'
 
 type Params = Promise<{ locale: string; slug: string }>
 
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.flatMap((locale) =>
     USE_CASE_SLUGS.map((slug) => ({ locale, slug })),

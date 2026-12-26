@@ -92,11 +92,10 @@ describe('app/dev/push-gate page', () => {
   })
 })
 
-describe('proxy.ts has no exemption for the probe (owner decision)', () => {
-  it('proxy.ts never mentions /dev/', () => {
+describe('the dev probe still uses the session gate', () => {
+  it('the proxy matcher includes the explicit dev route', () => {
     const src = readFileSync(join(process.cwd(), 'proxy.ts'), 'utf8')
-    expect(src).not.toContain('/dev/')
-    expect(src).not.toContain('push-gate')
+    expect(src.split('export const config')[1]).toContain("'/dev/push-gate'")
   })
 })
 

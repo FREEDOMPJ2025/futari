@@ -93,11 +93,12 @@ describe('web offline page — self-contained and quiet (#1674)', () => {
     expect(html).not.toMatch(/innerHTML|outerHTML|insertAdjacentHTML|document\.write|textContent\s*=/)
   })
 
-  it('probes same-origin /api/ping and counts only 204 && !redirected', () => {
+  it('probes same-origin /api/ping and rejects redirects and unmarked 200s', () => {
     expect(WEB_PROBE_PATH).toBe('/api/ping')
     const controller = inlineScripts(html)[1]
     expect(controller).toContain('var PROBE_URL = "/api/ping";')
-    expect(controller).toContain('res.status !== 204 || res.redirected')
+    expect(controller).toContain('res.redirected || (res.status !== 204')
+    expect(controller).toContain('res.status !== 200 || res.headers.get("x-futari-ping") !== "ok"')
     expect(controller).toContain("cache: 'no-store'")
     expect(controller).not.toContain('no-cors')
   })

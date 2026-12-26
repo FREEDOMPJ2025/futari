@@ -16,10 +16,11 @@ import { zhTW } from '@/lib/i18n/locales/zh-TW'
 // the viewer's own ledger settings under the old chapter's banner, or renames
 // their own ledger from a sheet titled with the old one.
 
+let pathname = '/dashboard'
 const router = { push: vi.fn(), replace: vi.fn(), refresh: vi.fn(), back: vi.fn(), prefetch: vi.fn() }
 vi.mock('next/navigation', () => ({
   useRouter: () => router,
-  usePathname: () => '/dashboard',
+  usePathname: () => pathname,
   useSearchParams: () => new URLSearchParams(),
 }))
 vi.mock('next/dynamic', () => ({ default: () => function Dyn() { return <div data-testid="avatar-sheet" /> } }))
@@ -76,6 +77,7 @@ beforeEach(() => {
   }))
   Object.values(router).forEach((f) => f.mockClear())
   exitPastEpoch.mockClear()
+  pathname = '/dashboard'
 })
 
 describe('#1612 — hidden entries in a former member\'s look-back', () => {
@@ -85,6 +87,16 @@ describe('#1612 — hidden entries in a former member\'s look-back', () => {
     unmount()
     render(<Shell former={false}><BottomNav onAddClick={() => {}} hideFab /></Shell>)
     expect(hrefs()).toContain('/settings')
+  })
+
+  it('BottomNav keeps all destinations and follows the active route', () => {
+    const view = <Shell former={false}><BottomNav onAddClick={() => {}} hideFab /></Shell>
+    const rendered = render(view)
+    expect(hrefs()).toEqual(['/dashboard', '/records', '/assets', '/settings'])
+    expect(screen.getByRole('link', { current: 'page' })).toHaveAttribute('href', '/dashboard')
+    pathname = '/records'
+    rendered.rerender(<Shell former={false}><BottomNav onAddClick={() => {}} hideFab /></Shell>)
+    expect(screen.getByRole('link', { current: 'page' })).toHaveAttribute('href', '/records')
   })
 
   it('BrandHeader: no avatar-menu button and no trip button', () => {

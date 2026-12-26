@@ -27,7 +27,8 @@ vi.mock('next/server', async (orig) => {
 })
 
 import { GET } from '@/app/get/route'
-import { proxy } from '@/proxy'
+import { proxy, config } from '@/proxy'
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 import { PLAY_STORE_URL, QR_SCAN_BUCKET_ID, appStoreUrl, resolveQrRedirect } from '@/lib/visitorPlatform'
 
 const ORIGIN = 'https://futari.southern-light.dev'
@@ -105,9 +106,7 @@ describe('proxy lets /get through (#1906)', () => {
     expect(h.getUser).not.toHaveBeenCalled()
   })
 
-  it.each(['/get/x', '/getx'])('%s stays behind the auth gate (exact match only)', async (p) => {
-    const res = await proxy(new NextRequest(`${ORIGIN}${p}`))
-    expect(h.getUser).toHaveBeenCalled()
-    expect(res.status).toBe(307)
+  it.each(['/get/x', '/getx'])('%s bypasses the proxy as a non-route', (p) => {
+    expect(unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${p}` })).toBe(false)
   })
 })

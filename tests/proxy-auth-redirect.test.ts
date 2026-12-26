@@ -1,13 +1,14 @@
 // @vitest-environment node
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { NextRequest } from 'next/server'
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 
 // #1275: proxy 行為層的測試（tests/proxy-locale.test.ts 只守 pure helper）。
 // 守三件事：
 // 1. 未登入導轉 /sign-in 時，`next` 只帶 pathname、只帶給已知 protected 頁，
 //    而且不會偽造出 `from` 等其他參數。
 // 2. 未知的 `/<locale>/...` 不打 getUser()、也不改語系 cookie。
-// 3. 既有行為不變：public 頁仍同步 cookie、已登入仍放行。
+// 3. 已登入繼續放行，普通公開頁與掃描路徑不進 proxy。
 // #1540 另守：未登入導轉要帶上 Supabase 的 cookie 指令，且只有「明確被拒」
 // 才由 proxy 自己清掉 session cookie（見檔尾 describe）。
 
@@ -36,7 +37,7 @@ import {
   AuthSessionMissingError,
   AuthUnknownError,
 } from '@supabase/supabase-js'
-import { proxy } from '@/proxy'
+import { proxy, config } from '@/proxy'
 
 const ORIGIN = 'https://futari.southern-light.dev'
 
@@ -77,26 +78,19 @@ describe('proxy — signed-out redirect carries next (#1275)', () => {
     expect(res.headers.get('location')).toBe(`${ORIGIN}/ja/sign-in?next=%2Frecords`)
   })
 
-  it('a query-string lookalike in the path cannot forge extra params', async () => {
-    const res = await proxy(req('/records/x%26from%3Devil'))
+  it('a query parameter cannot replace the protected destination', async () => {
+    const res = await proxy(req('/records?next=%2Fdashboard%26from%3Devil'))
 
     const url = location(res)
-    expect(url.searchParams.get('next')).toBe('/records/x%26from%3Devil')
+    expect(url.searchParams.get('next')).toBe('/records')
     expect(url.searchParams.has('from')).toBe(false)
     expect([...url.searchParams.keys()]).toEqual(['next'])
   })
 
   it('nested protected path keeps its full pathname', async () => {
-    const res = await proxy(req('/settings/account'))
+    const res = await proxy(req('/settings/recurring-income/example'))
 
-    expect(location(res).searchParams.get('next')).toBe('/settings/account')
-  })
-
-  it('unknown path /foo → 307 to sign-in without next', async () => {
-    const res = await proxy(req('/foo'))
-
-    expect(res.status).toBe(307)
-    expect(res.headers.get('location')).toBe(`${ORIGIN}/sign-in`)
+    expect(location(res).searchParams.get('next')).toBe('/settings/recurring-income/example')
   })
 
   it('/api/export/transactions → no next', async () => {
@@ -106,50 +100,39 @@ describe('proxy — signed-out redirect carries next (#1275)', () => {
     expect(location(res).searchParams.has('next')).toBe(false)
   })
 
-  it('protocol-relative-looking path //dashboard stays gated and gets no next', async () => {
-    const res = await proxy(req('/%2Fdashboard'))
+})
 
-    expect(res.status).toBe(307)
-    expect(location(res).searchParams.has('next')).toBe(false)
+describe('proxy matcher allows only actual route shapes (#2001)', () => {
+  const matches = (path: string) => unstable_doesMiddlewareMatch({ config, url: `${ORIGIN}${path}` })
+
+  it.each([
+    '/foo', '/%2Fdashboard', '/zh-TW/foo', '/en/api/export/transactions',
+    '/settings/account', '/settings/recurring-income/example/extra', '/assets/file.php',
+    '/wp-login.php', '/.env', '/.well-known/example', '/_next/static/file.js',
+    '/', '/sign-in', '/en/sign-in', '/en/migrate/spendee', '/use-case/travel',
+  ])('%s bypasses the proxy', (path) => {
+    expect(matches(path)).toBe(false)
+  })
+
+  it.each([
+    '/dashboard', '/records', '/trips/123', '/outings/example', '/assets/example',
+    '/review/2026-12', '/review/2026-12/quiz', '/settings/recurring-income/new',
+    '/settings/recurring-expense/example', '/onboarding/past-times', '/setup',
+    '/api/export/transactions', '/outing/token-example', '/en/outing/r/example',
+    '/?lang=ja', '/en/migrate/spendee?lang=ja',
+  ])('%s runs the proxy', (path) => {
+    expect(matches(path)).toBe(true)
+  })
+
+  it('refreshes a share session without a login redirect or a locale cookie', async () => {
+    const response = await proxy(req('/en/outing/r/example'))
+    expect(h.getUser).toHaveBeenCalledOnce()
+    expect(response.headers.get('location')).toBeNull()
+    expect(response.cookies.get('lang')).toBeUndefined()
   })
 })
 
-describe('proxy — unknown locale-prefixed path (#1275)', () => {
-  it('/zh-TW/foo passes through without getUser and without a locale Set-Cookie', async () => {
-    const res = await proxy(req('/zh-TW/foo', 'lang=en'))
-
-    expect(h.getUser).not.toHaveBeenCalled()
-    expect(res.status).toBe(200)
-    expect(res.headers.get('location')).toBeNull()
-    expect(res.headers.get('x-middleware-next')).toBe('1')
-    expect(res.headers.get('x-middleware-rewrite')).toBeNull()
-    expect(res.cookies.get('lang')).toBeUndefined()
-    expect(res.headers.get('set-cookie') ?? '').not.toContain('lang=')
-  })
-
-  it('/en/api/export/transactions is not an API call — skipped, never rewritten', async () => {
-    const res = await proxy(req('/en/api/export/transactions'))
-
-    expect(h.getUser).not.toHaveBeenCalled()
-    expect(res.headers.get('x-middleware-rewrite')).toBeNull()
-  })
-})
-
-describe('proxy — existing behaviour unchanged', () => {
-  it('/en/sign-in still syncs the locale cookie', async () => {
-    const res = await proxy(req('/en/sign-in', 'lang=ja'))
-
-    expect(h.getUser).not.toHaveBeenCalled()
-    expect(res.cookies.get('lang')?.value).toBe('en')
-  })
-
-  it('/sign-in still rewrites to the default locale and sets the cookie', async () => {
-    const res = await proxy(req('/sign-in'))
-
-    expect(res.headers.get('x-middleware-rewrite')).toBe(`${ORIGIN}/zh-TW/sign-in`)
-    expect(res.cookies.get('lang')?.value).toBe('zh-TW')
-  })
-
+describe('proxy — existing dashboard behavior', () => {
   it('/dashboard with a user passes through', async () => {
     h.getUser.mockResolvedValue({ data: { user: { id: 'u1' } } })
     const res = await proxy(req('/dashboard'))

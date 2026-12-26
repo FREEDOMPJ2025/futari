@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest'
 import { readdirSync } from 'fs'
 import { join } from 'path'
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
+import { config } from '@/proxy'
 import { PROTECTED_ROOT_SEGMENTS, isKnownProtectedPath } from '@/lib/auth/protectedPaths'
 
 // #1275: proxy 只替 PROTECTED_ROOT_SEGMENTS 裡的頁帶 `?next=`。
@@ -17,6 +19,20 @@ describe('PROTECTED_ROOT_SEGMENTS drift (#1275)', () => {
       .map((e) => e.name)
     const expected = [...new Set([...routeDirs, ...OUTSIDE_GROUP])].sort()
     expect([...PROTECTED_ROOT_SEGMENTS].sort()).toEqual(expected)
+  })
+
+  it('every protected page has a matching proxy route', () => {
+    for (const dir of ['(dashboard)', ...OUTSIDE_GROUP]) {
+      const root = join(process.cwd(), 'app', dir)
+      for (const page of readdirSync(root, { recursive: true, encoding: 'utf8' }).filter(
+        (file) => file === 'page.tsx' || file.endsWith('/page.tsx'),
+      )) {
+        const pathname = `/${dir === '(dashboard)' ? '' : `${dir}/`}${page}`
+          .replace(/\/page\.tsx$/, '')
+          .replace(/\[([^\]]+)\]/g, (_segment, param: string) => param === 'month' ? '2026-12' : 'sample-id')
+        expect(unstable_doesMiddlewareMatch({ config, url: `https://futari.example${pathname}` }), pathname).toBe(true)
+      }
+    }
   })
 
   it('onboarding / setup still exist as top-level app dirs', () => {

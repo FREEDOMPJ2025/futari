@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useState } from 'react'
 import { PlusIcon } from './PlusIcon'
 import { HomeIndicator } from './HomeIndicator'
 import { NavHomeIcon, NavListIcon, NavAssetsIcon, NavSettingsIcon } from './TabIcons'
@@ -53,24 +52,6 @@ export function BottomNav({ onAddClick, hideFab = false, fabVariant = 'primary',
   const pathname = usePathname()
   const isFormerMember = useIsFormerMember()
 
-  // Defer auto-prefetch of the four tab destinations until after the host page
-  // has had time to settle. Prefetching four parallel routes immediately on
-  // cold-start contends with the main page's data fetch.
-  const [allowPrefetch, setAllowPrefetch] = useState(false)
-  useEffect(() => {
-    if (typeof window === 'undefined') return
-    const w = window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number
-      cancelIdleCallback?: (id: number) => void
-    }
-    if (w.requestIdleCallback) {
-      const id = w.requestIdleCallback(() => setAllowPrefetch(true), { timeout: 1500 })
-      return () => w.cancelIdleCallback?.(id)
-    }
-    const t = setTimeout(() => setAllowPrefetch(true), 1500)
-    return () => clearTimeout(t)
-  }, [])
-
   const getActiveTab = (): typeof TABS[number]['id'] | null => {
     if (pathname === '/dashboard') return 'home'
     if (pathname === '/records') return 'list'
@@ -96,16 +77,16 @@ export function BottomNav({ onAddClick, hideFab = false, fabVariant = 'primary',
           minHeight: 'calc(64px + env(safe-area-inset-bottom))',
           paddingBottom: 'env(safe-area-inset-bottom)',
         }}>
-        <NavTab tab={TABS[0]} label={t.bottomNav.home}     active={activeId === TABS[0].id} allowPrefetch={allowPrefetch} />
-        <NavTab tab={TABS[1]} label={t.bottomNav.records}  active={activeId === TABS[1].id} allowPrefetch={allowPrefetch} />
+        <NavTab tab={TABS[0]} label={t.bottomNav.home}     active={activeId === TABS[0].id} />
+        <NavTab tab={TABS[1]} label={t.bottomNav.records}  active={activeId === TABS[1].id} />
         <div className="w-[76px] shrink-0" />
-        <NavTab tab={TABS[2]} label={t.bottomNav.assets}   active={activeId === TABS[2].id} allowPrefetch={allowPrefetch} />
+        <NavTab tab={TABS[2]} label={t.bottomNav.assets}   active={activeId === TABS[2].id} />
         {/* #1612 — Settings acts on the viewer's own ledger, not the chapter a
             former member is looking back at. The empty slot keeps the other
             three tabs (and the FAB gap) where they always are. */}
         {isFormerMember
           ? <div className="flex-1 min-w-0" aria-hidden="true" />
-          : <NavTab tab={TABS[3]} label={t.bottomNav.settings} active={activeId === TABS[3].id} allowPrefetch={allowPrefetch} />}
+          : <NavTab tab={TABS[3]} label={t.bottomNav.settings} active={activeId === TABS[3].id} />}
       </nav>
 
       {!hideFab && !fabContent && (
@@ -153,13 +134,13 @@ export function BottomNav({ onAddClick, hideFab = false, fabVariant = 'primary',
 export const NAV_LABEL_CLASS =
   'max-w-full truncate text-[1em] tracking-[0.4px] @max-[4.5em]:tracking-normal @max-[4em]:text-[0.65em]'
 
-function NavTab({ tab, label, active, allowPrefetch }: { tab: typeof TABS[number]; label: string; active: boolean; allowPrefetch: boolean }) {
+function NavTab({ tab, label, active }: { tab: typeof TABS[number]; label: string; active: boolean }) {
   const Icon = tab.icon
   const color = active ? 'var(--ink)' : 'var(--ink-3)'
   return (
     <Link
       href={tab.href}
-      prefetch={allowPrefetch ? true : false}
+      prefetch={false}
       aria-current={active ? 'page' : undefined}
       aria-label={label}
       className="@container text-nav-label flex-1 min-w-0 flex flex-col items-center justify-center gap-0.5 pt-2 min-h-[64px] no-underline"

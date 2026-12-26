@@ -3,6 +3,12 @@ import { notFound } from 'next/navigation'
 import { preload } from 'react-dom'
 import { SUPPORTED_LOCALES, isLocale } from '@/lib/i18n/locales-meta'
 import { dictionaries } from '@/lib/i18n/t'
+import { Document } from '../document'
+import { SyncPublicLocale } from './_components/SyncPublicLocale'
+
+export { metadata, viewport } from '../document'
+
+export const dynamicParams = false
 
 const FRAUNCES_LATIN =
   '/fonts/fraunces/6NUu8FyLNQOQZAnv9bYEvDiIdE9Ea92uemAk_WBq8U_9v0c2Wa0K7iN7hzFUPJH58nib14c7qv8oRcTn.woff2'
@@ -109,7 +115,8 @@ export default async function LocaleLayout({
   }
 
   return (
-    <>
+    <Document locale={locale}>
+      <SyncPublicLocale locale={locale} />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webSiteJsonLd) }}
@@ -127,6 +134,6 @@ export default async function LocaleLayout({
         </a>
         {children}
       </div>
-    </>
+    </Document>
   )
 }

@@ -31,6 +31,9 @@ import { parseCurrencyCode } from '@/lib/currency'
 import { maskAvatarUrl } from '@/lib/avatar'
 import { TextScale } from '@/components/TextScale'
 import { TEXT_SCALE_INIT_SCRIPT } from '@/lib/textScale'
+import SessionDocument from '../session-document'
+
+export { generateViewport, metadata } from '../session-document'
 
 // CJK font note: Google serves Noto Sans TC as 105 unicode-range split files,
 // which is why this import is worth being careful with.
@@ -232,28 +235,30 @@ export default async function DashboardLayout({ children }: { children: React.Re
   )
 
   return (
-    <TranslationsProvider value={t} locale={locale}>
-      <TodayProvider todayYMD={todayYMD}>
-        {/* iOS system text size → --text-scale before first paint (#1490).
-            Must stay ahead of any content. TextScale below owns re-measure
-            and cleanup; see lib/textScale.ts. */}
-        <script dangerouslySetInnerHTML={{ __html: TEXT_SCALE_INIT_SCRIPT }} />
-        <TextScale />
-        {SUPABASE_ORIGIN && (
-          <>
-            <link rel="preconnect" href={SUPABASE_ORIGIN} crossOrigin="anonymous" />
-            <link rel="dns-prefetch" href={SUPABASE_ORIGIN} />
-          </>
-        )}
-        <ViewerProvider value={value}>
-          {/* #1612 — no Realtime channel on a ledger the viewer left: the
-              chapter on screen is closed, and the channel would carry the
-              stayer's present (RLS gives a non-member no frames anyway). */}
-          {isFormerMemberView
-            ? shell
-            : <RealtimeProvider groupId={group.id}>{shell}</RealtimeProvider>}
-        </ViewerProvider>
-      </TodayProvider>
-    </TranslationsProvider>
+    <SessionDocument>
+      <TranslationsProvider value={t} locale={locale}>
+        <TodayProvider todayYMD={todayYMD}>
+          {/* iOS system text size → --text-scale before first paint (#1490).
+              Must stay ahead of any content. TextScale below owns re-measure
+              and cleanup; see lib/textScale.ts. */}
+          <script dangerouslySetInnerHTML={{ __html: TEXT_SCALE_INIT_SCRIPT }} />
+          <TextScale />
+          {SUPABASE_ORIGIN && (
+            <>
+              <link rel="preconnect" href={SUPABASE_ORIGIN} crossOrigin="anonymous" />
+              <link rel="dns-prefetch" href={SUPABASE_ORIGIN} />
+            </>
+          )}
+          <ViewerProvider value={value}>
+            {/* #1612 — no Realtime channel on a ledger the viewer left: the
+                chapter on screen is closed, and the channel would carry the
+                stayer's present (RLS gives a non-member no frames anyway). */}
+            {isFormerMemberView
+              ? shell
+              : <RealtimeProvider groupId={group.id}>{shell}</RealtimeProvider>}
+          </ViewerProvider>
+        </TodayProvider>
+      </TranslationsProvider>
+    </SessionDocument>
   )
 }

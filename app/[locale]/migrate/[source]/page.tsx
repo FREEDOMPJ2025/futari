@@ -29,6 +29,8 @@ type Params = Promise<{ locale: string; source: string }>
 
 // Build-time expansion: all locale × source combinations → pure static HTML.
 // SEO is identical to individual page files.
+export const dynamicParams = false
+
 export function generateStaticParams() {
   return SUPPORTED_LOCALES.flatMap((locale) =>
     Object.keys(MIGRATE_SOURCES).map((source) => ({ locale, source })),

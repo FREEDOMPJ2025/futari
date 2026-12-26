@@ -21,7 +21,7 @@ describe('analytics URL scrub wiring', () => {
   })
 
   it('layout mounts Vercel Analytics / Speed Insights only through the scrubbing wrapper', () => {
-    const layout = read('app/layout.tsx')
+    const layout = read('app/document.tsx')
     expect(layout).not.toMatch(/@vercel\/analytics/)
     expect(layout).not.toMatch(/@vercel\/speed-insights/)
     expect(layout).toMatch(/<VercelInsights\s*\/>/)
