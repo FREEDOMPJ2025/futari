@@ -534,7 +534,7 @@ ${LANTERN_A3_ART}
     </svg>`
 }
 
-/** web 版離線頁的線稿提燈（跟著網頁品牌；殼內版用 lanternA3Svg）。 */
+/** web 版離線頁的線稿提燈；殼內版用 lanternA3Svg（#2006）。 */
 function lanternSvg(): string {
   const parts = LANTERN_PARTS.map((p) => {
     const attrs = Object.entries(p.attrs).map(([k, v]) => `${kebab(k)}="${v}"`)

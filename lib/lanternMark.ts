@@ -34,8 +34,8 @@ export const LANTERN_PARTS: readonly LanternPart[] = [
 ]
 
 /**
- * A3 紙提燈（#1658），目前只有原生殼的離線頁在用（#2006）；上面的線稿版本仍是
- * 網頁品牌標誌。內容抄自 `public/brand/futari-lantern.svg`，拿掉深色吊線描邊
+ * A3 紙提燈（#1658），目前只有原生殼的離線頁在用（#2006）；上面的線稿版本只剩
+ * web 版離線頁在用。內容抄自 `public/brand/futari-lantern.svg`，拿掉深色吊線描邊
  * （離線頁固定淺色，留著會在深色模式裝置上出現光暈）。
  * `__tests__/nativeOfflinePage.test.ts` 比對兩者的形狀。
  */
