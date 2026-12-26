@@ -52,5 +52,5 @@ jobs:
           key: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-${{ hashFiles('app/**', 'actions/**', 'components/**', 'lib/**', 'db/**', 'public/**', 'scripts/build-web-offline-basic.ts', 'scripts/build-native-offline-page.ts', 'scripts/sw-basic-worker.ts', '*.ts', '*.mjs', 'tsconfig.json', 'package.json') }}
           restore-keys: ${{ runner.os }}-next-${{ hashFiles('package-lock.json') }}-
 
-      - name: Build
-        run: npm run build
+      - name: Build Next.js and Cloudflare Worker
+        run: npm run build:workers
