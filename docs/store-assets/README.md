@@ -46,15 +46,14 @@ node render-store.mjs
 
 ### Play icon 512×512
 
-從 iOS 的 1024 母檔縮：
+由 A3 母版產生（同一支也產生 iOS AppIcon 與 Android launcher 圖示，#2006）：
 
 ```bash
-sips -Z 512 ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png \
-  --out docs/store-assets/icons/play-icon-512.png
+node scripts/native/build-native-icons.mjs
 ```
 
-母檔本身就是滿版奶油底（四角 `#FCE5C9`，非透明），縮完直接符合 Play 規格——
-Play 會自行套圓角遮罩，不需要我們先裁圓角。
+母版 `scripts/native/art/app-icon-1024.png` 是滿版樺色底、非透明，縮完直接符合
+Play 規格——Play 會自行套圓角遮罩，不需要我們先裁圓角。
 
 ### 截圖
 

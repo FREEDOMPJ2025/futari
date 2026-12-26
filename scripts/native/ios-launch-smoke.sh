@@ -154,10 +154,10 @@ print(len(seen), top[::-1].hex(), "%.4f"%(seen[top]/total))
 PY
 }
 # 離線頁（#1499）：殼連不到 prod 時 Capacitor 的 server.errorPath 會載入殼內 offline.html（~215 色），
-# 色數遠超過 50 門檻，舊版因此誤報 PASS。直接辨識它：整頁底色是 offline.html 的 --bg（#FBEDE0，
+# 色數遠超過 50 門檻，舊版因此誤報 PASS。直接辨識它：整頁底色是 offline.html 的 --bg（#efe4db，
 # scripts/build-native-offline-page.ts），實測佔中段取樣點 96.2%；真正的落地頁 13,226 色、最大色塊 #EFDDC4 僅佔 56.2%。
 # 閾值 0.90 落在兩者之間；底色改了要同步改這裡（失效的樣子：離線頁又被當成 PASS）。
-OFFLINE_BG="fbede0"; OFFLINE_SHARE_MIN="0.90"
+OFFLINE_BG="efe4db"; OFFLINE_SHARE_MIN="0.90"
 # 多螢幕機型（iOS 27.1 的 iPhone Duo 有兩個 display）不指定 --display 時 screenshot 直接失敗
 # （"Cannot choose between 2 displays"），截圖是空的、會被當成純色誤判 FAIL。
 # 先照常拍；失敗就逐一拍每個 display，留下色數最多的那張（App 畫在哪一面就是哪一張）。
@@ -176,7 +176,7 @@ while [ "$FAILED" -eq 0 ]; do
   if [ -s "$SHOT" ]; then read -r N TOP SHARE <<< "$(colors "$SHOT")"; else N=0; TOP="-"; SHARE=0; fi
   rm -f "$SHOT.bmp"
   OFFLINE=0
-  # 還要有文字／圖示的色數（N>=20）：純 #FBEDE0 一片空白仍歸「純色」，不算離線頁。
+  # 還要有文字／圖示的色數（N>=20）：純 #efe4db 一片空白仍歸「純色」，不算離線頁。
   if [ "$TOP" = "$OFFLINE_BG" ] && [ "${N:-0}" -ge 20 ] && awk -v s="$SHARE" -v m="$OFFLINE_SHARE_MIN" 'BEGIN{exit !(s>=m)}'; then OFFLINE=1; fi
   # 離線頁不算畫出內容；繼續輪詢（可能只是網路剛好還沒好），到期仍是離線頁才失敗
   if [ "$OFFLINE" -eq 0 ] && [ "${N:-0}" -ge 50 ]; then RENDERED=1; break; fi

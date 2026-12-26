@@ -80,7 +80,7 @@ const config: CapacitorConfig = {
     errorPath: 'offline.html',
   },
   android: {
-    backgroundColor: '#FBEDE0',
+    backgroundColor: '#efe4db',
   },
   plugins: {
     // #945 — the WebView runs edge-to-edge (Capacitor 8 default), so the soft

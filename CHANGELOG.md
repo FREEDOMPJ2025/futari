@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 使用者可見變化
 
+- **原生殼 2.0.0：A3 提燈圖示與啟動畫面（#2006）**
+  使用者：更新 App 後，桌面圖示、啟動畫面、殼內離線頁換成紙提燈，底色改和紙色。
+  技術：iOS build 12、Android `versionCode` 105017；圖示由 `scripts/native/build-native-icons.mjs` 產生。
+
 - **公開頁改為可快取並減少背景請求（#2001）**
   使用者：不存在的網址直接顯示 404，切換帳本分頁時才載入該頁資料。
   技術：縮小 proxy 路由範圍，預先產生公開頁並提供獨立的 HTTP 200 存活探測。Cloudflare Workers 上預先產生的頁面由 Static Assets 讀取。
