@@ -1,3 +1,6 @@
+import { getCloudflareContext } from '@opennextjs/cloudflare'
+import { after } from 'next/server'
+import { IS_WORKERS_BUILD } from '@/lib/deployEnv'
 import { drizzle } from 'drizzle-orm/postgres-js'
 import postgres from 'postgres'
 import * as schema from './schema'
@@ -8,26 +11,67 @@ import { installDbErrorSanitizer } from './sanitizingQuery'
 // because drizzle-orm is `sideEffects: false`.
 installDbErrorSanitizer()
 
-// Transaction mode pooler for serverless (pgbouncer=true disables prepared statements)
-// Pool 上限與閒置釋放必須顯式設定：postgres.js 預設 max: 10 / idle_timeout: 0，
-// 在 Vercel lambda（凍結不銷毀）上閒置連線永不歸還，會累積撞上 Supavisor
-// 200 client connections 上限（2026-07-05 EMAXCONN 事件）
-const client = postgres(process.env.DATABASE_URL!, {
-  prepare: false,
-  max: 5,
-  idle_timeout: 20,
-  max_lifetime: 60 * 30,
-  connect_timeout: 10,
-  // #1453 — postgres.js' default prints the whole notice object with
-  // console.log; a notice's message / detail / where can quote row values
-  // (a RAISE NOTICE in a function, say). Keep only what names it.
-  onnotice: (notice) => {
-    console.log('[postgres notice]', {
-      severity: notice.severity,
-      code: notice.code,
-      routine: notice.routine,
-    })
+function createClient(url: string, workers: boolean) {
+  return postgres(url, {
+    // Supabase's transaction-mode Supavisor endpoint does not support prepared
+    // statements. Hyperdrive is a separate setup with a different requirement.
+    prepare: false,
+    max: workers ? 2 : 5,
+    idle_timeout: 20,
+    max_lifetime: 60 * 30,
+    connect_timeout: 10,
+    // #1453 — Postgres notices can quote sensitive row values.
+    onnotice: (notice) => {
+      console.log('[postgres notice]', {
+        severity: notice.severity,
+        code: notice.code,
+        routine: notice.routine,
+      })
+    },
+  })
+}
+
+function connect(url: string, workers: boolean) {
+  const client = createClient(url, workers)
+  return { client, orm: drizzle(client, { schema }) }
+}
+
+type Connection = ReturnType<typeof connect>
+// Keep the Node/Vercel pool; postgres.js opens sockets only on first query.
+const nodeConnection = IS_WORKERS_BUILD ? undefined : connect(process.env.DATABASE_URL!, false)
+const workerConnections = new WeakMap<object, Connection>()
+
+function currentDb(): Connection['orm'] {
+  if (nodeConnection) return nodeConnection.orm
+
+  const { ctx, env } = getCloudflareContext()
+  const current = workerConnections.get(ctx)
+  if (current) return current.orm
+
+  const url = (env as CloudflareEnv & { DATABASE_URL?: string }).DATABASE_URL
+  if (!url) throw new Error('Missing DATABASE_URL Worker secret')
+
+  const connection = connect(url, true)
+  // OpenNext maps Next's waitUntil to the Worker context. Close after streaming
+  // and server actions finish, including when Next renders an error or redirect.
+  after(async () => {
+    workerConnections.delete(ctx)
+    try {
+      await connection.client.end({ timeout: 2 })
+    } catch {
+      console.warn('Postgres request connection cleanup failed')
+    }
+  })
+  workerConnections.set(ctx, connection)
+  return connection.orm
+}
+
+// Resolve the connection at first use so existing callers keep their Drizzle
+// API. Bind methods to the selected ORM instance, including transaction().
+export const db = new Proxy({} as Connection['orm'], {
+  get(_target, key) {
+    const orm = currentDb()
+    const value = Reflect.get(orm, key, orm)
+    return typeof value === 'function' ? value.bind(orm) : value
   },
 })
-
-export const db = drizzle(client, { schema })

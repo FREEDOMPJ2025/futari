@@ -241,7 +241,7 @@ describe('import wizard — focus and announcements', () => {
 
     refresh.mockClear()
     rollbackImportBatch.mockResolvedValue({ ok: false, code: 'import_already_rolled_back' })
-    fireEvent.click(screen.getByRole('button', { name: en.settings.import.result.rollbackCta }))
+    fireEvent.click(await screen.findByRole('button', { name: en.settings.import.result.rollbackCta }))
     expect(await screen.findByRole('alert')).toHaveTextContent(en.errors.actions.import_already_rolled_back)
     expect(heading).toBeVisible()
     expect(screen.queryByRole('button', { name: en.settings.import.result.rollbackCta })).toBeNull()
@@ -284,7 +284,7 @@ describe('import wizard — focus and announcements', () => {
     fireEvent.click(screen.getByRole('button', { name: result.rollbackCta }))
     if (stage === 'execution') {
       expect(await screen.findByText(rollbackSummary.title)).toBeVisible()
-      fireEvent.click(screen.getByRole('button', { name: result.rollbackCta }))
+      fireEvent.click(await screen.findByRole('button', { name: result.rollbackCta }))
     }
 
     expect((await screen.findByRole('alert')).textContent).toBe(dictionary.errors.actions.import_already_rolled_back)
@@ -326,7 +326,7 @@ describe('import wizard — focus and announcements', () => {
       expect(screen.getByText('Added then: 3 entries')).toBeVisible()
       expect(screen.getByText('Transaction date: 2026-12-08')).toBeVisible()
       expect(screen.getByText(en.settings.import.rollbackSummary.impact.one.replace('{remaining}', '1'))).toBeVisible()
-      fireEvent.click(screen.getByRole('button', { name: rollbackCta }))
+      fireEvent.click(await screen.findByRole('button', { name: rollbackCta }))
       expect(await screen.findByRole('alert')).toHaveTextContent(en.errors.actions[code])
       expect(screen.queryByText(en.settings.import.rollbackSummary.title)).toBeNull()
       expect(screen.queryByRole('button', { name: rollbackCta })).toBeNull()

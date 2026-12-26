@@ -65,6 +65,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 技術變更
 
+- **支援 Cloudflare Workers 託管（#2002）**
+  使用者：沿用目前網址、登入及記帳流程。
+  技術：以 OpenNext 建置 Next.js，Workers 每請求建立資料庫連線池，並補上切換與回退手冊。
+
 - **記一筆的開關事件，改版前先量基線（#1665）**
   使用者：沒有可見變化。
   技術：新增 PostHog `add_sheet_opened`（`entry`、`page`、`open_id`）與 `add_sheet_closed`（再加 `saved`、`ms_open`、`had_input`）；只送列舉值、布林與毫秒，不送金額、備註、分類或任何 id，`page` 是路由樣板（`/assets/[id]`）；`tests/add-sheet-tracking-1665.test.tsx` 釘住屬性鍵與每個入口的 `entry`。

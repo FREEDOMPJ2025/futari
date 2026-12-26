@@ -3,7 +3,7 @@ import { cookies } from 'next/headers'
 import { parseThemePreference, THEME_COOKIE_NAME, THEME_COLOR_METADATA, THEME_COLORS } from '@/lib/theme'
 import { ThemeSync } from '@/components/ThemeSync'
 import { getLocale, getTranslations } from '@/lib/i18n/t'
-import { DEPLOY_ENV, IS_PROD_DEPLOY } from '@/lib/deployEnv'
+import { DEPLOY_ENV, IS_PROD_DEPLOY, IS_VERCEL_DEPLOY } from '@/lib/deployEnv'
 import { InAppBrowserGuardLazy } from '@/components/InAppBrowserGuardLazy'
 import { PostHogProvider } from './providers'
 import { PostHogPageView } from './posthog-pageview'
@@ -144,7 +144,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             redirected to /sign-in, so a local `next start` logs
             "SyntaxError: Unexpected token '<'" and fetches /sign-in twice on
             every brand-page load — noise in local Lighthouse runs. */}
-        {DEPLOY_ENV !== 'local' && <VercelInsights />}
+        {IS_VERCEL_DEPLOY && DEPLOY_ENV !== 'local' && <VercelInsights />}
         {/* Gated off URLs that carry a bearer token: outing share links (#1558),
             invites and the sign-in bounce whose `next` is one (#1583). */}
         {IS_PROD_DEPLOY && <GoogleAnalyticsGate gaId={GA_MEASUREMENT_ID} />}
