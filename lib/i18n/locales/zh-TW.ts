@@ -3586,6 +3586,8 @@ export type Translations = {
       /** #1782 — a person or participant name that is the system's left
        *  label (any language, after normalisation). */
       display_name_reserved: string
+      name_empty: string
+      name_too_long: string
       fx_rate_not_set: string
       fx_rate_not_positive: string
       currency_unsupported: string
@@ -7889,6 +7891,8 @@ export const zhTW: Translations = {
       split_type_invalid: '分攤方式無效',
       profile_not_found: '找不到個人資料',
       display_name_reserved: '這個名字是系統保留的，請換一個名字',
+      name_empty: '{label}不能為空',
+      name_too_long: '{label}最長 {max} 字',
       fx_rate_not_set: '未設定 {from} → {to} 匯率',
       fx_rate_not_positive: '匯率必須是正數',
       currency_unsupported: '不支援的幣別',

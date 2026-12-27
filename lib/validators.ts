@@ -42,8 +42,8 @@ export function validateAmount(amount: number, fieldLabel = '金額', max?: numb
  */
 export function validateName(name: string, fieldLabel: string, maxLen = 32): string {
   const trimmed = name.trim()
-  if (!trimmed) throw new Error(`${fieldLabel}不能為空`)
-  if (trimmed.length > maxLen) throw new Error(`${fieldLabel}最長 ${maxLen} 字`)
+  if (!trimmed) throw actionError('name_empty', { label: fieldLabel })
+  if (trimmed.length > maxLen) throw actionError('name_too_long', { label: fieldLabel, max: maxLen })
   return trimmed
 }
 

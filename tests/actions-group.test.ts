@@ -3,6 +3,8 @@ import { setMockUser } from './_mocks/supabase'
 import { mockDb, mockBuilder, queueDbResult, resetDbMocks } from './_mocks/db'
 import { createGroup, updateGroupName, toggleGuardianBeta } from '@/actions/group'
 import { updateDisplayName, updateDefaultSplitType, updateAvatarHidden } from '@/actions/profile'
+import { translateActionError } from '@/lib/action-errors'
+import { zhTW } from '@/lib/i18n/locales/zh-TW'
 
 const VIEWER = { id: 'user-a', email: 'a@example.com' }
 
@@ -109,11 +111,19 @@ describe('updateGroupName', () => {
   })
 
   it('rejects empty', async () => {
-    await expect(updateGroupName('   ')).rejects.toThrow(/帳本名稱不能為空/)
+    await expect(updateGroupName('   ')).resolves.toEqual({
+      ok: false,
+      code: 'name_empty',
+      params: { label: '帳本名稱' },
+    })
   })
 
   it('rejects too long', async () => {
-    await expect(updateGroupName('x'.repeat(33))).rejects.toThrow(/帳本名稱最長 32 字/)
+    await expect(updateGroupName('x'.repeat(33))).resolves.toEqual({
+      ok: false,
+      code: 'name_too_long',
+      params: { label: '帳本名稱', max: '32' },
+    })
   })
 
   it('throws if no group found', async () => {
@@ -134,12 +144,24 @@ describe('updateDisplayName', () => {
     expect(r).toEqual({ ok: true, data: { ok: true } })
   })
 
-  it('rejects empty', async () => {
-    await expect(updateDisplayName('  ')).rejects.toThrow(/顯示名稱不能為空/)
+  it('returns a localized failure for an empty display name', async () => {
+    const result = await updateDisplayName('  ')
+    expect(result).toEqual({
+      ok: false,
+      code: 'name_empty',
+      params: { label: '顯示名稱' },
+    })
+    expect(translateActionError(result, zhTW.errors.actions)).toBe('顯示名稱不能為空')
   })
 
-  it('rejects too long', async () => {
-    await expect(updateDisplayName('x'.repeat(33))).rejects.toThrow(/顯示名稱最長 32 字/)
+  it('returns a localized failure for a 33-character display name', async () => {
+    const result = await updateDisplayName('x'.repeat(33))
+    expect(result).toEqual({
+      ok: false,
+      code: 'name_too_long',
+      params: { label: '顯示名稱', max: '32' },
+    })
+    expect(translateActionError(result, zhTW.errors.actions)).toBe('顯示名稱最長 32 字')
   })
 
   it('throws if profile not found', async () => {

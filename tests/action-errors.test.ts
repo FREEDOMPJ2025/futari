@@ -157,12 +157,16 @@ describe('the return-value boundary (#1223)', () => {
 })
 
 describe('errors.actions dictionary', () => {
-  it('every locale fills every placeholder the zh-TW sentence uses', () => {
+  it('matches zh-TW placeholders or uses the specified name validation fallback', () => {
     const placeholders = (s: string) => (s.match(/\{[a-z]+\}/g) ?? []).sort()
     for (const [code, zh] of Object.entries(zhTW.errors.actions)) {
       for (const [name, dict] of Object.entries(locales)) {
         const msg = (dict.errors.actions as Record<string, string>)[code]
-        expect(placeholders(msg), `${name}.${code}`).toEqual(placeholders(zh))
+        if (name !== 'zh-TW' && (code === 'name_empty' || code === 'name_too_long')) {
+          expect(msg, `${name}.${code}`).toBe(dict.editTextSheet.saveFailed)
+        } else {
+          expect(placeholders(msg), `${name}.${code}`).toEqual(placeholders(zh))
+        }
       }
     }
   })
