@@ -134,6 +134,8 @@ Migration 慣例（手寫 SQL + 手動 journal）、prod migration 跑法、pg_c
 
 ## 部署流程
 
+正式站改由 `Deploy Workers` 手動部署。合併到 `main` 或 `release` 都不會更新正式站，下方第 3 步的 Vercel 自動部署已不適用。正式資料庫的 migration 仍須先套用並確認，再部署。[正式站部署手冊](docs/cloudflare-workers-deploy.md)
+
 Branch 架構與 Vercel 對應見 [README.md](README.md)。
 
 要 release 時：
