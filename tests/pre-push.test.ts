@@ -12,14 +12,19 @@ let scratch: string
 let checkout: string
 let remote: string
 
+// Git exports these to hooks and `rebase -x`; inherited, they would redirect
+// the fixture's git commands to the caller's repository.
+const repoEnv = spawnSync('git', ['rev-parse', '--local-env-vars'], { encoding: 'utf8' }).stdout.trim().split('\n')
+
 function run(cwd: string, command: string, args: string[], skip = '') {
-  const env = {
+  const env: NodeJS.ProcessEnv = {
     ...process.env,
     GIT_CONFIG_NOSYSTEM: '1',
     GIT_CONFIG_GLOBAL: join(scratch, 'global.gitconfig'),
     GIT_TEMPLATE_DIR: join(scratch, 'empty-template'),
     FUTARI_SKIP_PRE_PUSH: skip,
   }
+  for (const name of repoEnv) delete env[name]
   const result = spawnSync(command, args, { cwd, env, encoding: 'utf8', timeout: 45_000 })
   if (result.error) throw result.error
   return { status: result.status, out: result.stdout + result.stderr }
