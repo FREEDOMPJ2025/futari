@@ -4198,6 +4198,8 @@ export const zhCN: Translations = {
       split_type_invalid: '分摊方式无效',
       profile_not_found: '找不到个人资料',
       display_name_reserved: '这个名字是系统保留的，请换一个名字',
+      name_empty: '保存失败',
+      name_too_long: '保存失败',
       fx_rate_not_set: '未设置 {from} → {to} 汇率',
       fx_rate_not_positive: '汇率必须是正数',
       currency_unsupported: '不支持的货币',

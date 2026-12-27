@@ -720,8 +720,12 @@ describe('createHouse', () => {
     await expect(createHouse({ name: '我們家' })).rejects.toThrow('Unauthorized')
   })
 
-  it('throws on empty name', async () => {
-    await expect(createHouse({ name: '   ' })).rejects.toThrow(/名稱/)
+  it('returns a failure for an empty name', async () => {
+    await expect(createHouse({ name: '   ' })).resolves.toEqual({
+      ok: false,
+      code: 'name_empty',
+      params: { label: '名稱' },
+    })
   })
 
   it('throws when group not found', async () => {
@@ -753,8 +757,12 @@ describe('editHouse', () => {
     await expect(editHouse({ id: 'asset-h1', name: '我們家' })).rejects.toThrow('Unauthorized')
   })
 
-  it('throws on empty name', async () => {
-    await expect(editHouse({ id: 'asset-h1', name: '  ' })).rejects.toThrow(/名稱/)
+  it('returns a failure for an empty name', async () => {
+    await expect(editHouse({ id: 'asset-h1', name: '  ' })).resolves.toEqual({
+      ok: false,
+      code: 'name_empty',
+      params: { label: '名稱' },
+    })
   })
 })
 

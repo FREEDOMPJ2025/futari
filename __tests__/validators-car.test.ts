@@ -32,7 +32,10 @@ describe('validateCarInput', () => {
   })
 
   it('throws on empty name', () => {
-    expect(() => validateCarInput({ name: '   ', plate: 'A1' })).toThrow(/名稱/)
+    expect(() => validateCarInput({ name: '   ', plate: 'A1' })).toThrow(expect.objectContaining({
+      code: 'name_empty',
+      params: { label: '名稱' },
+    }))
   })
 
   // #837 — plate is now encrypted PII with trinary semantics: a blank value
@@ -48,7 +51,10 @@ describe('validateCarInput', () => {
   })
 
   it('throws on name > 32 chars', () => {
-    expect(() => validateCarInput({ name: 'a'.repeat(33), plate: 'A1' })).toThrow(/最長/)
+    expect(() => validateCarInput({ name: 'a'.repeat(33), plate: 'A1' })).toThrow(expect.objectContaining({
+      code: 'name_too_long',
+      params: { label: '名稱', max: '32' },
+    }))
   })
 
   it('throws on plate > 16 chars', () => {

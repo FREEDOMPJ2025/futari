@@ -42,8 +42,12 @@ describe('createCar', () => {
     await expect(createCar({ name: '車', plate: 'A1' })).rejects.toThrow('Unauthorized')
   })
 
-  it('throws on empty name', async () => {
-    await expect(createCar({ name: '   ', plate: 'A1' })).rejects.toThrow(/名稱/)
+  it('returns a failure for an empty name', async () => {
+    await expect(createCar({ name: '   ', plate: 'A1' })).resolves.toEqual({
+      ok: false,
+      code: 'name_empty',
+      params: { label: '名稱' },
+    })
   })
 
   it('throws on empty plate', async () => {

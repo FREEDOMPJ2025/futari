@@ -62,13 +62,23 @@ describe('validateIncomeInput — amount ceiling', () => {
 
 describe('validateName', () => {
   it('trims and returns', () => expect(validateName('  Coco ', '名稱')).toBe('Coco'))
-  it('rejects empty', () => expect(() => validateName('', '帳本名稱')).toThrow(/帳本名稱不能為空/))
-  it('rejects whitespace-only', () => expect(() => validateName('   ', '帳本名稱')).toThrow(/帳本名稱不能為空/))
+  it.each(['', '   '])('rejects a blank name (%j)', (name) => {
+    expect(() => validateName(name, '帳本名稱')).toThrow(expect.objectContaining({
+      code: 'name_empty',
+      params: { label: '帳本名稱' },
+    }))
+  })
   it('rejects too long', () => {
-    expect(() => validateName('x'.repeat(33), '帳本名稱')).toThrow(/帳本名稱最長 32 字/)
+    expect(() => validateName('x'.repeat(33), '帳本名稱')).toThrow(expect.objectContaining({
+      code: 'name_too_long',
+      params: { label: '帳本名稱', max: '32' },
+    }))
   })
   it('respects custom maxLen', () => {
-    expect(() => validateName('xxx', '名', 2)).toThrow(/名最長 2 字/)
+    expect(() => validateName('xxx', '名', 2)).toThrow(expect.objectContaining({
+      code: 'name_too_long',
+      params: { label: '名', max: '2' },
+    }))
   })
   it('accepts at limit', () => {
     expect(validateName('x'.repeat(32), '名')).toBe('x'.repeat(32))
@@ -273,11 +283,17 @@ describe('validateHouseInput', () => {
   })
 
   it('throws on empty name', () => {
-    expect(() => validateHouseInput({ name: '   ' })).toThrow(/名稱/)
+    expect(() => validateHouseInput({ name: '   ' })).toThrow(expect.objectContaining({
+      code: 'name_empty',
+      params: { label: '名稱' },
+    }))
   })
 
   it('throws on name over 32 chars', () => {
-    expect(() => validateHouseInput({ name: 'x'.repeat(33) })).toThrow(/名稱最長 32 字/)
+    expect(() => validateHouseInput({ name: 'x'.repeat(33) })).toThrow(expect.objectContaining({
+      code: 'name_too_long',
+      params: { label: '名稱', max: '32' },
+    }))
   })
 
   it('throws on address over 80 chars', () => {
