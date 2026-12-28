@@ -1,0 +1,60 @@
+#!/bin/sh
+set -eu
+
+die() {
+    printf '%s\n' "Futari pre-push: $*" >&2
+    exit 1
+}
+
+cd "$(git rev-parse --show-toplevel)"
+[ -x .githooks/pre-push ] || die 'The Futari pre-push hook is missing or not executable.'
+
+# Distinguish an absent setting (1) from a Git config error.
+if hooks_path=$(git config --get core.hooksPath); then
+    if [ "$hooks_path" = '.githooks' ] &&
+        [ "$(git config --local --type=bool --get extensions.worktreeConfig)" = true ] &&
+        [ "$(git config --worktree --get core.hooksPath)" = '.githooks' ]; then
+        printf '%s\n' 'Futari pre-push is already enabled in this worktree.'
+        exit 0
+    fi
+    die 'core.hooksPath is already configured. Keep it and integrate the Futari hook there.'
+else
+    [ "$?" -eq 1 ] || die 'Could not read core.hooksPath.'
+fi
+
+# Setting core.hooksPath would hide every existing default hook.
+default_hooks=$(git rev-parse --git-path hooks)
+for hook in "$default_hooks"/* "$default_hooks"/.[!.]* "$default_hooks"/..?*; do
+    case "$hook" in
+        *.sample) continue ;;
+    esac
+    if [ -e "$hook" ] || [ -L "$hook" ]; then
+        die "An existing Git hook or hook file is present at $hook. Keep it and integrate the Futari hook there."
+    fi
+done
+
+if worktree_config=$(git config --local --type=bool --get extensions.worktreeConfig); then
+    :
+else
+    [ "$?" -eq 1 ] || die 'Could not read extensions.worktreeConfig.'
+    worktree_config=false
+fi
+
+if [ "$worktree_config" != true ]; then
+    # Git applies these shared settings differently once the extension is enabled.
+    if git config --local --includes --get core.worktree >/dev/null; then
+        die 'The shared Git config sets core.worktree. Integrate the hook manually.'
+    else
+        [ "$?" -eq 1 ] || die 'Could not read core.worktree.'
+    fi
+    if bare=$(git config --local --includes --type=bool --get core.bare); then
+        [ "$bare" = false ] || die 'The shared Git config belongs to a bare repository.'
+    else
+        [ "$?" -eq 1 ] || die 'Could not read core.bare.'
+    fi
+    git config --local extensions.worktreeConfig true
+fi
+
+# On Git versions without --worktree support this must fail, never fall back to --local.
+git config --worktree core.hooksPath .githooks
+printf '%s\n' 'Enabled Futari pre-push in this worktree.'

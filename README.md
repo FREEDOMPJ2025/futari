@@ -87,6 +87,8 @@ npm run test:ci   # 排掉要連 dev DB 的 integration test
 | `npm run build` | 生產 build |
 | `npm start` | 跑生產 build |
 | `npm run lint` | ESLint |
+| `npm run typecheck` | TypeScript 型別檢查 |
+| `npm run test:quick` | 分攤、幣別與輸入驗證的快速測試 |
 | `npm test` | vitest watch mode |
 | `npm run test:run` | vitest 一次性（含要連 dev DB 的 integration test） |
 | `npm run test:ci` | vitest 一次性，排掉需要 DB 的 integration test（CI 用） |
@@ -94,6 +96,30 @@ npm run test:ci   # 排掉要連 dev DB 的 integration test
 | `npm run db:migrate` | Drizzle：apply migrations |
 | `npm run db:studio` | Drizzle Studio（DB browser） |
 | `npm run cap:sync` | Capacitor：同步 web 產物到 iOS / Android 殼 |
+
+---
+
+## 選用本機 pre-push
+
+在想啟用檢查的 worktree 根目錄執行：
+
+```bash
+npm ci
+./.githooks/install
+```
+
+安裝程式會啟用 Git 的 `extensions.worktreeConfig`，再將 `core.hooksPath` 設定於目前的 worktree。
+其他 worktree 與新 clone 各自選擇是否啟用。若已設定 hooks path 或有自訂 Git hook，安裝會停止。
+保留現有設定，並可從既有的 pre-push hook 呼叫 `./.githooks/pre-push "$@"`，讓它讀取 Git 提供的原始 stdin，並傳回其失敗狀態。
+若既有 hook 也需要讀 stdin，先完整保存輸入，再分別提供給兩道檢查。
+
+啟用後，推送前會執行快取版 ESLint、TypeScript 型別檢查與 `npm run test:quick`。
+請先切到要推送的 commit，並提交或 stash 已追蹤檔案的修改。一次可推送多個指向該 commit 的 ref。
+只有刪除遠端 ref 或沒有更新時會直接通過。檢查需要本機依賴，無需設定資料庫或啟動伺服器。
+切到尚未包含 `.githooks/pre-push` 的分支時，Git 不會執行這個 hook。
+
+- 單次略過 Futari 檢查用 `FUTARI_SKIP_PRE_PUSH=1 git push`。
+- 停用目前 worktree 的設定用 `git config --worktree --fixed-value --unset core.hooksPath .githooks`。
 
 ---
 

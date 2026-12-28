@@ -1,0 +1,38 @@
+#!/bin/sh
+set -eu
+
+if [ "${FUTARI_SKIP_PRE_PUSH:-}" = 1 ]; then
+    printf '%s\n' 'Futari pre-push: skipped (FUTARI_SKIP_PRE_PUSH=1).' >&2
+    exit 0
+fi
+
+die() {
+    printf '%s\n' "Futari pre-push: $*" >&2
+    exit 1
+}
+
+cd "$(git rev-parse --show-toplevel)"
+check_checkout=false
+
+# Git sends: <local ref> <local oid> <remote ref> <remote oid>.
+while read -r local_ref local_oid remote_ref remote_oid; do
+    [ "$local_ref" != '(delete)' ] || continue
+    check_checkout=true
+    pushed_commit=$(git rev-parse --verify "$local_oid^{commit}") ||
+        die "Cannot check $local_ref. Push a ref that points to the checked-out commit."
+    [ "$pushed_commit" = "$(git rev-parse --verify HEAD)" ] ||
+        die "Check out the commit for $local_ref before pushing it."
+done
+
+# Nothing to check for an up-to-date push or a deletion-only push.
+[ "$check_checkout" = true ] || exit 0
+
+tracked_changes=$(git status --porcelain --untracked-files=no)
+[ -z "$tracked_changes" ] || die 'Commit or stash tracked changes before pushing.'
+command -v npm >/dev/null || die 'npm is unavailable. Activate the project Node version first.'
+[ -x node_modules/.bin/eslint ] && [ -x node_modules/.bin/tsc ] &&
+    [ -x node_modules/.bin/vitest ] || die 'Run npm ci in this worktree before pushing.'
+
+npm run lint -- --cache --cache-strategy content --cache-location node_modules/.cache/futari-eslint
+npm run typecheck
+exec npm run test:quick
