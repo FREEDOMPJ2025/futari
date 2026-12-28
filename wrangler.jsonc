@@ -5,6 +5,21 @@
   "keep_vars": true,
   "compatibility_date": "2026-11-10",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "observability": {
+    "redact_query_string": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      // Invite (/invite/<token>) and outing share (/<locale>/outing/<token>) secrets live in URL paths.
+      // Cloudflare redacts URLs heuristically, and auth `code` is not a redacted query name.
+      // Invocation logs would also retain request headers (Referer, client IP). Re-check before enabling.
+      "invocation_logs": false,
+      "persist": true
+    },
+    "traces": {
+      "enabled": false
+    }
+  },
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS",

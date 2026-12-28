@@ -55,6 +55,13 @@
 - 部署會以 `wrangler.jsonc` 覆寫 dashboard 上改過的非變數設定。`keep_vars` 會保留 dashboard 的執行時變數與 Secrets。
 - `wrangler.jsonc` 未設定 `workers_dev`，每次部署都會開啟 `workers.dev` 網址。
 
+## Workers Logs
+
+- 重新部署後才生效。日誌保留 7 天，無法在 `wrangler.jsonc` 設定保留期限。
+- Workers Paid 每個計費週期內含 50 GB 日誌擷取量與 10 GB-month 儲存量。超額擷取每 GB 收 US$0.25，超額儲存每 GB-month 收 US$0.10。額度由同一帳號下的觀測產品共用。[Cloudflare 觀測定價（查閱日 2026-12-28）](https://developers.cloudflare.com/observability/pricing/)
+- 日誌收錄 `console` 輸出與未捕捉的錯誤。逐請求的 invocation logs 已停用。請勿用日誌查請求清單、單筆請求的 CPU 用量或執行結果。到 Cloudflare dashboard 的 **Metrics** 查看 **Exceeded CPU** 次數。
+- 新增伺服器端 `console` 輸出時，請勿記錄 token、電子郵件地址或完整網址。Workers Logs 不經 Sentry 清洗。
+
 ## 部署後驗收
 
 以下正式網域的 GET 結果已於 2026-12-28 在現行正式站驗證。
