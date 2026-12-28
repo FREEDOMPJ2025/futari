@@ -158,6 +158,13 @@ describe('buildAuthCallbackUrl', () => {
   })
 })
 
+describe('buildAuthCallbackUrl provider (#1990)', () => {
+  it.each(['apple', 'google'] as const)('appends idp=%s last', (provider) => {
+    expect(buildAuthCallbackUrl('https://app.test', { next: '/dashboard', anonId: 'anon-1', provider }))
+      .toBe(`https://app.test/auth/callback?next=%2Fdashboard&aid=anon-1&idp=${provider}`)
+  })
+})
+
 describe('authPathFromHint (#1769)', () => {
   it('accepts exactly one recognised shell value', () => {
     expect(authPathFromHint(['android_native'])).toBe('android_native')

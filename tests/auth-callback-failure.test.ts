@@ -105,14 +105,101 @@ describe('/auth/callback — missing code', () => {
     expect(propsOf()).toMatchObject({ had_anon_id: false })
   })
 
-  it("forwards the provider's own error params instead of discarding them", async () => {
+  it("forwards the provider's own error code instead of discarding it", async () => {
     await call('?error=access_denied&error_description=user+denied')
 
     expect(propsOf()).toMatchObject({
       reason: 'missing_code',
       oauth_error: 'access_denied',
-      oauth_error_description: 'user denied',
+      oauth_error_description: 'other',
     })
+  })
+
+  it('keeps absent error params null, as before', async () => {
+    await call('')
+
+    expect(propsOf()).toMatchObject({ oauth_error: null, oauth_error_description: null })
+  })
+})
+
+// #1990 — an expired Apple client secret comes back as `server_error` with
+// "Unable to exchange external code: <part of the code>". The failure must say
+// which provider it was, and must keep that signal without the code itself.
+describe('/auth/callback — provider and redaction on failures (#1990)', () => {
+  const appleSecretExpired = (idp: string) =>
+    `?next=%2Fdashboard&aid=anon-1${idp}&error=server_error&error_code=unexpected_failure` +
+    '&error_description=Unable+to+exchange+external+code%3A+c1a2SECRETCODE'
+
+  it.each(['apple', 'google'])('labels a missing-code failure provider=%s', async (idp) => {
+    const res = await call(appleSecretExpired(`&idp=${idp}`))
+
+    expect(propsOf()).toMatchObject({ path: 'web_oauth', provider: idp, oauth_error: 'server_error' })
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/sign-in?error=auth_failed`)
+  })
+
+  it('labels an exchange failure with the provider', async () => {
+    state.exchange = { error: { name: 'AuthApiError', status: 400 }, data: { user: null } }
+    await call('?code=abc123&idp=apple')
+
+    expect(propsOf()).toMatchObject({ reason: 'exchange_error', path: 'web_oauth', provider: 'apple' })
+  })
+
+  it.each([
+    ['missing', ''],
+    ['empty', '&idp='],
+    ['unknown', '&idp=facebook'],
+    ['case variant', '&idp=Apple'],
+    ['repeated', '&idp=apple&idp=apple'],
+    ['personal data', '&idp=someone%40example.com'],
+  ])('omits provider when idp is %s', async (_label, idp) => {
+    await call(appleSecretExpired(idp))
+
+    expect(eventOf()).toBe('sign_in_failed')
+    expect(propsOf()).not.toHaveProperty('provider')
+  })
+
+  it('keeps the Apple-secret signal but drops the code fragment', async () => {
+    await call(appleSecretExpired('&idp=apple'))
+
+    expect(propsOf()).toMatchObject({
+      oauth_error: 'server_error',
+      oauth_error_description: 'Unable to exchange external code',
+    })
+    expect(JSON.stringify(captureServer.mock.calls)).not.toContain('c1a2')
+  })
+
+  it.each([
+    'Multiple accounts with the same email address: someone@example.com',
+    'token eyJhbGciOi.secret.value',
+    'Prefix Unable to exchange external code: c1a2',
+    'Unable to exchange external codeSECRET',
+  ])('collapses any other description to a fixed label: %s', async (text) => {
+    await call(`?error=server_error&error_description=${encodeURIComponent(text)}`)
+
+    expect(propsOf()).toMatchObject({ oauth_error: 'server_error', oauth_error_description: 'other' })
+    expect(JSON.stringify(captureServer.mock.calls)).not.toContain(text)
+  })
+
+  it.each(['someone@example.com', 'c1a2b3c4d5', 'free text', 'x'.repeat(65)])(
+    "collapses an error param that is not an OAuth error constant to 'other': %s",
+    async (value) => {
+      await call(`?error=${encodeURIComponent(value)}`)
+
+      expect(propsOf()).toMatchObject({ oauth_error: 'other' })
+      expect(JSON.stringify(captureServer.mock.calls)).not.toContain(value)
+    },
+  )
+
+  it('never steers a successful sign-in, nor relabels it', async () => {
+    state.exchange = {
+      error: null,
+      data: { user: { id: 'user-1', created_at: new Date(0).toISOString(), app_metadata: { provider: 'google' } } },
+    }
+    const res = await call('?code=abc123&next=%2Frecords&idp=apple')
+
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/records`)
+    expect(h.exchangeCodeForSession).toHaveBeenCalledWith('abc123')
+    expect(propsOf()).toMatchObject({ provider: 'google' })
   })
 })
 

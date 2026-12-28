@@ -91,6 +91,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### Security
 
+- **網頁登入失敗的紀錄帶登入方式，並遮蔽錯誤原文（#1990）**
+  使用者：登入方式不變。
+  技術：callback 的 `sign_in_failed` 補 `provider`（`apple`／`google`），`oauth_error`、`oauth_error_description` 改送固定標籤，不再含 OAuth code 片段；維運手冊補 Apple secret 到期日與告警步驟。
+
 - **啟用 Cloudflare Workers Logs（#2011）**
   使用者：操作方式不變。
   技術：重新部署後保留伺服器日誌 7 天，並停用逐請求日誌以免收錄敏感網址與請求標頭。

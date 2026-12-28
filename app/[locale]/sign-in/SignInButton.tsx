@@ -379,6 +379,8 @@ async function webOAuthSignIn(
     next: ctx.next,
     from: ctx.from,
     anonId: getAnonId(),
+    // #1990 — lets a failed callback say which provider it was.
+    provider,
   })
   // On success this never returns normally — Supabase navigates away. An error
   // here means we never even left for the provider, which is exactly the shape

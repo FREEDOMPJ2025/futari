@@ -23,8 +23,9 @@ updates:
   - Unreleased: `landing_cta_clicked` 的 `target` 新增 `play_store`（取代 `android_beta`），新增 `cta_location` `play_badge`／`launch_banner`；Android 招募事件改成 Google Play 下載的語意（#1901）
   - Unreleased: `landing_cta_clicked` 新增 `cta_location` `qr`（server，`/get`），`target` 新增 `landing`（只出現在 `qr`）；桌機的 App Store 徽章沿用 #1930 的 `app_store_badge`（#1906）
   - Unreleased: `landing_cta_clicked` 新增 `cta_location` `shortcuts_link`、`target` 新增 `shortcuts`；首頁功能區下一行與頁尾各一個發送點（#1908）
+  - Unreleased: callback 的 `sign_in_failed` 在網頁登入帶 `provider`；`oauth_error`／`oauth_error_description` 改成固定標籤，不送原文（#1990）
 related_specs: [conversion-analytics, product]
-related_issues: ["#1018", "#1086", "#1127", "#1267", "#1274", "#1300", "#1314", "#1415", "#1453", "#1552", "#1546", "#1553", "#1648", "#1723", "#1742", "#1764", "#968", "#1769", "#1834", "#1901", "#1906", "#1908"]
+related_issues: ["#1018", "#1086", "#1127", "#1267", "#1274", "#1300", "#1314", "#1415", "#1453", "#1552", "#1546", "#1553", "#1648", "#1723", "#1742", "#1764", "#968", "#1769", "#1834", "#1901", "#1906", "#1908", "#1990"]
 ---
 
 # 觀測的邊界與讀數據的紀律
@@ -52,6 +53,8 @@ related_issues: ["#1018", "#1086", "#1127", "#1267", "#1274", "#1300", "#1314", 
   - **`invite_revoked`（#1546）只在真的讓一條還能用的連結失效時才發，不是「按了讓連結失效」的次數。** `revokeOpenInvites()`（`actions/invite.ts`，設定的成員區塊）只帶 `group_id`、`count`；連結早已過期或被取代、或對方剛好先加入（`partnerJoined`）時，按鈕照樣按得下去、畫面照樣有回應，但不發事件，也沒有對應的 client 事件。所以拿它當「使用者想撤回邀請」的次數會偏低，要的話只能另外加 client 事件。
 - **`platform` 只在 client 事件上**：`detectPlatform()`（`lib/platform.ts`）在 SSR 回 `null`（server render 沒有平台可言）。server 端的 `signed_in` / `signed_up` 要改用 `path` 分辨：`web_oauth`（瀏覽器）、`android_native`（Android 殼的 Custom Tab 登入）、`ios_browser`（iOS 殼走瀏覽器的登入：Google，以及原生 Apple 面板失敗後的備援）、`ios_native`（iOS 原生 Apple 面板，不經 `/auth/callback`）。所以「iOS 殼使用者的登入成功率」這類跨維度問題，要把 `ios_native` 與 `ios_browser` 加起來算，不能只看其中一個。
   - **`android_native` / `ios_browser` 自 #1769 部署日起才有，之前這兩種登入都記成 `web_oauth`。** 值由 `SignInButton` 依 runtime 平台寫進 callback 網址的 `p` 參數，`app/auth/callback/route.ts` 只收這兩個值（完全相等、只出現一次），其他一律 `web_oauth`。server 端的 `sign_in_failed`（`missing_code` / `exchange_error`）也帶同一個 `path`；client 端的 `sign_in_failed` 的 `path` 是另一套值（`capacitor_browser` / `web` / `ios_native` 等），兩邊用 `reason` 分開，不要混在一起切。**跨這個部署日的比較無效**：部署前的 `web_oauth` 混著瀏覽器、Android 殼與 iOS 殼的 Google 登入，部署後只剩瀏覽器，看起來會像 web 登入突然掉了一截——那是拆分，不是使用者流失。舊事件不回填。
+  - **callback 的 `sign_in_failed`（`missing_code`／`exchange_error`）自 #1990 部署日起，網頁登入帶 `provider`（`apple`／`google`）。** `SignInButton` 的網頁流程把按下的按鈕寫進 callback 網址的 `idp` 參數，route 只收這兩個值，其他一律不送這個屬性。殼內瀏覽器登入（`android_native`／`ios_browser`）不帶，舊事件也沒有、不回填：`provider` 空白不是「不是 Apple」。這是「這次按了哪一顆」，跟 `signed_in`／`signed_up` 的 `provider`（帳號的 provider）來源不同。
+    - 同一天起 `oauth_error`／`oauth_error_description` 不再原文上報，因為原文可能含 OAuth code 片段或 email。`oauth_error` 只收 `[a-z_]{1,64}`，其他記 `other`；`oauth_error_description` 只有 `Unable to exchange external code`（冒號後面砍掉，Apple client secret 過期就是這句）與 `other` 兩種值；網址沒帶就是 null。**失效的樣子**：用完整原文篩舊字串會從部署日起歸 0，看起來像問題修好了；跨部署日要用「開頭是」比對。`server_error` 的告警設定見 [ops-runbook](../ops-runbook.md)「Sign in with Apple 外部設定」。
   - **失效的樣子**：拆分上線後 `android_native` 一直是 0、`web_oauth` 沒有往下掉——代表 `p` 沒有跟著 deep link 回到 callback（殼或 Supabase 改了 redirect 形狀），不是沒有 Android 使用者。`p` 是使用者自己能改的標籤，只能拿來分群，不能當權限或防偽依據。
 - **匿名訪客數是膨脹的**：cookieless 下每個 session 算新 person。已登入用戶走 identify 所以人數可靠。訪客絕對值不可用，只有同類頁面的**相對**比較有效。
 - **維度不回填**：`platform` 自 v1.5.7 部署起才有，`path` 自 v1.5.6 起（`android_native` / `ios_browser` 兩個值自 #1769 起，見上一條）。更早的事件永遠沒有，事後無法用 SQL 補。

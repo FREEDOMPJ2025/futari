@@ -112,7 +112,15 @@ describe('redirectTo carries the shell platform (#1769)', () => {
     signInWithOAuth.mockResolvedValue({ data: {}, error: null })
     const redirectTo = await redirectToFor('web', 'google')
 
-    expect(redirectTo).toBe(`${ORIGIN}/auth/callback?next=%2Fdashboard&from=landing&aid=anon-1`)
+    expect(redirectTo).toBe(`${ORIGIN}/auth/callback?next=%2Fdashboard&from=landing&aid=anon-1&idp=google`)
+  })
+
+  // #1990 — /auth/callback cannot see which provider failed unless told.
+  it('web Apple → idp=apple, from the button and never from the page URL', async () => {
+    signInWithOAuth.mockResolvedValue({ data: {}, error: null })
+    const redirectTo = await redirectToFor('web', 'apple', '?from=landing&idp=google')
+
+    expect(redirectTo).toBe(`${ORIGIN}/auth/callback?next=%2Fdashboard&from=landing&aid=anon-1&idp=apple`)
   })
 
   // F3: the hint comes from the runtime platform only. A crafted sign-in link
@@ -122,7 +130,7 @@ describe('redirectTo carries the shell platform (#1769)', () => {
     const redirectTo = await redirectToFor('web', 'google', '?from=landing&p=android_native')
 
     expect(new URL(redirectTo).searchParams.has('p')).toBe(false)
-    expect(redirectTo).toBe(`${ORIGIN}/auth/callback?next=%2Fdashboard&from=landing&aid=anon-1`)
+    expect(redirectTo).toBe(`${ORIGIN}/auth/callback?next=%2Fdashboard&from=landing&aid=anon-1&idp=google`)
   })
 
   it('Android page loaded with ?p=ios_browser → still exactly one p=android_native', async () => {

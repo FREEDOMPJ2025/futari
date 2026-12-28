@@ -14,11 +14,14 @@ import { LOCALE_COOKIE, DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales-meta
 import { aliasServer, captureServer } from '@/lib/analytics/server'
 import {
   AUTH_PLATFORM_PARAM,
+  AUTH_PROVIDER_PARAM,
   authPathFromHint,
+  authProviderFromHint,
   entrySourceFromParam,
   importResumeSourceFromParam,
   isFirstAuth,
   type AuthPath,
+  type AuthProvider,
 } from '@/lib/analytics/attribution'
 
 /**
@@ -47,16 +50,46 @@ function providerOf(user: { app_metadata?: Record<string, unknown> } | null): st
   return typeof provider === 'string' && provider ? provider : undefined
 }
 
+/**
+ * `error` / `error_description` reach us through the query string, so anyone can
+ * write them, and Supabase's own text can quote part of the provider's one-time
+ * code ("Unable to exchange external code: c1a2…"). Neither goes to PostHog
+ * verbatim (#1990). null = param absent, 'other' = present but not recognised.
+ *
+ * The error is an OAuth constant (`access_denied`, `server_error`, …): letters
+ * and underscores only, so a hex or numeric fragment cannot pass as one.
+ */
+function oauthErrorLabel(value: string | null): string | null {
+  if (!value) return null
+  return /^[a-z_]{1,64}$/.test(value) ? value : 'other'
+}
+
+/**
+ * The one description worth keeping: it is what an expired Apple client secret
+ * looks like. Kept as the original wording minus everything after the colon, so
+ * a query on this prefix still matches events from before #1990.
+ */
+const EXTERNAL_CODE_EXCHANGE_FAILED = 'Unable to exchange external code'
+
+function oauthErrorDescriptionLabel(value: string | null): string | null {
+  if (!value) return null
+  return value === EXTERNAL_CODE_EXCHANGE_FAILED || value.startsWith(`${EXTERNAL_CODE_EXCHANGE_FAILED}:`)
+    ? EXTERNAL_CODE_EXCHANGE_FAILED
+    : 'other'
+}
+
 async function recordAuthFailure(
   aid: string | null,
   reason: 'missing_code' | 'exchange_error',
   path: AuthPath,
+  provider: AuthProvider | undefined,
   detail?: Record<string, unknown>,
 ): Promise<void> {
   await captureServer(aid ?? FAILURE_BUCKET_ID, 'sign_in_failed', {
     reason,
     had_anon_id: !!aid,
     path,
+    ...(provider ? { provider } : {}),
     ...detail,
   })
 }
@@ -75,6 +108,9 @@ export async function GET(request: Request) {
   // callback with `p`; anything unrecognised is `web_oauth`. Analytics label
   // only — it must never feed `next`, the redirect, cookies or the exchange.
   const authPath = authPathFromHint(searchParams.getAll(AUTH_PLATFORM_PARAM))
+  // Which provider a web sign-in used (#1990), for the failure events only: a
+  // success reads it from the session instead. Same label-only rule as `p`.
+  const attemptedProvider = authProviderFromHint(searchParams.getAll(AUTH_PROVIDER_PARAM))
 
   // Keep the user on their picked locale even when OAuth fails — without an
   // explicit prefix the response 302s to /sign-in, proxy then resets
@@ -84,11 +120,11 @@ export async function GET(request: Request) {
   if (!code) {
     // No code means the provider bounced us without one. When the user declined
     // consent (or the provider itself errored) it forwards its own reason in
-    // `error` / `error_description` — previously discarded. These are provider
-    // status strings, not user data, so they're safe to record.
-    await recordAuthFailure(aid, 'missing_code', authPath, {
-      oauth_error: searchParams.get('error'),
-      oauth_error_description: searchParams.get('error_description'),
+    // `error` / `error_description`. Only fixed labels are recorded, never the
+    // raw text — see oauthErrorLabel / oauthErrorDescriptionLabel.
+    await recordAuthFailure(aid, 'missing_code', authPath, attemptedProvider, {
+      oauth_error: oauthErrorLabel(searchParams.get('error')),
+      oauth_error_description: oauthErrorDescriptionLabel(searchParams.get('error_description')),
     })
     return NextResponse.redirect(new URL(signInOnError, origin))
   }
@@ -114,7 +150,7 @@ export async function GET(request: Request) {
         : error.code
           ? 'other'
           : 'none'
-    await recordAuthFailure(aid, 'exchange_error', authPath, {
+    await recordAuthFailure(aid, 'exchange_error', authPath, attemptedProvider, {
       error_name: error.name,
       error_status: error.status,
       error_code: errorCode,
