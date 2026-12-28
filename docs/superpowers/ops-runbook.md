@@ -957,7 +957,7 @@ Apple Developer Portal + 兩個 Supabase project 都已設定完成（#903 / PR 
 repo 內沒有能查 PostHog 事件數的排程，所以這條告警設在 PostHog（專案 434398，專案時區 `Asia/Taipei`，一天以台北 00:00 切）。
 
 1. **Product analytics → New insight → Trends**，事件選 `sign_in_failed`，計算方式 **Total count**。
-2. 事件篩選加兩條（都是 equals）：`reason` = `missing_code`、`oauth_error` = `server_error`。不要加 `path` 或 `provider`：Android 殼用的是同一把 secret，加了會漏掉。
+2. 事件篩選加兩條（都是 equals）：`reason` = `missing_code`、`oauth_error` = `server_error`。不要加 `path` 或 `provider`：Android 殼用的是同一把 secret，加了會漏掉。程式只原樣送出 `lib/auth/authErrorLabels.ts` 清單裡的值，`server_error` 在清單內；把它從清單拿掉，這條告警就會安靜地永遠是 0。
 3. 關掉 **Filter out internal and test users**（這個專案預設開啟，開著可能少算）。
 4. 圖表用 **Line chart**、**grouped by Day**，不要加 breakdown，也不要排除未完成的期間。日期選最近 30 天。存檔，名稱 `登入 server_error 每日次數`。
 5. 在這張 insight 按 **Monitor → Alerts → New alert**：

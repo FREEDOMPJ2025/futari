@@ -69,6 +69,8 @@ vi.mock('@/lib/db/client', () => ({
 import { GET } from '@/app/auth/callback/route'
 
 const ORIGIN = 'https://futari.southern-light.dev'
+/** The shape posthog-js gives an anonymous distinct_id (UUIDv7). */
+const ANON_ID = '01a2b3c4-d5e6-7f80-9a1b-2c3d4e5f6071'
 const call = (query: string) => GET(new Request(`${ORIGIN}/auth/callback${query}`))
 
 /** The properties object handed to the Nth captureServer call. */
@@ -92,11 +94,24 @@ describe('/auth/callback — missing code', () => {
   })
 
   it('attributes the failure to the pre-auth anonymous id when present', async () => {
-    await call('?aid=anon-123')
+    await call(`?aid=${ANON_ID}`)
 
-    expect(idOf()).toBe('anon-123')
+    expect(idOf()).toBe(ANON_ID)
     expect(propsOf()).toMatchObject({ had_anon_id: true })
   })
+
+  // #1990 — `aid` is a query param anyone can write, and it becomes the
+  // event's distinct_id.
+  it.each(['someone@example.com', 'mary_chen_private_note', `${ANON_ID}x`])(
+    'treats an aid that is not a PostHog id as absent: %s',
+    async (aid) => {
+      await call(`?aid=${encodeURIComponent(aid)}`)
+
+      expect(idOf()).toBe('anon:auth-callback-failure')
+      expect(propsOf()).toMatchObject({ had_anon_id: false })
+      expect(JSON.stringify(captureServer.mock.calls)).not.toContain(aid)
+    },
+  )
 
   it('still counts the failure when no anonymous id survived the OAuth hop', async () => {
     await call('')
@@ -180,13 +195,31 @@ describe('/auth/callback — provider and redaction on failures (#1990)', () => 
     expect(JSON.stringify(captureServer.mock.calls)).not.toContain(text)
   })
 
-  it.each(['someone@example.com', 'c1a2b3c4d5', 'free text', 'x'.repeat(65)])(
+  it.each([
+    'someone@example.com',
+    'c1a2b3c4d5',
+    'free text',
+    'x'.repeat(65),
+    // Shaped exactly like an OAuth constant: only a closed list stops these.
+    'mary_chen_private_note',
+    'secret',
+    'server_errors',
+  ])(
     "collapses an error param that is not an OAuth error constant to 'other': %s",
     async (value) => {
       await call(`?error=${encodeURIComponent(value)}`)
 
       expect(propsOf()).toMatchObject({ oauth_error: 'other' })
       expect(JSON.stringify(captureServer.mock.calls)).not.toContain(value)
+    },
+  )
+
+  it.each(['server_error', 'access_denied', 'temporarily_unavailable', 'invalid_request', 'user_cancelled_authorize'])(
+    'keeps the known OAuth error %s verbatim',
+    async (value) => {
+      await call(`?error=${value}`)
+
+      expect(propsOf()).toMatchObject({ oauth_error: value })
     },
   )
 
@@ -229,10 +262,9 @@ describe('/auth/callback — exchange failure', () => {
     expect(serialized).not.toContain('super-secret-code')
   })
 
-  // #1768: the Supabase error code says *why* the exchange failed. Shape-checked
-  // (lowercase snake_case, <= 64), not allowlisted, so codes outside the SDK's
-  // ErrorCode union survive; anything else collapses to 'other'. The tag key is
-  // error_code, never `code` (the secret OAuth query param of this route).
+  // #1768: the Supabase error code says *why* the exchange failed. Matched
+  // against a closed list (#1990); anything else collapses to 'other'. The tag
+  // key is error_code, never `code` (the secret OAuth query param of this route).
   const tagsOf = () =>
     (captureException.mock.calls[0]?.[1] as { tags?: Record<string, unknown> } | undefined)?.tags
 
@@ -249,8 +281,8 @@ describe('/auth/callback — exchange failure', () => {
     },
   )
 
-  it.each(['super-secret-code with spaces', 'FLOW_STATE_NOT_FOUND', 'x'.repeat(65)])(
-    "collapses a non-identifier code to 'other' without leaking it: %s",
+  it.each(['super-secret-code with spaces', 'FLOW_STATE_NOT_FOUND', 'x'.repeat(65), 'mary_chen_private_note'])(
+    "collapses an unknown code to 'other' without leaking it: %s",
     async (code) => {
       state.exchange = { error: { name: 'AuthApiError', status: 400, code }, data: { user: null } }
       await call('?code=abc123')
@@ -261,6 +293,16 @@ describe('/auth/callback — exchange failure', () => {
       expect(JSON.stringify(captureServer.mock.calls)).not.toContain(code)
     },
   )
+
+  it('sends neither an unknown error name nor an implausible status', async () => {
+    state.exchange = { error: { name: 'MaryChenPrivateNote', status: 886912345678 }, data: { user: null } }
+    await call('?code=abc123')
+
+    expect(propsOf()).toMatchObject({ error_name: 'other', error_status: null })
+    const [sent, ctx] = captureException.mock.calls[0] as [Error, unknown]
+    expect(sent.message).toBe('exchangeCodeForSession failed: other')
+    expect(ctx).toMatchObject({ extra: { status: null } })
+  })
 
   it("collapses a non-string code to 'other'", async () => {
     state.exchange = { error: { name: 'AuthApiError', status: 400, code: 42 }, data: { user: null } }

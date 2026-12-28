@@ -93,7 +93,7 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 - **網頁登入失敗的紀錄帶登入方式，並遮蔽錯誤原文（#1990）**
   使用者：登入方式不變。
-  技術：callback 的 `sign_in_failed` 補 `provider`（`apple`／`google`），`oauth_error`、`oauth_error_description` 改送固定標籤，不再含 OAuth code 片段；維運手冊補 Apple secret 到期日與告警步驟。
+  技術：callback 的 `sign_in_failed` 補 `provider`（`apple`／`google`），`oauth_error`、`oauth_error_description` 改送固定標籤，不再含 OAuth code 片段；登入失敗送到 PostHog／Sentry 的錯誤代碼、名稱、狀態碼與網址 `error` 值只收清單內的值，不送錯誤訊息；維運手冊補 Apple secret 到期日與告警步驟。
 
 - **啟用 Cloudflare Workers Logs（#2011）**
   使用者：操作方式不變。

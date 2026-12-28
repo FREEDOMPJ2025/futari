@@ -1,3 +1,5 @@
+import { OAUTH_ERRORS } from '@/lib/auth/authErrorLabels'
+
 /**
  * #1274 — the one place that decides which parts of a URL may leave the app
  * for a third-party analytics / error tool.
@@ -33,7 +35,8 @@
  * - Query: keys are kept; values survive only for the keys in
  *   {@link ANALYTICS_URL_PARAM_ALLOWLIST} (compared case-insensitively, after
  *   percent-decoding). Every other value becomes {@link MASKED_VALUE}, or the
- *   whole pair is removed with `{ dropUnknown: true }`.
+ *   whole pair is removed with `{ dropUnknown: true }`. `error` keeps only
+ *   known OAuth errors, see {@link isAnalyticsParamAllowed}.
  * - Input forms: absolute `http(s)` keeps its origin (credentials removed);
  *   relative stays relative; `//host/…` stays protocol-relative; custom
  *   schemes with a host (`futari://login-callback?code=…`) get the same
@@ -108,6 +111,18 @@ export interface SanitizeAnalyticsUrlOptions {
 }
 
 const ALLOWED = new Set<string>(ANALYTICS_URL_PARAM_ALLOWLIST)
+
+/**
+ * Whether a query pair may keep its value. Being on the allowlist is enough for
+ * every key but `error` (#1990): a failed OAuth hop lands on `/auth/callback`,
+ * or on the Site URL, with an `error` anyone can write, so only the known OAuth
+ * errors and our own `/sign-in?error=auth_failed` pass. Both arguments decoded.
+ */
+export function isAnalyticsParamAllowed(key: string, value: string): boolean {
+  const name = key.toLowerCase()
+  if (!ALLOWED.has(name)) return false
+  return name !== 'error' || value === '' || value === 'auth_failed' || OAUTH_ERRORS.includes(value)
+}
 
 /** Schemes whose URLs have a real host + path + query we can rewrite. */
 const SCHEME_RE = /^([a-zA-Z][a-zA-Z0-9+.-]*):/
@@ -192,8 +207,9 @@ function sanitizeQuery(search: string, dropUnknown: boolean): string {
     if (pair === '') continue
     const eq = pair.indexOf('=')
     const rawKey = eq === -1 ? pair : pair.slice(0, eq)
-    const key = decodeLoose(rawKey.replace(/\+/g, ' ')).toLowerCase()
-    if (ALLOWED.has(key)) {
+    const key = decodeLoose(rawKey.replace(/\+/g, ' '))
+    const value = eq === -1 ? '' : decodeLoose(pair.slice(eq + 1))
+    if (isAnalyticsParamAllowed(key, value)) {
       out.push(pair)
     } else if (!dropUnknown) {
       out.push(`${rawKey}=${MASKED_VALUE}`)

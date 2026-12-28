@@ -10,7 +10,15 @@ import * as Sentry from '@sentry/nextjs'
 import { cookies } from 'next/headers'
 import { localizedSignInPath } from '@/lib/i18n/server-redirect'
 import { safeSameOriginUrl } from '@/lib/auth/nativeRedirect'
+import {
+  authErrorCodeLabel,
+  authErrorStatusLabel,
+  oauthErrorDescriptionLabel,
+  oauthErrorLabel,
+  signInErrorNameLabel,
+} from '@/lib/auth/authErrorLabels'
 import { LOCALE_COOKIE, DEFAULT_LOCALE, isLocale } from '@/lib/i18n/locales-meta'
+import { isUuid } from '@/lib/outing/validate'
 import { aliasServer, captureServer } from '@/lib/analytics/server'
 import {
   AUTH_PLATFORM_PARAM,
@@ -50,41 +58,17 @@ function providerOf(user: { app_metadata?: Record<string, unknown> } | null): st
   return typeof provider === 'string' && provider ? provider : undefined
 }
 
-/**
- * `error` / `error_description` reach us through the query string, so anyone can
- * write them, and Supabase's own text can quote part of the provider's one-time
- * code ("Unable to exchange external code: c1a2…"). Neither goes to PostHog
- * verbatim (#1990). null = param absent, 'other' = present but not recognised.
- *
- * The error is an OAuth constant (`access_denied`, `server_error`, …): letters
- * and underscores only, so a hex or numeric fragment cannot pass as one.
- */
-function oauthErrorLabel(value: string | null): string | null {
-  if (!value) return null
-  return /^[a-z_]{1,64}$/.test(value) ? value : 'other'
-}
-
-/**
- * The one description worth keeping: it is what an expired Apple client secret
- * looks like. Kept as the original wording minus everything after the colon, so
- * a query on this prefix still matches events from before #1990.
- */
-const EXTERNAL_CODE_EXCHANGE_FAILED = 'Unable to exchange external code'
-
-function oauthErrorDescriptionLabel(value: string | null): string | null {
-  if (!value) return null
-  return value === EXTERNAL_CODE_EXCHANGE_FAILED || value.startsWith(`${EXTERNAL_CODE_EXCHANGE_FAILED}:`)
-    ? EXTERNAL_CODE_EXCHANGE_FAILED
-    : 'other'
-}
-
 async function recordAuthFailure(
-  aid: string | null,
+  rawAid: string | null,
   reason: 'missing_code' | 'exchange_error',
   path: AuthPath,
   provider: AuthProvider | undefined,
   detail?: Record<string, unknown>,
 ): Promise<void> {
+  // `aid` comes back through the query string, so anyone can write it, and it
+  // becomes the event's distinct_id. PostHog's own ids are UUIDs; anything else
+  // counts as no id at all (#1990).
+  const aid = isUuid(rawAid) ? rawAid : null
   await captureServer(aid ?? FAILURE_BUCKET_ID, 'sign_in_failed', {
     reason,
     had_anon_id: !!aid,
@@ -121,7 +105,7 @@ export async function GET(request: Request) {
     // No code means the provider bounced us without one. When the user declined
     // consent (or the provider itself errored) it forwards its own reason in
     // `error` / `error_description`. Only fixed labels are recorded, never the
-    // raw text — see oauthErrorLabel / oauthErrorDescriptionLabel.
+    // raw text — see lib/auth/authErrorLabels.ts.
     await recordAuthFailure(aid, 'missing_code', authPath, attemptedProvider, {
       oauth_error: oauthErrorLabel(searchParams.get('error')),
       oauth_error_description: oauthErrorDescriptionLabel(searchParams.get('error_description')),
@@ -135,31 +119,24 @@ export async function GET(request: Request) {
     // Never pass the raw error through — it can carry the auth code. Only the
     // classification fields go to Sentry and PostHog.
     //
-    // error_code (#1768): GoTrue / supabase-js error codes are bounded
-    // snake_case constants (`flow_state_not_found`, `bad_code_verifier`, …) and
-    // say *why* the exchange failed, which name + status alone cannot. The
-    // check is on shape, not an allowlist: the SDK also emits codes outside its
-    // own `ErrorCode` union (`pkce_code_verifier_not_found`), and those are the
-    // ones we most need to see. Anything that is not a short lowercase
-    // identifier becomes 'other', so free text can never ride along in this
-    // field. The tag key is `error_code`, never `code`: `code` is the secret
-    // OAuth query param of this very route.
-    const errorCode =
-      typeof error.code === 'string' && /^[a-z0-9_]{1,64}$/.test(error.code)
-        ? error.code
-        : error.code
-          ? 'other'
-          : 'none'
+    // error_code (#1768) says *why* the exchange failed, which name + status
+    // alone cannot. Every field is a closed label (#1990): a value outside the
+    // lists in lib/auth/authErrorLabels.ts becomes 'other', 'none' means
+    // Supabase gave no code. The tag key is `error_code`, never `code`: `code`
+    // is the secret OAuth query param of this very route.
+    const errorCode = authErrorCodeLabel(error.code) ?? 'none'
+    const errorName = signInErrorNameLabel(error.name)
+    const errorStatus = authErrorStatusLabel(error.status)
     await recordAuthFailure(aid, 'exchange_error', authPath, attemptedProvider, {
-      error_name: error.name,
-      error_status: error.status,
+      error_name: errorName,
+      error_status: errorStatus,
       error_code: errorCode,
     })
     Sentry.captureException(
-      new Error(`exchangeCodeForSession failed: ${error.name}`),
+      new Error(`exchangeCodeForSession failed: ${errorName}`),
       {
         tags: { area: 'auth', op: 'exchange_code', error_code: errorCode },
-        extra: { status: error.status },
+        extra: { status: errorStatus },
       },
     )
     return NextResponse.redirect(new URL(signInOnError, origin))

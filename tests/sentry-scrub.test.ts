@@ -622,3 +622,21 @@ describe('scrubSentryEvent — outing share token (#1558)', () => {
     expect(scrubSentryBreadcrumb({ category: 'console', message: `GET /outings/${UUID}` }).message).toBe(`GET /outings/${UUID}`)
   })
 })
+
+// #1990 — a failed OAuth hop puts whatever the caller wrote in `?error=`; the
+// request URL of /auth/callback is on every transaction and error event.
+describe('OAuth error on the callback URL (#1990)', () => {
+  const NOTE = 'mary_chen_private_note'
+  const url = (error: string) => `https://x.test/auth/callback?error=${error}`
+
+  it.each([
+    ['string', (error: string) => `error=${error}`],
+    ['pairs', (error: string) => [['error', error]]],
+    ['object', (error: string) => ({ error })],
+  ])('masks an unknown value and keeps server_error (query_string as %s)', (_shape, query) => {
+    const scrub = (error: string) =>
+      JSON.stringify(scrubSentryEvent({ request: { url: url(error), query_string: query(error) } } as never, {}))
+    expect(scrub(NOTE)).not.toContain(NOTE)
+    expect(scrub('server_error').match(/server_error/g)).toHaveLength(2)
+  })
+})
