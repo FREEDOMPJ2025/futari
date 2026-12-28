@@ -73,6 +73,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 技術變更
 
+- **新增 Cloudflare Workers 手動部署（#2016）**
+  使用者：無可見變化。
+  技術：新增 `Deploy Workers` workflow，尚未啟用，須先設定 GitHub Secrets 與 Variables。
+
 - **支援 Cloudflare Workers 託管（#2002）**
   使用者：沿用目前網址、登入及記帳流程。
   技術：以 OpenNext 建置 Next.js，Workers 每請求建立資料庫連線池，並補上切換與回退手冊。

@@ -168,6 +168,7 @@ docs/superpowers/specs/    架構規格 + 設計決策
 |---|---|---|
 | `.github/workflows/ci.yml` | 每個 PR to `main` | `npm ci` → `lint` → `test:ci` → `build`（不需要任何 secret） |
 | `.github/workflows/native-smoke.yml` | 動到 `ios/**`、`android/**`、`capacitor.config.ts`、`patches/**`、`package.json`、`package-lock.json`、`.github/workflows/native-smoke.yml` 的 PR；每月 1 號 cron；手動 | iOS 不簽章 archive（macOS runner）＋ Android `assembleDebug`（JDK 21） |
+| `.github/workflows/deploy-workers.yml` | 手動（只限 `main`） | 建置並部署正式站到 Cloudflare Workers。 |
 
 原生 smoke 刻意不掛在每個 PR 上——macOS runner 是 10 倍分鐘數計費。它存在的理由見
 [app-store-submission-runbook.md §G](docs/app-store-submission-runbook.md)：Capacitor 8 的 SPM
@@ -175,7 +176,11 @@ docs/superpowers/specs/    架構規格 + 設計決策
 
 ---
 
-## Deploy（Vercel）
+## Deploy
+
+正式站已在 Cloudflare Workers，由 GitHub Actions `Deploy Workers` 從 `main` 手動部署。下方 Vercel 舊流程供備援使用。[正式站部署手冊](docs/cloudflare-workers-deploy.md)
+
+### Vercel 備援（舊流程）
 
 - `main`：所有經過測試的新功能透過 feature PR merge 進來；Vercel 會 build preview。
 - `release`：Vercel **prod** 以此分支為準。要 release 時開一條 `main → release` 的 PR，merge 後 Vercel 自動部署 production。
