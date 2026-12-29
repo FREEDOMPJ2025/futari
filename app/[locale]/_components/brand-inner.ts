@@ -23,6 +23,9 @@
  * never scrolls, so every view() timeline would sit at progress 1: silently
  * static, no error (cf. main.lp-root, #1527). Side effect: the sticky .bi-band
  * heading rail (1024+) is now live, which overflow:hidden had been defeating.
+ * Links, pills and the summary close a page, so their range ends 48px (the
+ * layouts' pb-12) after the row is fully in view. With cover 35% the page runs
+ * out of scroll first and the ember stays half lit at the very bottom.
  * Comments here stay out of the CSS string below: it ships twice per page.
  */
 export const BI_NAMES = [
@@ -380,6 +383,7 @@ export const BRAND_INNER_CSS = `.bi-container {
       animation-timeline: --bi-row;
       animation-range: entry 0% cover 35%;
     }
+    .bi-link .bi-ember, .bi-pill .bi-ember, .bi-more > summary .bi-ember { animation-range-end: entry calc(100% + 48px); }
   }
 }
 @keyframes bi-ember-on { from { opacity: 0.2; transform: scale(0.4); } }

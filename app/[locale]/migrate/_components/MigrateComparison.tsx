@@ -50,6 +50,9 @@ export function MigrateComparison({
           /* ja value columns are ~87px at 320: at text-sm with px-2,
              「リアルタイム」(84px) breaks before 「ム」. */
           :lang(ja) .cmp-table td { font-size: var(--fs-xs); padding-inline: 2px; }
+          /* The name column is ~98px: at text-sm, Phrase splits 「書き／出し」
+             and 「プラットフォー／ム」. */
+          :lang(ja) .cmp-table tbody th { font-size: var(--fs-xs); }
         }
         @media (min-width: 768px) {
           :lang(zh) .cmp-table th:first-child, :lang(ja) .cmp-table th:first-child { width: 32%; }
