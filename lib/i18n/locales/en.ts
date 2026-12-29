@@ -987,6 +987,7 @@ export const en: Translations = {
   settings: {
     title: 'Settings',
     subtitle: 'Account · App · Data',
+    madeBy: 'Made by Kind of Lab',
     sectionGroup: 'Ledger',
     groupName: 'Ledger name',
     sectionMember: 'Members',

@@ -984,6 +984,7 @@ export const zhCN: Translations = {
   settings: {
     title: '设置',
     subtitle: '账号 · 应用 · 数据',
+    madeBy: '有种实验室 出品',
     sectionGroup: '账本',
     groupName: '账本名称',
     sectionMember: '成员',

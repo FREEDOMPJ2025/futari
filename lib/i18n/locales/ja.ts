@@ -987,6 +987,7 @@ export const ja: Translations = {
   settings: {
     title: '設定',
     subtitle: 'アカウント・アプリ・データ',
+    madeBy: '開発・提供：Kind of Lab',
     sectionGroup: '家計簿',
     groupName: '家計簿名',
     sectionMember: 'メンバー',
