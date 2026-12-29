@@ -1388,6 +1388,7 @@ export type Translations = {
   settings: {
     title: string
     subtitle: string
+    madeBy: string
     sectionGroup: string
     groupName: string
     sectionMember: string
@@ -4657,6 +4658,7 @@ export const zhTW: Translations = {
   settings: {
     title: '設定',
     subtitle: '帳號 · 應用 · 資料',
+    madeBy: '有種實驗室 出品',
     sectionGroup: '帳本',
     groupName: '帳本名稱',
     sectionMember: '成員',

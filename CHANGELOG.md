@@ -43,6 +43,10 @@ Versioning: [Semantic Versioning](https://semver.org/spec/v2.0.0.html)
 
 ### 使用者可見變化
 
+- **設定頁標示出品團隊並連到官網（#1900）**
+  使用者：設定頁最下方多一行「有種實驗室 出品」（四語），點了開啟官網。
+  技術：`SettingsContent` 頁尾加外開連結，四語新增 `settings.madeBy`。
+
 - **原生殼 2.0.0：A3 提燈圖示與啟動畫面（#2006）**
   使用者：更新 App 後，桌面圖示、啟動畫面、殼內離線頁換成紙提燈，底色改和紙色。
   技術：iOS build 12、Android `versionCode` 105017；圖示由 `scripts/native/build-native-icons.mjs` 產生。

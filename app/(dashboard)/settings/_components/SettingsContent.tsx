@@ -128,6 +128,10 @@ export async function SettingsContent({
       >
         Futari · v{appVersion}
         <br />
+        <a href="https://www.kindoflab.com/" target="_blank" rel="noopener noreferrer" className="underline">
+          {t.settings.madeBy}
+        </a>
+        <br />
         <a href="/terms" className="underline" style={{ color: 'var(--ink-3)' }}>{t.signIn.termsLink}</a>
         {' · '}
         <a href="/privacy" className="underline" style={{ color: 'var(--ink-3)' }}>{t.signIn.privacyLink}</a>
