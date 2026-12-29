@@ -92,10 +92,11 @@ describe('SignInActions in the iOS shell (#1314)', () => {
     expect(signInWithOAuth).not.toHaveBeenCalled()
   })
 
-  it('reports an unexpected failure as a Sentry issue with the query string stripped', async () => {
-    signInWithOAuth.mockRejectedValue(
-      new Error('fetch failed https://x.supabase.co/auth/v1/authorize?provider=google&state=SECRET'),
-    )
+  it('reports an unexpected failure as a Sentry issue without the error text (#1990)', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const thrown = new Error('fetch failed https://x.supabase.co/auth/v1/authorize?provider=google&state=SECRET')
+    thrown.name = 'mary_chen_private_note'
+    signInWithOAuth.mockRejectedValue(thrown)
     renderActions()
     // Let the mount-time warm-up finish first: the tap and the warm-up both
     // import the (mocked) Supabase module, and vitest resolves two imports of
@@ -105,15 +106,20 @@ describe('SignInActions in the iOS shell (#1314)', () => {
 
     await waitFor(() => expect(captureException).toHaveBeenCalledTimes(1))
     const [sent, ctx] = captureException.mock.calls[0] as [Error, { tags: Record<string, string> }]
-    expect(sent.message).toContain('https://x.supabase.co/auth/v1/authorize')
-    expect(sent.message).not.toContain('SECRET')
-    expect(sent.stack ?? '').not.toContain('SECRET')
+    expect(sent.message).toBe('sign-in failed unexpectedly')
+    expect(sent.name).toBe('other')
+    // The call frames survive; the message and the name do not.
+    expect(sent.stack).toContain('sign-in-native-chunk-1314.test.tsx')
+    expect(sent.stack).not.toMatch(/SECRET|supabase\.co|mary_chen/)
+    // consoleLoggingIntegration forwards this line to Sentry Logs.
+    expect(consoleError).toHaveBeenCalledWith('[sign-in] unexpected failure', 'other')
+    consoleError.mockRestore()
     expect(ctx.tags).toMatchObject({ area: 'auth', op: 'sign_in_unexpected', provider: 'google' })
     expect(track).toHaveBeenCalledWith('sign_in_failed', {
       reason: 'unexpected',
       provider: 'google',
       path: 'ios',
-      error_name: 'Error',
+      error_name: 'other',
     })
     // The curtain came down — the button is usable again.
     await waitFor(() => expect(screen.queryByRole('status')).toBeNull())

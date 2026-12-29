@@ -948,7 +948,27 @@ Apple Developer Portal + 兩個 Supabase project 都已設定完成（#903 / PR 
 
 **雷點 1 — Supabase「Client IDs」順序有意義**：Supabase 拿清單**第一個**當 web authorize 的 `client_id`，必須 **Services ID 在前、Bundle ID 在後**。Bundle ID 排第一時，web/Android OAuth 會被 Apple 以 `invalid_client` 擋下（Bundle ID 不是合法的 web Services ID）。Bundle ID 仍要留在清單裡供 native `signInWithIdToken` 驗 token。
 
-**雷點 2 — OAuth Secret 每 6 個月過期**：Supabase 的「Secret Key (for OAuth)」是用 .p8 + Team/Service/Key ID 產的 JWT，**約 2026-12 到期**；到期前用 Supabase 文件頁的產生工具重產，並更新 dev / prod 兩個 project。過期的症狀：web/Android Apple 登入壞掉、native 不受影響。
+**雷點 2 — OAuth Secret 每 6 個月過期**：Supabase 的「Secret Key (for OAuth)」是用 .p8 + Team/Service/Key ID 產的 JWT，**`2027-06-26` 到期**（2026-12-28 換新，dev／prod 同一組；**提前 30 天提醒：`2027-05-27`**）；到期前用 Supabase 文件頁的產生工具重產，並更新 dev / prod 兩個 project。過期的症狀：web/Android Apple 登入壞掉、native 不受影響。換完要把這裡的兩個日期一起改掉。
+
+失效的樣子（#1990，2026-12 實際發生過）：使用者只看到登入失敗，Sentry 沒有任何錯誤；PostHog 的 `sign_in_failed` 出現 `oauth_error=server_error`、`oauth_error_description` 開頭是 `Unable to exchange external code`，`provider=apple`（網頁登入才有這欄）。
+
+### 告警：`server_error` 單日 ≥3 次（要在 PostHog 手動設定，#1990）
+
+repo 內沒有能查 PostHog 事件數的排程，所以這條告警設在 PostHog（專案 434398，專案時區 `Asia/Taipei`，一天以台北 00:00 切）。
+
+1. **Product analytics → New insight → Trends**，事件選 `sign_in_failed`，計算方式 **Total count**。
+2. 事件篩選加兩條（都是 equals）：`reason` = `missing_code`、`oauth_error` = `server_error`。不要加 `path` 或 `provider`：Android 殼用的是同一把 secret，加了會漏掉。程式只原樣送出 `lib/auth/authErrorLabels.ts` 清單裡的值，`server_error` 在清單內；把它從清單拿掉，這條告警就會安靜地永遠是 0。
+3. 關掉 **Filter out internal and test users**（這個專案預設開啟，開著可能少算）。
+4. 圖表用 **Line chart**、**grouped by Day**，不要加 breakdown，也不要排除未完成的期間。日期選最近 30 天。存檔，名稱 `登入 server_error 每日次數`。
+5. 在這張 insight 按 **Monitor → Alerts → New alert**：
+   - 類型 **Threshold**，條件 **has value**，**more than `2`**（就是 ≥3；填 3 會變成 4 次才通知）。
+   - 頻率 **Hourly**，並開 **Check ongoing period**。沒開的話只看前一個完整的日子，當天不會通知。
+   - 通知對象：勾 Ray 的 PostHog 帳號（email）；要進 Slack 再另外加 destination。
+6. 按 **Create alert**。
+
+2026-12-29 用正式資料回放同樣的條件：2026-12-07（7 次）、12-10～12-13、12-25 會觸發；2026-09-28～12-05 是 0 次，不會觸發。
+
+收到告警時：先用 `provider` 分是 Apple 還是 Google。描述是 `Unable to exchange external code` 且集中在 Apple，先查 secret 到期日。**沒有告警不等於登入正常**：沒人按也是 0，要看同期 `provider=apple`、`path=web_oauth` 的 `signed_in`／`signed_up` 有沒有大於 0。
 
 **驗證**（不需 anon key）：
 

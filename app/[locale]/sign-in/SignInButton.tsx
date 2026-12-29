@@ -8,6 +8,12 @@ import { recordNativeAuthConversion } from '@/actions/auth'
 import { generateNonce, sha256Hex } from '@/lib/auth/nonce'
 import { appleAuthorizationErrorCode, isUserCancelled } from '@/lib/auth/appleSignInError'
 import { idTokenErrorLabel } from '@/lib/auth/idTokenErrorLabel'
+import {
+  authErrorCodeLabel,
+  authErrorStatusLabel,
+  signInErrorNameLabel,
+  stackFramesOnly,
+} from '@/lib/auth/authErrorLabels'
 import { nativeCallbackUrl, safeSameOriginUrl } from '@/lib/auth/nativeRedirect'
 import { unwrapAction } from '@/lib/action-errors'
 import { markNavigatingAway } from '@/lib/observability/navigatingAway'
@@ -142,29 +148,28 @@ function safeTrack(event: string, props: Record<string, string | number | boolea
   }
 }
 
-/** Query strings can carry OAuth state; drop them before an error leaves the device. */
-function stripQueries(text: string): string {
-  return text.replace(/\?[^\s)'"]*/g, '')
-}
-
 /**
  * The catch-all used to end in `console.error` only. That does reach Sentry —
  * as a *log*, which nobody reads — so #1314 sat in Logs for days while Issues
- * showed nothing. Send an issue, with the query strings stripped: this path's
- * errors can quote the provider URL, and the client scrub (`sentryScrub.ts`)
- * does not touch exception messages.
+ * showed nothing. Send an issue.
+ *
+ * The error's own message never leaves the device (#1990): it can quote the
+ * provider URL or server text, and the client scrub (`sentryScrub.ts`) does not
+ * touch exception messages. That includes the console line, which
+ * `consoleLoggingIntegration` forwards to Sentry Logs. What is left to debug
+ * with is the error name and the call frames.
  */
 function reportUnexpected(err: unknown, provider: Provider): void {
-  const name = err instanceof Error ? err.name : typeof err
+  const name = err instanceof Error ? signInErrorNameLabel(err.name) : typeof err
   track('sign_in_failed', { reason: 'unexpected', provider, path: getPlatform(), error_name: name })
-  const safe = new Error(stripQueries(err instanceof Error ? err.message : String(err)))
+  const safe = new Error('sign-in failed unexpectedly')
   safe.name = name
-  if (err instanceof Error && err.stack) safe.stack = stripQueries(err.stack)
+  if (err instanceof Error) safe.stack = `${name}: ${safe.message}\n${stackFramesOnly(err)}`
   // Loading the module also initialises the client SDK if it has not run yet.
   void loadSentry()
     .then((m) => m.captureException(safe, { tags: { area: 'auth', op: 'sign_in_unexpected', provider } }))
     .catch(() => {})
-  console.error('[sign-in] unexpected failure', err)
+  console.error('[sign-in] unexpected failure', name)
 }
 
 /** iOS-native Apple: native sheet → identity token → client-side session. */
@@ -203,9 +208,9 @@ async function appleNativeSignIn(
       reason: 'id_token_rejected',
       provider: 'apple',
       path: 'ios_native',
-      error_name: typeof error.name === 'string' ? error.name : 'unknown',
-      error_status: typeof error.status === 'number' ? error.status : null,
-      error_code: typeof error.code === 'string' && /^[a-z0-9_]{1,64}$/.test(error.code) ? error.code : null,
+      error_name: signInErrorNameLabel(error.name),
+      error_status: authErrorStatusLabel(error.status),
+      error_code: authErrorCodeLabel(error.code),
       error_label: idTokenErrorLabel(error.message),
     })
     // #1845 — AuthRetryableFetchError is supabase-js's "no usable response"
@@ -379,6 +384,8 @@ async function webOAuthSignIn(
     next: ctx.next,
     from: ctx.from,
     anonId: getAnonId(),
+    // #1990 — lets a failed callback say which provider it was.
+    provider,
   })
   // On success this never returns normally — Supabase navigates away. An error
   // here means we never even left for the provider, which is exactly the shape
@@ -452,7 +459,8 @@ export function SignInButton({
               path: 'ios_native',
               ...(appleErrorCode !== undefined && { apple_error_code: appleErrorCode }),
             })
-            console.error('[sign-in] native Apple failed, falling back to browser OAuth', err)
+            // Forwarded to Sentry Logs, so the code only, never the error (#1990).
+            console.error('[sign-in] native Apple failed, falling back to browser OAuth', appleErrorCode ?? 'no code')
             // Same flow Google already uses on this platform, and it reaches the
             // same Apple authorize page the web build uses — so a reviewer or user
             // can still get in even when the native sheet refuses to present.

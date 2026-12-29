@@ -121,9 +121,24 @@ describe('sanitizeAnalyticsUrl — input forms', () => {
 
 describe('sanitizeAnalyticsUrl — query keys', () => {
   it('keeps every allowlisted key', () => {
-    const query = ANALYTICS_URL_PARAM_ALLOWLIST.map((k) => `${k}=v_${k}`).join('&')
+    const query = ANALYTICS_URL_PARAM_ALLOWLIST.map((k) => `${k}=${k === 'error' ? 'auth_failed' : `v_${k}`}`).join('&')
     expect(sanitizeAnalyticsUrl(`/x?${query}`)).toBe(`/x?${query}`)
   })
+
+  // #1990 — the OAuth `error` on /auth/callback (or on the Site URL) is
+  // writable by anyone, so its value is matched, not just its key.
+  it.each(['server_error', 'access_denied', 'auth_failed', ''])('keeps the known error value %j', (value) => {
+    expect(sanitizeAnalyticsUrl(`/auth/callback?error=${value}`)).toBe(`/auth/callback?error=${value}`)
+  })
+
+  it.each(['mary_chen_private_note', 'someone%40example.com', 'free+text', 'server_error%0Ax'])(
+    'masks the unknown error value %s',
+    (value) => {
+      expect(sanitizeAnalyticsUrl(`/auth/callback?error=${value}&%65rror=${value}`)).toBe(
+        `/auth/callback?error=${MASKED_VALUE}&%65rror=${MASKED_VALUE}`,
+      )
+    },
+  )
 
   it('matches allowlisted keys case-insensitively', () => {
     expect(sanitizeAnalyticsUrl('/x?UTM_SOURCE=a&Tab=b')).toBe('/x?UTM_SOURCE=a&Tab=b')

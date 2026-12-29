@@ -328,9 +328,13 @@ describe('fallback telemetry (#1552)', () => {
   })
 
   it('omits apple_error_code when the native error has no code', async () => {
+    const consoleError = vi.spyOn(console, 'error').mockImplementation(() => {})
     authorize.mockRejectedValue(new Error('Something else'))
     await tapAppleButton(vi.fn())
     await untilBrowserOpen()
+    // Forwarded to Sentry Logs, so never the native error itself (#1990).
+    expect(consoleError).toHaveBeenCalledWith(expect.stringContaining('[sign-in] native Apple failed'), 'no code')
+    consoleError.mockRestore()
     expect(calls('sign_in_failed', 'apple_native_unavailable')[0][1]).toEqual({
       reason: 'apple_native_unavailable',
       provider: 'apple',
@@ -370,6 +374,24 @@ describe('id_token_rejected (#1552) — (d)', () => {
     })
     expect(props).not.toHaveProperty('message')
     expect(JSON.stringify(props)).not.toMatch(/secret|SECRET/)
+  })
+
+  it('replaces an unknown name, code or status with a fixed value (#1990)', async () => {
+    authorize.mockResolvedValue({ response: { identityToken: 'id.token.value' } })
+    const error = Object.assign(new Error('x'), {
+      name: 'mary_chen_private_note',
+      status: 886912345678,
+      code: 'mary_chen_private_note',
+    })
+    signInWithIdToken.mockResolvedValue({ data: {}, error })
+    const onAbort = vi.fn()
+    setPlatform('ios')
+    render(<SignInButton provider="apple" label="Apple" pending={false} onStart={() => {}} onAbort={onAbort} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Apple' }))
+
+    await waitFor(() => expect(onAbort).toHaveBeenCalledTimes(1))
+    const [[, props]] = calls('sign_in_failed', 'id_token_rejected')
+    expect(props).toMatchObject({ error_name: 'other', error_status: null, error_code: 'other' })
   })
 
   it.each([

@@ -96,9 +96,9 @@ import type {
   NodeOptions,
 } from '@sentry/nextjs'
 import {
-  ANALYTICS_URL_PARAM_ALLOWLIST,
   MASKED_VALUE,
   REDACTED_URL,
+  isAnalyticsParamAllowed,
   sanitizeAnalyticsUrl,
 } from '@/lib/analytics/urlSanitizer'
 import { isDataExceptionCode, maskFromFirstQuote } from '@/lib/db/sanitizeError'
@@ -116,8 +116,6 @@ import {
 type SpanJSON = Parameters<NonNullable<NodeOptions['beforeSendSpan']>>[0]
 
 type AnyRecord = Record<string, unknown>
-
-const ALLOWED_PARAMS = new Set<string>(ANALYTICS_URL_PARAM_ALLOWLIST)
 
 /**
  * Attribute keys holding a client IP. Names from the SDK source:
@@ -305,7 +303,7 @@ function isSensitiveDecodedText(text: string): boolean {
   const query = text.indexOf('?')
   return query !== -1 && text.slice(query + 1).split('&').some(pair => {
     const eq = pair.indexOf('=')
-    return eq > 0 && eq < pair.length - 1 && !isAllowedParam(pair.slice(0, eq))
+    return eq > 0 && eq < pair.length - 1 && !isAnalyticsParamAllowed(pair.slice(0, eq).trim(), pair.slice(eq + 1))
   })
 }
 
@@ -815,13 +813,9 @@ function scrubQueryBody(value: string): string {
   return hasMark ? `?${cleaned}` : cleaned
 }
 
-function isAllowedParam(key: unknown): boolean {
-  return typeof key === 'string' && ALLOWED_PARAMS.has(key.trim().toLowerCase())
-}
-
 /** An allowlisted parameter keeps its value, minus anything sensitive in it (#1982). */
 function scrubQueryValue(key: string, raw: unknown): string {
-  return isAllowedParam(key) && typeof raw === 'string' ? scrubSensitiveMessage(raw) : MASKED_VALUE
+  return typeof raw === 'string' && isAnalyticsParamAllowed(key.trim(), raw) ? scrubSensitiveMessage(raw) : MASKED_VALUE
 }
 
 /**

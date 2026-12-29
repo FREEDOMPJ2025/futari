@@ -146,6 +146,29 @@ export function authPathFromHint(values: readonly string[]): AuthPath {
   return 'web_oauth'
 }
 
+/** The OAuth providers the sign-in page offers. */
+export type AuthProvider = 'google' | 'apple'
+
+/**
+ * Query param naming the provider of a web sign-in on the callback URL (#1990).
+ * A failed callback carries no session, so nothing else there says whether it
+ * was Apple or Google. Clear of every name the callback already uses. Label
+ * only, under the same rule as {@link AUTH_PLATFORM_PARAM}: it can be forged,
+ * so it must never steer `next`, the redirect, cookies or the code exchange.
+ */
+export const AUTH_PROVIDER_PARAM = 'idp'
+
+/**
+ * The provider for a /auth/callback hit, from every value of
+ * {@link AUTH_PROVIDER_PARAM}. Exact match on a single value only; anything else
+ * is undefined, so the event omits `provider` rather than guessing.
+ */
+export function authProviderFromHint(values: readonly string[]): AuthProvider | undefined {
+  if (values.length !== 1) return undefined
+  const [value] = values
+  return value === 'apple' || value === 'google' ? value : undefined
+}
+
 /**
  * Migrate CTAs tag sign-in with the bare slug (`?from=cwmoney`), so membership
  * of the registry is the whole test. `Object.keys` rather than `in`: `in` walks
@@ -194,6 +217,7 @@ export function appendQueryParam(href: string, key: string, value: string): stri
  * `aid` is the client's anonymous PostHog distinct_id so the callback can
  * alias() the pre-auth events onto the real user. `platformHint` is set only by
  * the shells' in-app browser flow (#1769); the web flow never passes one.
+ * `provider` is set only by the web flow (#1990).
  */
 export function buildAuthCallbackUrl(
   origin: string,
@@ -202,6 +226,7 @@ export function buildAuthCallbackUrl(
     from?: string | null
     anonId?: string | null
     platformHint?: AuthPlatformHint | null
+    provider?: AuthProvider
   },
 ): string {
   const params = new URLSearchParams()
@@ -209,6 +234,7 @@ export function buildAuthCallbackUrl(
   if (opts.from) params.set('from', opts.from)
   if (opts.anonId) params.set('aid', opts.anonId)
   if (opts.platformHint) params.set(AUTH_PLATFORM_PARAM, opts.platformHint)
+  if (opts.provider) params.set(AUTH_PROVIDER_PARAM, opts.provider)
   return `${origin}/auth/callback?${params.toString()}`
 }
 
