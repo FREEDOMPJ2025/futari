@@ -1,3 +1,5 @@
+import { hasKana } from '@/lib/i18n/phrase'
+import { Ember } from '../../_components/Ember'
 import { Phrase } from '../../_components/Phrase'
 
 type Cell = { label: string; tone: 'yes' | 'partial' | 'no' }
@@ -33,101 +35,77 @@ export function MigrateComparison({
   rows: readonly Row[]
 }) {
   return (
-    <section className="space-y-5">
-      <h2
-        className="m-0 text-xl md:text-title font-medium"
-        style={{ color: 'var(--ink)', letterSpacing: '-0.2px' }}
-      >
+    <section>
+      <h2 className="m-0 mb-5 text-xl md:text-title font-medium text-ink tracking-[-0.2px]">
         <Phrase text={heading} />
       </h2>
-      <div
-        className="rounded-tile overflow-hidden"
-        style={{
-          background: 'var(--surface)',
-          border: '1px solid var(--hairline)',
-        }}
-      >
-        {/* zh / ja only: with auto layout a CJK cell's min-content is one
-            character, so at 320px the columns shrink until a phrase breaks
-            mid-word (基本對/半). A fixed layout with a wide first column keeps
-            every column as wide as its longest phrase; Latin locales keep
-            auto layout, where a long word such as "subscription" widens its
-            own column. Rendered here, not in globals.css or the locale
-            layout, so the landing's render-blocking bytes stay untouched
-            (#1522). */}
-        <style
-          dangerouslySetInnerHTML={{
-            __html:
-              ':lang(zh) .cmp-table,:lang(ja) .cmp-table{table-layout:fixed}' +
-              ':lang(zh) .cmp-table th:first-child,:lang(ja) .cmp-table th:first-child{width:38%}' +
-              '@media(max-width:359px){.cmp-mark{display:block;margin:0}.cmp-head{font-size:var(--fs-xs)}}' +
-              '@media(min-width:768px){:lang(zh) .cmp-table th:first-child,:lang(ja) .cmp-table th:first-child{width:32%}}',
-          }}
-        />
-        <table className="cmp-table w-full border-collapse text-sm md:text-sm">
-          <thead>
-            <tr style={{ background: 'var(--surface-alt)' }}>
-              <th
-                scope="col"
-                className="text-left px-4 md:px-5 py-3 font-medium"
-                style={{ color: 'var(--ink-2)', letterSpacing: '0.2px' }}
-              />
-              <th
-                scope="col"
-                className="text-center px-2 md:px-4 py-3 font-medium cmp-head"
-                style={{ color: 'var(--ink)', letterSpacing: '-0.2px' }}
-              >
+      {/* Keep the CJK columns on fixed widths; Latin locales use auto layout
+          so longer words can widen their columns (#1522). */}
+      <style>{`
+        :lang(zh) .cmp-table, :lang(ja) .cmp-table { table-layout: fixed; }
+        :lang(zh) .cmp-table th:first-child, :lang(ja) .cmp-table th:first-child { width: 38%; }
+        @media (max-width: 359px) {
+          .cmp-mark { display: block; margin: 0; }
+          .cmp-head { font-size: var(--fs-xs); }
+          /* ja value columns are ~87px at 320: at text-sm with px-2,
+             「リアルタイム」(84px) breaks before 「ム」. */
+          :lang(ja) .cmp-table td { font-size: var(--fs-xs); padding-inline: 2px; }
+        }
+        @media (min-width: 768px) {
+          :lang(zh) .cmp-table th:first-child, :lang(ja) .cmp-table th:first-child { width: 32%; }
+        }
+      `}</style>
+      <table className="cmp-table w-full border-collapse border-y border-hairline text-sm text-ink">
+        <thead>
+          <tr>
+            <th scope="col" />
+            <th
+              scope="col"
+              className="cmp-head cmp-futari px-2 py-3 text-center font-medium tracking-[-0.2px] md:px-4"
+            >
+              <span className="inline-flex items-center whitespace-nowrap">
+                <Ember />
                 {futariLabel}
+              </span>
+            </th>
+            <th
+              scope="col"
+              className="cmp-head px-2 py-3 text-center font-medium text-ink-2 tracking-[-0.2px] md:px-4"
+            >
+              {otherLabel}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((row) => (
+            <tr key={row.feature} className="border-t border-hairline">
+              <th scope="row" className="py-3 pr-2 text-left font-normal md:pr-5">
+                {hasKana(row.feature) ? <Phrase text={row.feature} /> : row.feature}
               </th>
-              <th
-                scope="col"
-                className="text-center px-2 md:px-4 py-3 font-medium cmp-head"
-                style={{ color: 'var(--ink-2)', letterSpacing: '-0.2px' }}
-              >
-                {otherLabel}
-              </th>
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((row, i) => (
-              <tr
-                key={row.feature}
-                style={{
-                  borderTop: i === 0 ? 'none' : '1px solid var(--hairline)',
-                }}
-              >
-                <th
-                  scope="row"
-                  className="text-left px-2 md:px-5 py-3 font-normal"
-                  style={{ color: 'var(--ink)' }}
+              <td className="cmp-futari px-2 py-3 text-center md:px-4">
+                <span
+                  aria-hidden="true"
+                  className="cmp-mark inline-block mr-1"
+                  style={{ color: TONE_GLYPH[row.futari.tone].color }}
                 >
-                  {row.feature}
-                </th>
-                <td className="text-center px-2 md:px-4 py-3" style={{ color: 'var(--ink)' }}>
-                  <span
-                    aria-hidden="true"
-                    className="cmp-mark inline-block mr-1"
-                    style={{ color: TONE_GLYPH[row.futari.tone].color }}
-                  >
-                    {TONE_GLYPH[row.futari.tone].mark}
-                  </span>
-                  {row.futari.label}
-                </td>
-                <td className="text-center px-2 md:px-4 py-3" style={{ color: 'var(--ink)' }}>
-                  <span
-                    aria-hidden="true"
-                    className="cmp-mark inline-block mr-1"
-                    style={{ color: TONE_GLYPH[row.other.tone].color }}
-                  >
-                    {TONE_GLYPH[row.other.tone].mark}
-                  </span>
-                  {row.other.label}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+                  {TONE_GLYPH[row.futari.tone].mark}
+                </span>
+                {row.futari.label}
+              </td>
+              <td className="px-2 py-3 text-center md:px-4">
+                <span
+                  aria-hidden="true"
+                  className="cmp-mark inline-block mr-1"
+                  style={{ color: TONE_GLYPH[row.other.tone].color }}
+                >
+                  {TONE_GLYPH[row.other.tone].mark}
+                </span>
+                {row.other.label}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
     </section>
   )
 }

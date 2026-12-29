@@ -374,11 +374,11 @@ export const BRAND_INNER_CSS = `.bi-container {
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .bi-row, .bi-link, .bi-pill { view-timeline: --bi-row block; }
+    .bi-row, .bi-link, .bi-pill, .bi-more > summary { view-timeline: --bi-row block; }
     .bi-ember {
       animation: bi-ember-on cubic-bezier(0.22, 1, 0.36, 1) both;
       animation-timeline: --bi-row;
-      animation-range: entry 0% entry 100%;
+      animation-range: entry 0% cover 35%;
     }
   }
 }

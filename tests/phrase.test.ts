@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
-import { splitPhrases, phraseHtml, phraseTextHtml } from '@/lib/i18n/phrase'
+import { splitPhrases, phraseHtml, phraseTextHtml, splitJaQuoteEndings } from '@/lib/i18n/phrase'
+import { ja } from '@/lib/i18n/locales/ja'
 
 // #1522 follow-up: Safari / WKWebView break CJK per character, so headings need
 // <wbr> at phrase boundaries. The failures this guards are silent and Apple-only:
@@ -95,5 +96,34 @@ describe('zhOnly (body text)', () => {
     expect(html).toContain('<wbr>')
     expect(html).not.toMatch(/<(?!wbr>)/)
     expect(html.replace(/<wbr>/g, '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&')).toBe(text)
+  })
+})
+
+describe('splitJaQuoteEndings', () => {
+  it('keeps both sign-in quote endings and their particles together', () => {
+    const text = ja.signIn.features.c3Body
+    const parts = splitJaQuoteEndings(text)
+    expect(parts).toEqual([
+      '記録ごとに一言メモを残せます。「ついでに払っ',
+      'ておいたよ」を',
+      '、数字じゃなくて「覚',
+      'えているよ」に',
+      'する。',
+    ])
+    expect(parts?.join('')).toBe(text)
+  })
+
+  it('also protects a quote ending in ね without a following particle', () => {
+    expect(splitJaQuoteEndings('「また来るね」。')).toEqual(['「', 'また来るね」', '。'])
+  })
+
+  it.each([
+    'ふたりで、ひとつの家計簿。',
+    '「メモを残す」と決めた。',
+    'ふたりでメモを残せるよ。',
+    '讓「這筆錢」留下記錄。',
+    'Every entry can hold one line.',
+  ])('leaves %s on its existing body text path', (text) => {
+    expect(splitJaQuoteEndings(text)).toBeNull()
   })
 })
