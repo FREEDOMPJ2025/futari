@@ -1,6 +1,7 @@
 'use client'
 
 import { CSV_ONLY_ACCEPT } from '@/lib/csvImport/accept'
+import { Ember } from '@/app/[locale]/_components/Ember'
 import {
   useId,
   useRef,
@@ -41,11 +42,10 @@ interface Variant {
   label: string
   prompt: string
   button: string
-  buttonStyle: CSSProperties
+  buttonStyle?: CSSProperties
   errorWrap: string
-  errorStyle: CSSProperties
+  errorStyle?: CSSProperties
   errorRetry: string
-  errorBodySpacing?: string
 }
 
 const VARIANTS: Record<'sm' | 'md', Variant> = {
@@ -74,24 +74,12 @@ const VARIANTS: Record<'sm' | 'md', Variant> = {
     // is accent at 55% and only ~1.5:1 on this ground. The sm (signed-in) variant
     // is deliberately left as it was.
     label:
-      'block cursor-pointer rounded-2xl px-6 py-10 md:py-12 text-center transition-colors has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink',
+      'migrate-dropzone block cursor-pointer border-y border-hairline px-6 py-10 md:py-12 text-center text-ink-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-ink',
     prompt: 'text-base mb-3',
     button:
-      'inline-flex items-center justify-center h-11 px-6 rounded-xl text-sm font-medium',
-    buttonStyle: {
-      background: 'var(--btn-primary-bg)',
-      color: 'var(--btn-primary-text)',
-      letterSpacing: '0.6px',
-      boxShadow: '0 10px 24px -10px rgba(0,0,0,0.4)',
-    },
-    errorWrap: 'rounded-2xl px-5 py-4 text-sm text-center',
-    errorStyle: {
-      background: 'var(--surface)',
-      border: '1px solid var(--hairline)',
-      color: 'var(--ink)',
-    },
-    errorRetry: 'underline cursor-pointer',
-    errorBodySpacing: 'mb-3',
+      'migrate-upload-button inline-flex items-center justify-center h-11 px-6 rounded-xl text-sm font-medium',
+    errorWrap: 'migrate-upload-error flex items-center gap-2 border-b border-hairline py-2 text-sm text-ink',
+    errorRetry: 'min-h-11 shrink-0 cursor-pointer text-ink-2 underline',
   },
 }
 
@@ -115,6 +103,7 @@ export function CsvFileUploadWidget({
   const inputRef = providedRef ?? fallbackRef
   const [isDragging, setIsDragging] = useState(false)
   const v = VARIANTS[size]
+  const isBrand = size === 'md'
 
   function pickFile(file: File | undefined | null) {
     if (!file) return
@@ -132,6 +121,17 @@ export function CsvFileUploadWidget({
     onRetry?.()
   }
 
+  const retry = onRetry && (
+    <button
+      type="button"
+      onClick={handleRetry}
+      className={v.errorRetry}
+      style={isBrand ? undefined : { color: 'var(--ink-2)' }}
+    >
+      {retryText}
+    </button>
+  )
+
   return (
     <>
       <label
@@ -140,10 +140,14 @@ export function CsvFileUploadWidget({
           e.preventDefault()
           setIsDragging(true)
         }}
-        onDragLeave={() => setIsDragging(false)}
+        onDragLeave={(e) => {
+          if (isBrand && e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget)) return
+          setIsDragging(false)
+        }}
         onDrop={onDrop}
         className={v.label}
-        style={{
+        data-dragging={isBrand && isDragging ? true : undefined}
+        style={isBrand ? undefined : {
           background: isDragging ? 'var(--surface-alt)' : 'var(--surface)',
           border: `1px dashed ${isDragging ? 'var(--ink-2)' : 'var(--ink-3)'}`,
           color: 'var(--ink-2)',
@@ -167,16 +171,21 @@ export function CsvFileUploadWidget({
 
       {error && (
         <div role="alert" className={v.errorWrap} style={v.errorStyle}>
-          <p className={v.errorBodySpacing}>{error}</p>
-          {onRetry && (
-            <button
-              type="button"
-              onClick={handleRetry}
-              className={v.errorRetry}
-              style={{ color: 'var(--ink-2)' }}
-            >
-              {retryText}
-            </button>
+          {isBrand ? (
+            <>
+              <Ember />
+              {/* Stacked below sm: side by side the retry link runs off a
+                  320px screen, clipped by the page without any scrollbar. */}
+              <div className="migrate-upload-error-body min-w-0 flex-1">
+                <p className="m-0">{error}</p>
+                {retry}
+              </div>
+            </>
+          ) : (
+            <>
+              <p>{error}</p>
+              {retry}
+            </>
           )}
         </div>
       )}

@@ -20,6 +20,26 @@ const KATA = /[\p{Script=Katakana}ー]/u
 const CLAUSE_END = /[、。，,；;：:？?！!…—]/
 const MAX_ZH = 8
 
+export function hasKana(text: string): boolean {
+  return KANA.test(text)
+}
+
+/** Alternating plain text and short, unbreakable quote endings, or null when
+ *  there are no endings to protect. Keep a following particle with the quote. */
+export function splitJaQuoteEndings(text: string): string[] | null {
+  if (!hasKana(text)) return null
+
+  const parts: string[] = []
+  let end = 0
+  for (const match of text.matchAll(/「[^「」]*?([^「」\s、。]{3,4}[よね]」[をはがにと]?)/gu)) {
+    const ending = match[1]
+    const start = match.index + match[0].length - ending.length
+    parts.push(text.slice(end, start), ending)
+    end = start + ending.length
+  }
+  return parts.length ? [...parts, text.slice(end)] : null
+}
+
 type Cat = 'H' | 'K' | 'C' | 'L' | 'P'
 function cat(ch: string): Cat {
   if (HIRA.test(ch)) return 'H'
@@ -94,8 +114,8 @@ function splitZh(text: string, locale: string): string[] {
  *  locale, but ja body text keeps relying on Chromium's `auto-phrase` (which
  *  does segment ja), so any text with kana is left alone. */
 export function splitPhrases(text: string, zhOnly = false): string[] | null {
-  if (!HAN.test(text) && !KANA.test(text)) return null
-  const ja = KANA.test(text)
+  const ja = hasKana(text)
+  if (!ja && !HAN.test(text)) return null
   if (ja && zhOnly) return null
   const parts = ja ? splitJa(text) : splitZh(text, 'zh')
   return parts.length > 1 ? parts : null

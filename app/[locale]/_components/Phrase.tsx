@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import { splitPhrases, phraseTextHtml } from '@/lib/i18n/phrase'
+import { splitPhrases, phraseTextHtml, splitJaQuoteEndings } from '@/lib/i18n/phrase'
 
 /**
  * Heading text with `<wbr>` at phrase boundaries, so Safari / the iOS shell
@@ -7,11 +7,21 @@ import { splitPhrases, phraseTextHtml } from '@/lib/i18n/phrase'
  * rule (word-break: keep-all) lives in app/[locale]/layout.tsx.
  * Latin-only text, i.e. all of English, is returned untouched: no wrapper, no
  * extra HTML.
- * `body` is for body and row text (#1528 F2): zh only. Text with kana (ja) is
- * returned untouched, since Chromium's `auto-phrase` already segments ja.
+ * `body` adds phrase breaks to zh text. Japanese body text relies on
+ * Chromium's `auto-phrase` with extra protection for short quote endings.
  */
 export function Phrase({ text, body }: { text: string; body?: boolean }) {
   if (body) {
+    const parts = splitJaQuoteEndings(text)
+    if (parts) {
+      return (
+        <>
+          {parts.map((part, i) => i % 2 === 0
+            ? <Fragment key={i}>{part}</Fragment>
+            : <span key={i} className="whitespace-nowrap">{part}</span>)}
+        </>
+      )
+    }
     // One string, not one element per phrase: see phraseTextHtml for why.
     const html = phraseTextHtml(text, true)
     return html ? <span className="ph" dangerouslySetInnerHTML={{ __html: html }} /> : <>{text}</>

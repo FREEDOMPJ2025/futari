@@ -469,6 +469,11 @@ export const FEATURE_OUTING_CSS = `.fo-ctaRow {
 .fo-friends > li > .bi-ember {
   margin-top: 9px;
 }
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .fo-friends > li { view-timeline: --bi-row block; }
+  }
+}
 
 /* Walkthrough: runs only once the island has set data-live (it is in view and
  * motion is allowed). Without data-live every scene rests on its final frame. */

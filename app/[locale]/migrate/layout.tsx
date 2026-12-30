@@ -43,6 +43,40 @@ export default async function MigrateLayout({
       }}
     >
       <BrandInnerStyle />
+      <style>{`
+        .cmp-futari {
+          background-color: color-mix(in srgb, var(--accent-soft) 55%, transparent);
+        }
+        .migrate-dropzone {
+          background: radial-gradient(ellipse at center,
+            color-mix(in srgb, var(--accent-soft) 55%, var(--surface-alt)),
+            transparent 68%);
+        }
+        .migrate-upload-button {
+          background: var(--btn-primary-bg);
+          color: var(--btn-primary-text);
+          letter-spacing: var(--tracking-label);
+        }
+        @media (min-width: 640px) {
+          .migrate-upload-error-body {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+          }
+        }
+        .migrate-dropzone[data-dragging] {
+          background: radial-gradient(ellipse at center,
+            color-mix(in srgb, var(--accent) 22%, var(--accent-soft)) 0,
+            var(--accent-soft) 45%,
+            transparent 100%);
+        }
+        @supports (animation-timeline: view()) {
+          @media (prefers-reduced-motion: no-preference) {
+            .cmp-table thead tr, .migrate-upload-error { view-timeline: --bi-row block; }
+          }
+        }
+      `}</style>
       {/* Decorative faint mark — desktop only (#577), same pattern as Landing. */}
       <header className="relative z-10 flex items-center justify-between gap-3 px-6 md:px-12 pt-3 md:pt-6 pb-1">
         <BrandHome href={homeHref} label={dictionaries[locale].brand.homeLabel} />
