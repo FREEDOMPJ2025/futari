@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="16 CSS px favicon">
+    <rect width="16" height="16" rx="3" fill="#c68e75"/><path d="M6 4H10Q12 4 12 6V11Q12 13 10 13H6Q4 13 4 11V6Q4 4 6 4Z" fill="#fff0ca"/>
+    <path d="M4 11.4Q8 12.4 12 11.4" fill="none" stroke="#a46b51" stroke-width=".85"/>
+    <path d="M8 5L11 8L8 11L5 8ZM8 7L7 8L8 9L9 8Z" fill="#8a3623" fill-rule="evenodd"/>
+    <path d="M6 3h4v1H6zM6 13h4v1H6zM7.5 1h1v2h-1z" fill="#271e1b"/>
+    </svg>
