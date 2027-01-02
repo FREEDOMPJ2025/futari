@@ -49,12 +49,15 @@ export function FutariLantern({ size = 32, className, tone = 'light' }: Props) {
   )
 }
 
-/** Decorative mark that matches the document palette from the first paint. */
-export function PageFutariLantern({ size, className }: Pick<Props, 'size' | 'className'>) {
+/** Decorative mark that follows the page palette. The caller sizes its square box. */
+export function PageFutariLantern({
+  size,
+  className,
+}: Pick<Props, 'size'> & { className: string }) {
   return (
-    <span aria-hidden="true" className={`page-lantern grid place-items-center ${className ?? ''}`}>
-      <FutariLantern size={size} tone="light" className="page-lantern-light max-h-full max-w-full" />
-      <FutariLantern size={size} tone="dark" className="page-lantern-dark max-h-full max-w-full" />
+    <span aria-hidden="true" className={`page-lantern grid grid-cols-1 grid-rows-1 place-items-center ${className}`}>
+      <FutariLantern size={size} tone="light" className="page-lantern-light size-full" />
+      <FutariLantern size={size} tone="dark" className="page-lantern-dark size-full" />
     </span>
   )
 }

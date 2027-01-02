@@ -69,7 +69,7 @@ export function WaitingCurtain({ label, trigger }: { label: string; trigger?: HT
           <div className="relative grid size-24 place-items-center [@media(max-height:480px)]:size-18">
             <div className="waiting-lantern-glow absolute inset-0 rounded-full" />
             <div className="washi-grain absolute inset-0 rounded-full [mask-image:radial-gradient(circle,black,transparent_70%)]" />
-            <PageFutariLantern size={96} className="relative size-full" />
+            <PageFutariLantern size={96} className="relative size-24 [@media(max-height:480px)]:size-18" />
           </div>
           <div className="space-y-3">
             <p className="font-serif font-medium text-ink text-page leading-none tracking-[-1px]">Futari</p>

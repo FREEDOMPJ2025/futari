@@ -12,9 +12,14 @@ export default function Loading() {
   return (
     <RouteLoading>
       <div className="flex items-center justify-between gap-3 px-5 pt-[max(var(--safe-top),24px)] pb-2">
-        <div className="size-8 rounded-full bg-surface-alt" />
-        <div className="grid size-9 place-items-center">
-          <PageFutariLantern size={24} />
+        <div className="flex min-w-0 flex-1 items-center gap-[10px]">
+          {/* BrandHeader's 36px mark is 54px tall at its intrinsic aspect ratio. */}
+          <div className="grid h-[54px] w-9 shrink-0 place-items-center">
+            <PageFutariLantern size={24} className="size-6" />
+          </div>
+          <div data-loading-title className="grid h-lh items-center text-title">
+            <span className="h-5 w-24 rounded bg-surface-alt" />
+          </div>
         </div>
         <div className="size-8 rounded-full bg-surface-alt" />
       </div>

@@ -64,7 +64,7 @@ function LedgerIllustration({ index, copy }: { index: number; copy: OnboardingCo
           <div className={GRAIN} />
           <div className="relative flex items-start justify-between gap-2">
             <div className="min-w-0 bg-surface font-mono text-xs text-ink-2 wrap-anywhere">{copy.paydayMark}</div>
-            <PageFutariLantern size={48} className="shrink-0" />
+            <PageFutariLantern size={48} className="size-12 shrink-0" />
           </div>
           <div className="relative mr-6 w-px flex-1 self-end bg-[var(--washi-seal)]" />
           <div className={`${RULE} relative flex items-center gap-2 pb-2 pt-3`}>
