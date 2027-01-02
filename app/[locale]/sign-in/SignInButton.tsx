@@ -409,15 +409,15 @@ export function SignInButton({
   label: string
   /** True while EITHER provider has an attempt in flight — both buttons lock together. */
   pending: boolean
-  onStart: () => void
+  onStart: (button: HTMLButtonElement) => void
   /** Called once per attempt that ends without navigating; see {@link SignInAbortReason}. */
   onAbort: (reason?: SignInAbortReason) => void
 }) {
-  const handleSignIn = async () => {
+  const handleSignIn = async (event: React.MouseEvent<HTMLButtonElement>) => {
     // The curtain already blocks pointer input; this covers the keyboard path
     // (Enter on a focused button) and any race before React repaints.
     if (pending) return
-    onStart()
+    onStart(event.currentTarget)
 
     const search = new URLSearchParams(window.location.search)
     const next = search.get('next') ?? '/dashboard'
@@ -496,6 +496,7 @@ export function SignInButton({
       onClick={handleSignIn}
       disabled={pending}
       aria-busy={pending}
+      data-waiting-resume={provider === 'google' ? '' : undefined}
       // Height and radius follow DESIGN.md's button spec (#1161): `rounded-bubble`
       // (14px) and `h-control-lg` (52px, the hero-CTA control height). `oik-btn`
       // brings the shared ember focus-visible ring and nothing else.

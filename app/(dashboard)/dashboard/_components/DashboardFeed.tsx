@@ -1,6 +1,8 @@
 'use client'
 
 import { use, useCallback, useMemo, type ReactNode } from 'react'
+import { FeedLoadingMonth, FeedLoadingRows } from '../../_components/FeedLoadingRows'
+import { LoadingStatus } from '../../_components/LoadingStatus'
 import { TransactionFeed } from '@/app/(dashboard)/_components/TransactionFeed'
 import { EmptyState } from './EmptyState'
 import { IncomeEmptyState } from './IncomeEmptyState'
@@ -36,11 +38,7 @@ export function DashboardFeed({
 }: DashboardFeedProps) {
   const { recent, recentIncomeFeed } = use(feedDataPromise)
   const t = useTranslations()
-  const title = (
-    <span className="text-xs font-medium tracking-[0.5px]" style={{ color: 'var(--ink-2)' }}>
-      {t.feed.header}
-    </span>
-  )
+  const title = <FeedTitle label={t.feed.header} />
 
   const incomeRenderRow = useCallback(
     (tx: PagedTxnRow) => renderIncomeFeedRow(tx, onItemClick),
@@ -81,33 +79,26 @@ export function DashboardFeed({
   )
 }
 
-export function DashboardFeedSkeleton() {
+function FeedTitle({ label }: { label: string }) {
+  return <span className="text-xs font-medium tracking-[0.5px] text-ink-2">{label}</span>
+}
+
+export function DashboardFeedSkeleton({ hasFilter = false }: { hasFilter?: boolean }) {
   const t = useTranslations()
   return (
     <>
       <div className="px-6 pt-2 pb-1">
-        <span className="text-xs font-medium tracking-[0.5px]" style={{ color: 'var(--ink-2)' }}>
-          {t.feed.header}
-        </span>
+        <div className={`flex justify-between ${hasFilter ? 'items-center' : 'items-end'}`}>
+          <FeedTitle label={t.feed.header} />
+          {hasFilter && <div aria-hidden="true" className="h-8 w-20 rounded-full border border-hairline bg-surface" />}
+        </div>
       </div>
-      <div className="px-6 pt-2 pb-1">
-        <div className="h-4 w-24 rounded animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-      </div>
-      <div
-        className="mx-4 rounded-tile overflow-hidden"
-        style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}
-      >
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div
-            key={i}
-            className="h-[68px] animate-pulse"
-            style={{
-              background: 'var(--surface)',
-              opacity: 0.6,
-              borderTop: i === 0 ? 'none' : '1px solid var(--hairline)',
-            }}
-          />
-        ))}
+      <LoadingStatus />
+      <div aria-busy="true">
+        <div aria-hidden="true">
+          <FeedLoadingMonth dense />
+          <FeedLoadingRows />
+        </div>
       </div>
     </>
   )

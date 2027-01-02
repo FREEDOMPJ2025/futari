@@ -1,51 +1,84 @@
 'use client'
 
-/**
- * Opaque, not translucent: this is "the app is taking you somewhere", not a
- * modal over a page you are still in. It also has no dismiss affordance by
- * design — every path that will not navigate calls onAbort(), so the only way
- * this stays up is if a redirect really is in flight.
- *
- * Shared by the OAuth attempt (SignInActions) and the stored-session check
- * that runs before any button is shown (useSignedInRedirect, #1318).
- */
-export function WaitingCurtain({ label }: { label: string }) {
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { PageFutariLantern } from '@/components/FutariLantern'
+
+export function WaitingCurtain({ label, trigger }: { label: string; trigger?: HTMLElement | null }) {
+  const curtain = useRef<HTMLDivElement>(null)
+  const [announcement, setAnnouncement] = useState('')
+
+  // Give assistive technology a rendered frame to register the empty region.
+  // The visible message is present throughout, including while the SVG loads.
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => setAnnouncement(label))
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [label])
+
+  useLayoutEffect(() => {
+    const overlay = curtain.current
+    if (!overlay) return
+
+    const previous = trigger ?? document.activeElement
+    const covered = new Set<Element>()
+    const observer = new MutationObserver(cover)
+    const branches: { parent: HTMLElement; current: HTMLElement }[] = []
+
+    // Cover siblings up to the body. This includes footer links and any
+    // portal controls while leaving the curtain's own live region exposed.
+    for (let current: HTMLElement = overlay; current.parentElement && current !== document.body; current = current.parentElement) {
+      const parent = current.parentElement
+      branches.push({ parent, current })
+      observer.observe(parent, { childList: true })
+    }
+
+    function cover() {
+      for (const { parent, current } of branches) {
+        for (const sibling of parent.children) {
+          if (sibling === current || sibling.hasAttribute('inert')) continue
+          sibling.setAttribute('inert', '')
+          covered.add(sibling)
+        }
+      }
+    }
+
+    cover()
+    return () => {
+      observer.disconnect()
+      for (const sibling of covered) sibling.removeAttribute('inert')
+      // React may still be re-enabling the OAuth buttons during this cleanup.
+      queueMicrotask(() => {
+        if (overlay.isConnected) return
+        const resume = previous instanceof HTMLElement && previous !== document.body && previous.isConnected
+          ? previous
+          : document.querySelector<HTMLElement>('main [data-waiting-resume], main .landing-a3-sign-in')
+        if (!resume?.closest('[inert]')) resume?.focus()
+      })
+    }
+  }, [trigger])
+
   return (
     <div
-      role="status"
-      aria-live="polite"
-      className="fixed inset-0 z-modal flex flex-col items-center justify-center gap-3 px-6"
-      // Committed ground, same as the sign-in page root (#1161). The curtain
-      // speaks in the brand voice — the Fraunces wordmark — so under DESIGN.md
-      // §2 The Two-Grounds Rule it belongs on --bg-committed. It used to be
-      // --bg, which read as "an app screen wearing the serif". Inline because
-      // --bg-committed has no --color-* utility twin (see page.tsx).
-      style={{ background: 'var(--bg-committed)' }}
+      ref={curtain}
+      tabIndex={-1}
+      className="fixed inset-0 z-modal flex flex-col items-center overflow-y-auto bg-[var(--bg-committed)] px-[max(1.5rem,env(safe-area-inset-left),env(safe-area-inset-right))] py-[max(1.5rem,env(safe-area-inset-top),env(safe-area-inset-bottom))] text-center"
     >
-      <p className="font-serif font-medium text-ink text-page leading-none tracking-[-1px] m-0">
-        Futari
-      </p>
-      <p className="text-sm text-ink-2 tracking-[3px] m-0">
-        ふたり
-      </p>
-
-      {/* Three lamps breathing in sequence. `motion-safe:` keeps the only other
-        * infinite animation in the app off a vestibular-sensitive reader's
-        * screen; the dots then simply rest visible, the same resting-state
-        * treatment globals.css gives .animate-blink under reduced motion. */}
-      <span className="mt-6 flex items-center gap-2" aria-hidden="true">
-        {[0, 200, 400].map((delay) => (
-          <span
-            key={delay}
-            className="w-2 h-2 rounded-full bg-accent motion-safe:animate-pulse"
-            style={{ animationDelay: `${delay}ms` }}
-          />
-        ))}
-      </span>
-
-      <p className="mt-2 text-base text-ink-2 m-0">
-        {label}
-      </p>
+      <div className="my-auto flex w-full max-w-md shrink-0 flex-col items-center gap-3">
+        <div aria-hidden="true" className="flex flex-col items-center gap-4">
+          <div className="relative grid size-24 place-items-center [@media(max-height:480px)]:size-18">
+            <div className="waiting-lantern-glow absolute inset-0 rounded-full" />
+            <div className="washi-grain absolute inset-0 rounded-full [mask-image:radial-gradient(circle,black,transparent_70%)]" />
+            <PageFutariLantern size={96} className="relative size-full" />
+          </div>
+          <div className="space-y-3">
+            <p className="font-serif font-medium text-ink text-page leading-none tracking-[-1px]">Futari</p>
+            <p lang="ja" className="text-sm text-ink-2 tracking-[3px]">ふたり</p>
+          </div>
+        </div>
+        <p aria-hidden="true" className="w-full text-base text-ink-2 wrap-anywhere">{label}</p>
+        <p role="status" className="sr-only">{announcement}</p>
+      </div>
     </div>
   )
 }

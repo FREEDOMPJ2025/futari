@@ -12,13 +12,10 @@
  * Two files: `futari-lantern-nav.svg` (viewBox trimmed to the body, for small
  * sizes) and `futari-lantern.svg` (full canvas, for large display use).
  *
- * Tone: the app on `main` has no dark theme, so the default is the explicit
+ * Tone: the default is the explicit
  * `light` fragment (`#futari-a3-lantern-cord-light` etc.). Without it the file
- * follows the OS colour scheme, and a dark-mode phone would get the dark-tone
- * cord on a light page. Failure mode of the inverse: once a dark theme ships
- * (#1993), the default stays `light` and nothing errors — dark pages just carry
- * the light-tone mark. Pass `tone="dark"` there, or drop the fragment to follow
- * the OS.
+ * follows the OS colour scheme. PageFutariLantern matches the page theme,
+ * including an explicit preference that differs from the OS.
  *
  * The old outline lantern (`components/FutariMark.tsx` + `lib/lanternMark.ts`)
  * stays because the web offline page (`offline-basic.html`) is still generated
@@ -49,5 +46,15 @@ export function FutariLantern({ size = 32, className, tone = 'light' }: Props) {
       aria-hidden="true"
       className={className ? `object-contain ${className}` : 'object-contain'}
     />
+  )
+}
+
+/** Decorative mark that matches the document palette from the first paint. */
+export function PageFutariLantern({ size, className }: Pick<Props, 'size' | 'className'>) {
+  return (
+    <span aria-hidden="true" className={`page-lantern grid place-items-center ${className ?? ''}`}>
+      <FutariLantern size={size} tone="light" className="page-lantern-light max-h-full max-w-full" />
+      <FutariLantern size={size} tone="dark" className="page-lantern-dark max-h-full max-w-full" />
+    </span>
   )
 }
