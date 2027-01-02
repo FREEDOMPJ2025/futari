@@ -62,6 +62,10 @@ describe('web offline page — self-contained and quiet (#1674)', () => {
     expect(html).not.toContain(PROD_SERVER_URL)
   })
 
+  it('uses the A3 lantern artwork', () => {
+    expect(html).toContain('<svg class="lamp" viewBox="0 0 120 144" aria-hidden="true">')
+  })
+
   it('has all four locales, from nativeOfflinePage', () => {
     for (const [locale, t] of [['zh-TW', zhTW], ['zh-CN', zhCN], ['en', en], ['ja', ja]] as const) {
       expect(html).toContain(`data-l="${locale}">${t.nativeOfflinePage.title}<`)

@@ -57,13 +57,7 @@ import { zhTW } from '../lib/i18n/locales/zh-TW.ts'
 import { zhCN } from '../lib/i18n/locales/zh-CN.ts'
 import { en } from '../lib/i18n/locales/en.ts'
 import { ja } from '../lib/i18n/locales/ja.ts'
-import {
-  LANTERN_A3_ART,
-  LANTERN_A3_VIEWBOX,
-  LANTERN_GROUP_TRANSFORM,
-  LANTERN_PARTS,
-  LANTERN_VIEWBOX,
-} from '../lib/lanternMark.ts'
+import { LANTERN_A3_ART, LANTERN_A3_VIEWBOX } from '../lib/lanternMark.ts'
 import { PAGE_LOGIC_SOURCE } from './native-offline-logic.ts'
 
 /** 必須與 `capacitor.config.ts` 的 `server.errorPath` 一致（測試會比對）。 */
@@ -215,8 +209,7 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
     --ink-2: #635246;
     --btn-primary-bg: #b74326;
     --on-fill: #fffada;
-    --lamp-ink: ${LANTERN_COLORS.ink};
-    --lamp-accent: ${LANTERN_COLORS.accent};
+    --lamp-cord: transparent;
   }
   @media (prefers-color-scheme: dark) {
     :root {
@@ -225,8 +218,7 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
       --ink-2: #c3b1a0;
       --btn-primary-bg: #b8775c;
       --on-fill: #1b0f07;
-      --lamp-ink: #f7e9e6;
-      --lamp-accent: #fdb18d;
+      --lamp-cord: #ad7858;
     }
   }` : `
   /* 色票取自 app/globals.css（--bg / --ink / --ink-2 / --btn-primary-* 的 ink 填
@@ -234,8 +226,8 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
      一起改。字體同理：Fraunces / Noto Sans TC 是網路字體，離線時拿不到，所以只用
      系統字。 */
   :root {
-    --bg: ${web ? '#FBEDE0' : '#efe4db'};
-    --ink: ${LANTERN_COLORS.ink};
+    --bg: #efe4db;
+    --ink: #3A2419;
     --ink-2: #7A5848;
     --on-fill: #FFFFFF;
   }`}
@@ -267,12 +259,8 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
     margin: 0 auto 20px;
     width: 56px;
     height: 56px;
-  }${
-    web
-      ? ''
-      : `
-  .lamp { width: 100px; height: 120px; }`
   }
+  .lamp { width: 100px; height: 120px; }
   h1 {
     margin: 0 0 12px;
     font-size: 22px;
@@ -327,8 +315,10 @@ export function renderOfflinePage(serverUrl: string, options: RenderOptions = {}
 </head>
 <body>
   <main>
-    <!-- 品牌提燈（#1423）。形狀資料與 FutariMark 共用 lib/lanternMark.ts；純 inline SVG：離線頁拿不到任何外部資源，連 favicon 都不行。 -->
-    ${web ? lanternSvg() : lanternA3Svg()}
+    ${web
+      ? '<!-- A3 紙提燈由 lib/lanternMark.ts 提供，離線時不需載入外部 SVG。 -->'
+      : '<!-- 品牌提燈（#1423）。形狀資料與 FutariMark 共用 lib/lanternMark.ts；純 inline SVG：離線頁拿不到任何外部資源，連 favicon 都不行。 -->'}
+    ${lanternA3Svg(web)}
     ${localizedBlock('h1', 'title', '    ')}
     ${localizedBlock('p', 'body', '    ')}
     <div class="st" data-s="checking" role="status">
@@ -521,32 +511,12 @@ ${PAGE_LOGIC_SOURCE}
 })();`
 }
 
-// 原版燈籠的淺色及獨立 SVG 的 fallback。
-const LANTERN_COLORS = { ink: '#3A2419', accent: '#E08856' } as const
-
-function kebab(name: string): string {
-  return name.replace(/[A-Z]/g, (c) => `-${c.toLowerCase()}`)
-}
-
-function lanternA3Svg(): string {
+function lanternA3Svg(web: boolean): string {
+  const cordOutline = web
+    ? '<path d="M60 5V20" fill="none" style="stroke:var(--lamp-cord)" stroke-width="2.9" stroke-linecap="round"/>\n'
+    : ''
   return `<svg class="lamp" viewBox="${LANTERN_A3_VIEWBOX}" aria-hidden="true">
-${LANTERN_A3_ART}
-    </svg>`
-}
-
-/** web 版離線頁的線稿提燈；殼內版用 lanternA3Svg（#2006）。 */
-function lanternSvg(): string {
-  const parts = LANTERN_PARTS.map((p) => {
-    const attrs = Object.entries(p.attrs).map(([k, v]) => `${kebab(k)}="${v}"`)
-    const fill = p.fill === 'none' ? 'none' : `var(--lamp-${p.fill},${LANTERN_COLORS[p.fill]})`
-    const stroke = p.stroke ? `;stroke:var(--lamp-${p.stroke},${LANTERN_COLORS[p.stroke]})` : ''
-    attrs.push(`style="fill:${fill}${stroke}"`)
-    return `<${p.tag} ${attrs.join(' ')}/>`
-  })
-  return `<svg class="lamp" viewBox="${LANTERN_VIEWBOX}" fill="none" aria-hidden="true">
-      <g transform="${LANTERN_GROUP_TRANSFORM}">
-        ${parts.join('\n        ')}
-      </g>
+${cordOutline}${LANTERN_A3_ART}
     </svg>`
 }
 

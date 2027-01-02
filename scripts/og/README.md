@@ -34,10 +34,10 @@ Outputs:
 
 ## How it works
 
-- `template.html` is a single self-contained renderer driven by URL query
-  params (`?w=1200&h=630&s=1&layout=wide`). It loads Fraunces + Noto Sans TC
-  from Google Fonts and sets `window.__OG_READY__ = true` after
-  `document.fonts.ready` resolves.
+- `template.html` is driven by URL query params
+  (`?w=1200&h=630&s=1&layout=wide`). It uses locale-specific system fonts and
+  local SVGs from `public/brand/`. It sets `window.__OG_READY__ = true` once
+  the fonts, foreground artwork, and washi background tile are ready.
 - `render.mjs` opens each target in a fresh Puppeteer page, sets the
   viewport to the exact target size (with `deviceScaleFactor` for retina),
   waits for `__OG_READY__`, then screenshots a `clip` rect of exactly W×H
