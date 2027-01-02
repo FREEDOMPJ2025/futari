@@ -3,104 +3,120 @@
 <head>
   <meta charset="utf-8" />
   <title>Futari · OG render</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;600;700&display=swap" />
   <style>
-    /* All sizes scale via --s (CSS scale factor). The render script sets
-     * --w / --h / --s and chooses layout via the body class. */
+    /* The render script sets --w / --h / --s and chooses the body layout. */
     html, body { margin: 0; padding: 0; }
     body {
+      --s: 1;
+      --ink: #33221b;
+      --accent: #8b3e28;
+      --secondary: #674d3f;
+      --rule: #d2ad93;
+      --headline-font: "Songti TC", "Noto Serif CJK TC", "PMingLiU", serif;
+      --body-font: "PingFang TC";
+      --headline-size: 140px;
       width: var(--w, 1200px);
       height: var(--h, 630px);
-      background: #FBEDE0;
-      color: #3A2419;
-      font-family: 'Noto Sans TC', -apple-system, system-ui, sans-serif;
+      background: #f7eee2 var(--grain) left top / calc(56px * var(--s)) calc(56px * var(--s)) repeat;
+      color: var(--ink);
+      font-family: system-ui, var(--body-font), sans-serif;
       position: relative;
       overflow: hidden;
       box-sizing: border-box;
     }
     body[data-lang="zh-CN"] {
-      font-family: 'Noto Sans SC', -apple-system, system-ui, sans-serif;
+      --headline-font: "Songti SC", "Noto Serif CJK SC", "SimSun", serif;
+      --body-font: "PingFang SC";
     }
-    *::-webkit-scrollbar { display: none; }
-    .fr { font-family: 'Fraunces', Georgia, serif; }
+    body[data-lang="ja"] {
+      --headline-font: "Hiragino Mincho ProN", "Yu Mincho", serif;
+      --body-font: "Hiragino Sans";
+      --headline-size: 76px;
+    }
+    body[data-lang="en"] {
+      --headline-font: "Iowan Old Style", Georgia, serif;
+      --headline-size: 88px;
+    }
 
-    /* —— Wide layout (1200×630, 1200×600 LINE) —— */
+    .headline {
+      margin: 0;
+      font: 700 calc(var(--headline-size) * var(--s))/1.1 var(--headline-font);
+      letter-spacing: .025em;
+      white-space: nowrap;
+    }
+    .accent { color: var(--accent); }
+    .sub {
+      display: flex;
+      align-items: center;
+      gap: calc(18px * var(--s));
+      color: var(--secondary);
+      font-size: calc(22px * var(--s));
+      letter-spacing: calc(1px * var(--s));
+    }
+    .sub-line {
+      width: calc(60px * var(--s));
+      height: calc(2px * var(--s));
+      background: var(--accent);
+    }
+    .lantern-field {
+      position: relative;
+      display: grid;
+      place-items: center;
+    }
+    .lantern-field::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle closest-side, #dda65b, #ecd2bd 62%, transparent);
+      opacity: .76;
+    }
+    .lantern {
+      position: relative;
+      display: block;
+      width: var(--lantern-width);
+      height: auto;
+      filter: drop-shadow(0 calc(12px * var(--s)) calc(17px * var(--s)) #2d110e50);
+    }
+
+    /* Wide layout (1200×630, 1200×600 LINE) */
     body.wide {
-      padding: calc(70px * var(--s)) calc(80px * var(--s));
+      --lantern-width: calc(320px * var(--s));
+      padding: calc(50px * var(--s)) calc(80px * var(--s));
       display: flex;
       flex-direction: column;
       justify-content: space-between;
     }
-    body.wide .topbar {
-      display: flex; align-items: center; justify-content: space-between;
+    .topbar, .ftr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      color: var(--secondary);
     }
-    body.wide .brand-row {
-      display: flex; align-items: center; gap: calc(14px * var(--s));
+    .topbar {
+      border-bottom: calc(1px * var(--s)) solid var(--rule);
+      padding-bottom: calc(10px * var(--s));
     }
-    body.wide .brand-name {
-      font-family: 'Fraunces', serif;
-      font-size: calc(32px * var(--s));
-      font-weight: 500;
-      letter-spacing: calc(-0.5px * var(--s));
-    }
-    body.wide .kana {
+    .brand-row { display: flex; align-items: center; gap: calc(14px * var(--s)); }
+    .wordmark { display: block; width: calc(150px * var(--s)); height: auto; }
+    .kana {
       font-size: calc(13px * var(--s));
       letter-spacing: calc(6px * var(--s));
-      color: #7A5848;
-      margin-left: calc(12px * var(--s));
     }
-    body.wide .url {
-      font-family: 'Fraunces', serif; font-style: italic;
+    .wide .url {
       font-size: calc(16px * var(--s));
-      color: #B89C8B;
       letter-spacing: calc(1px * var(--s));
     }
-    body.wide .mid {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
+    .wide .mid {
+      display: grid;
+      grid-template-columns: calc(620px * var(--s)) calc(396px * var(--s));
+      gap: calc(24px * var(--s));
+      align-items: center;
     }
-    body.wide .headline {
-      font-family: 'Fraunces', 'Noto Sans JP', 'Noto Sans TC', serif;
-      font-size: calc(180px * var(--s));
-      font-weight: 500;
-      line-height: 0.95;
-      letter-spacing: calc(-6px * var(--s));
-      margin: 0;
-    }
-    body.wide[data-lang="ja"] .headline {
-      font-size: calc(130px * var(--s));
-      letter-spacing: calc(-2px * var(--s));
-      line-height: 1.0;
-    }
-    body.wide[data-lang="zh-CN"] .headline {
-      font-family: 'Fraunces', 'Noto Sans SC', serif;
-    }
-    body.wide .headline .accent { color: #E08856; font-style: italic; }
-    body.wide .sub {
-      display: flex; align-items: center;
-      gap: calc(18px * var(--s));
-    }
-    body.wide .sub-line {
-      width: calc(60px * var(--s));
-      height: calc(2px * var(--s));
-      background: #E08856;
-    }
-    body.wide .sub-text {
-      font-family: 'Fraunces', serif;
-      font-size: calc(22px * var(--s));
-      color: #7A5848;
-      letter-spacing: calc(1px * var(--s));
-    }
-    body.wide[data-lang="zh-CN"] .sub-text {
-      font-family: 'Fraunces', 'Noto Sans SC', serif;
-    }
+    .wide .lantern-field { height: calc(396px * var(--s)); }
 
-    /* —— Square layout (1200×1200) —— */
+    /* Square layout (1200×1200) */
     body.square {
+      --lantern-width: calc(280px * var(--s));
       padding: calc(80px * var(--s));
       display: flex;
       flex-direction: column;
@@ -108,73 +124,39 @@
       justify-content: center;
       text-align: center;
     }
-    body.square .mark-big { margin-bottom: calc(40px * var(--s)); }
-    body.square .kana-top {
-      font-family: 'Fraunces', serif;
+    .square .lantern-field {
+      width: calc(380px * var(--s));
+      height: calc(360px * var(--s));
+      margin-bottom: calc(12px * var(--s));
+    }
+    .kana-top {
+      color: var(--secondary);
       font-size: calc(16px * var(--s));
       letter-spacing: calc(8px * var(--s));
-      color: #B89C8B;
       margin: 0 0 calc(28px * var(--s));
     }
-    body.square .headline {
-      font-family: 'Fraunces', serif;
-      font-size: calc(180px * var(--s));
-      font-weight: 500;
-      line-height: 1;
-      letter-spacing: calc(-6px * var(--s));
-      margin: 0;
-    }
-    body.square .headline .accent { color: #E08856; font-style: italic; }
-    body.square .sub {
-      display: flex; align-items: center;
-      gap: calc(18px * var(--s));
-      margin-top: calc(48px * var(--s));
-    }
-    body.square .sub-line {
-      width: calc(60px * var(--s));
-      height: calc(2px * var(--s));
-      background: #E08856;
-    }
-    body.square .sub-text {
-      font-family: 'Fraunces', serif;
-      font-size: calc(22px * var(--s));
-      color: #7A5848;
-      letter-spacing: calc(1px * var(--s));
-    }
-    body.square .ftr {
+    .square .headline { font-size: calc(var(--headline-size) * var(--s) * 1.15); }
+    .square .sub { margin-top: calc(48px * var(--s)); }
+    .ftr {
       position: absolute;
       left: calc(80px * var(--s));
       right: calc(80px * var(--s));
       bottom: calc(60px * var(--s));
-      display: flex; align-items: center; justify-content: space-between;
-      color: #B89C8B;
+      border-top: calc(1px * var(--s)) solid var(--rule);
+      padding-top: calc(16px * var(--s));
     }
-    body.square .ftr .name {
-      font-family: 'Fraunces', serif; font-style: italic; color: #7A5848;
-      font-size: calc(18px * var(--s)); letter-spacing: calc(0.5px * var(--s));
+    .ftr .name {
+      font-size: calc(18px * var(--s));
+      letter-spacing: calc(.5px * var(--s));
     }
-    body.square .ftr .url {
-      font-size: calc(13px * var(--s)); letter-spacing: calc(2.5px * var(--s));
+    .ftr .url {
+      font-size: calc(13px * var(--s));
+      letter-spacing: calc(2.5px * var(--s));
     }
-
-    /* mark wrappers — sized via inline style for the SVG width/height */
-    .mark { display: inline-flex; }
   </style>
 </head>
 <body>
   <script>
-    function markSvg(size) {
-      return `<svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <g transform="translate(16 16.4)">
-          <path d="M -3.5 -8.4 A 3.5 3.5 0 0 1 3.5 -8.4" fill="none" stroke="#3A2419" stroke-width="2.2" stroke-linecap="round"/>
-          <rect x="-5.676" y="-8.5" width="11.352" height="2.75" rx="1.21" fill="#3A2419"/>
-          <path d="M -6.6 -6.4 L 6.6 -6.4 L 5.7 6.4 L -5.7 6.4 Z" fill="none" stroke="#3A2419" stroke-width="2.2" stroke-linejoin="round"/>
-          <rect x="-7.128" y="6.07" width="14.256" height="2.97" rx="1.21" fill="#3A2419"/>
-          <path d="M 0 -4.62 C 1.995 -2.415, 2.625 -0.63, 2.625 0.945 C 2.625 2.94, 1.418 4.2, 0 4.2 C -1.418 4.2, -2.625 2.94, -2.625 0.945 C -2.625 -0.63, -1.995 -2.415, 0 -4.62 Z" fill="#E08856"/>
-        </g>
-      </svg>`;
-    }
-
     const params = new URLSearchParams(location.search);
     const w = parseInt(params.get('w') || '1200', 10);
     const h = parseInt(params.get('h') || '630', 10);
@@ -182,16 +164,11 @@
     const layout = params.get('layout') || 'wide';
     const lang = params.get('lang') || 'zh';
 
-    // Only the zh-CN target gets its own <html lang>, so Simplified text
-    // picks SC glyph shapes via :lang()-aware font matching. zh / en / ja
-    // keep the file's baked-in lang="zh-TW" exactly as at 62ff11c — setting
-    // lang="ja" for the ja target changed which system font its .sub-text
-    // fallback resolved to (Songti TC → Hiragino Mincho ProN), a real
-    // regression caught by @1400's verifier, not just render noise.
-    if (lang === 'zh-CN') {
-      document.documentElement.lang = 'zh-CN';
-    }
+    document.documentElement.lang = lang === 'zh' ? 'zh-TW' : lang;
 
+    const grain = new Image();
+    grain.src = '../../public/brand/futari-hero-grain.svg#futari-a3-grain-ink-light';
+    document.body.style.setProperty('--grain', `url("${grain.getAttribute('src')}")`);
     document.body.style.setProperty('--w', w + 'px');
     document.body.style.setProperty('--h', h + 'px');
     document.body.style.setProperty('--s', String(scale));
@@ -210,8 +187,8 @@
         sub: "A couple's ledger · 双人记账 App",
       },
       en: {
-        headline: 'Two people,<br /><span class="accent fr">one ledger.</span>',
-        headlineSquare: 'Two people,<br /><span class="accent fr">one ledger.</span>',
+        headline: 'Two people,<br /><span class="accent">one ledger.</span>',
+        headlineSquare: 'Two people,<br /><span class="accent">one ledger.</span>',
         sub: "A couple's ledger · Shared budgeting app",
       },
       ja: {
@@ -222,19 +199,26 @@
     };
 
     const t = copy[lang] || copy.zh;
+    const lantern = `
+      <div class="lantern-field">
+        <img class="lantern" src="../../public/brand/futari-lantern.svg#futari-a3-lantern-cord-light"
+          width="120" height="144" alt="" />
+      </div>
+    `;
 
     if (layout === 'wide') {
       document.body.innerHTML = `
         <div class="topbar">
           <div class="brand-row">
-            <span class="mark">${markSvg(Math.round(48 * scale))}</span>
-            <span class="brand-name">Futari</span>
+            <img class="wordmark" src="../../public/brand/futari-wordmark.svg#futari-a3-wordmark-ink-light"
+              width="295" height="96" alt="Futari" />
             <span class="kana">ふ た り</span>
           </div>
           <span class="url">futari.southern-light.dev</span>
         </div>
         <div class="mid">
           <h1 class="headline">${t.headline}</h1>
+          ${lantern}
         </div>
         <div class="sub">
           <span class="sub-line"></span>
@@ -243,7 +227,7 @@
       `;
     } else if (layout === 'square') {
       document.body.innerHTML = `
-        <div class="mark-big"><span class="mark">${markSvg(Math.round(108 * scale))}</span></div>
+        ${lantern}
         <p class="kana-top">ふ　た　り</p>
         <h1 class="headline">${t.headlineSquare}</h1>
         <div class="sub">
@@ -257,10 +241,10 @@
       `;
     }
 
-    // Signal readiness once webfonts are loaded — render.mjs waits on this.
-    document.fonts.ready.then(() => {
-      window.__OG_READY__ = true;
-    });
+    // Decode the CSS tile as well as the images in the layout before capture.
+    Promise.all([grain, ...document.images].map((img) => img.decode()))
+      .then(() => document.fonts.ready)
+      .then(() => { window.__OG_READY__ = true; });
   </script>
 </body>
 </html>

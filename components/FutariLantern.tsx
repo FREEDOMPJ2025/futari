@@ -20,9 +20,8 @@
  * the light-tone mark. Pass `tone="dark"` there, or drop the fragment to follow
  * the OS.
  *
- * The old outline lantern (`components/FutariMark.tsx` + `lib/lanternMark.ts`)
- * stays because the web offline page (`offline-basic.html`) is still generated
- * from the path data; the native-shell page moved to A3 in #2006.
+ * The web and native offline pages embed the A3 artwork from
+ * `lib/lanternMark.ts` so it is available without an external SVG request.
  */
 interface Props {
   /** Height of the square box the lantern is contained in, in CSS px. */

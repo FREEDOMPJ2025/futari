@@ -428,7 +428,7 @@ This is 陪伴 made literal: the other person is not here, but they just moved. 
 
 ### The Brand Mark
 
-The mark is a lantern (提燈), drawn once in `components/FutariMark.tsx`. Everything renders from there: `public/favicon.svg`, `app/favicon.ico`, the two `scripts/og/*.html` templates, and every `<FutariMark>` callsite. The two `FutariMark.tsx` files that used to hold their own copies (`app/[locale]/_landing/`, `app/(dashboard)/_components/`) are now re-exports; the landing one still owns the six inline feature glyphs, which are unrelated.
+The brand mark is the A3 lantern (提燈) in `public/brand/*.svg`. In-app `<FutariMark>` callsites reach `components/FutariLantern.tsx` through the landing and dashboard re-exports. The landing wrapper also owns six feature glyphs. The OG template loads the A3 brand assets directly, and `scripts/og/store-graphic.html` still uses the old line art.
 
 **Why a lantern.** The store and app icons have been the lantern since 2026-06-08 (`b9b3da0`), but the web mark stayed on the earlier flat two-tone heart, so the same product showed two unrelated logos depending on where you met it — App Store versus browser tab. Unified 2026-09-16.
 
