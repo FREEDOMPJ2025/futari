@@ -760,3 +760,64 @@ body {
     animation: none;
   }
 }
+
+/* The artwork fragments follow the same preference order as the page palette. */
+.page-lantern-dark {
+  display: none;
+}
+
+:root[data-theme="dark"] .page-lantern-light {
+  display: none;
+}
+
+:root[data-theme="dark"] .page-lantern-dark {
+  display: block;
+}
+
+.washi-grain {
+  background: url('/brand/futari-hero-grain.svg#futari-a3-grain-ink-light') left top / 56px 56px repeat;
+}
+
+:root[data-theme="dark"] .washi-grain {
+  background-image: url('/brand/futari-hero-grain.svg#futari-a3-grain-ink-dark');
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) .page-lantern-light {
+    display: none;
+  }
+
+  :root:not([data-theme]) .page-lantern-dark {
+    display: block;
+  }
+
+  :root:not([data-theme]) .washi-grain {
+    background-image: url('/brand/futari-hero-grain.svg#futari-a3-grain-ink-dark');
+  }
+}
+
+.waiting-lantern-glow {
+  background: radial-gradient(circle, var(--washi-glow), transparent 70%);
+  opacity: 0.2;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .waiting-lantern-glow {
+    animation: waiting-lantern-glow 4s ease-in-out 1;
+  }
+
+  @keyframes waiting-lantern-glow {
+    50% { opacity: 0.28; }
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .philosophy-card-in {
+    animation: philosophy-card-in 280ms ease;
+  }
+
+  @keyframes philosophy-card-in {
+    from { opacity: 0; transform: translateX(20px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+}

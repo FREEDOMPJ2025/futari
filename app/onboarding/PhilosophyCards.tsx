@@ -1,79 +1,17 @@
 'use client'
 
-import { Fragment, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { PageFutariLantern } from '@/components/FutariLantern'
 import { track } from '@/lib/analytics/track'
 import type { Translations } from '@/lib/i18n/locales/zh-TW'
 
 const PHILOSOPHY_SEEN_KEY = 'oikos_philosophy_seen'
 const TOTAL = 5
 
-// Two motif fills that have no global token yet (#1164). Every other colour on
-// this surface reads a token; these stay literal until it is decided whether
-// they become tokens or fold into an existing one (`--saving-soft` /
-// `--asset-tint-insurance` sit close to sageSoft, `--accent-soft` close to
-// dawn). Decorative only — no text is ever drawn in either.
-const UNTOKENISED = {
-  sageSoft: '#DDEAD8',
-  dawn: '#F6D9B4',
-}
-
-// Tones are resolved through static class maps so Tailwind can see every
-// class name at build time.
 type Tone = 'ink' | 'accent' | 'credit'
-const FILL: Record<Tone, string> = { ink: 'fill-ink', accent: 'fill-accent', credit: 'fill-credit' }
-const STROKE: Record<Tone, string> = { ink: 'stroke-ink', accent: 'stroke-accent', credit: 'stroke-credit' }
 const TEXT: Record<Tone, string> = { ink: 'text-ink', accent: 'text-accent-text', credit: 'text-credit-text' }
-const BG: Record<Tone, string> = { ink: 'bg-ink', accent: 'bg-accent', credit: 'bg-credit' }
-
-// The eyebrow and the skip label have always been set in the platform
-// monospace. There is no mono token in the system (#1164 asks whether there
-// should be), so this stays the one literal family on the page.
-const MONO = { fontFamily: 'ui-monospace, monospace' }
-
-// ─── Brand motifs ─────────────────────────────────────────────
-
-function Orbit({
-  size = 200,
-  sun = 'accent',
-  moon = 'ink',
-  ring = 'accent',
-  ringOpacity = 0.3,
-}: {
-  size?: number
-  sun?: Tone
-  moon?: Tone
-  ring?: Tone
-  ringOpacity?: number
-}) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 100 100" aria-hidden="true">
-      <circle
-        cx="50" cy="50" r="46"
-        className={`${STROKE[ring]} fill-none`}
-        strokeOpacity={ringOpacity} strokeWidth="0.9" strokeDasharray="1.2 2.6"
-      />
-      <circle cx="88" cy="22" r="4.2" className={FILL[sun]} />
-      <path
-        d="M 11 73 a 4.6 4.6 0 1 0 4.2 -3.5 a 3.5 3.5 0 0 1 -4.2 3.5 z"
-        className={FILL[moon]} opacity="0.9"
-      />
-    </svg>
-  )
-}
-
-function TwoLeaves({ size = 120, left = 'ink', right = 'accent' }: { size?: number; left?: Tone; right?: Tone }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 64 64" fill="none" aria-hidden="true">
-      <path d="M 32 54 C 22 47, 12 40, 12 30 C 12 23, 17 19, 22 19 C 27 19, 30 22, 32 26 Z" className={FILL[left]} />
-      <circle cx="20" cy="14" r="5" className={FILL[left]} />
-      <path d="M 32 54 C 42 47, 52 40, 52 30 C 52 23, 47 19, 42 19 C 37 19, 34 22, 32 26 Z" className={FILL[right]} />
-      <circle cx="44" cy="14" r="5" className={FILL[right]} />
-    </svg>
-  )
-}
-
-// ─── Card skeleton ─────────────────────────────────────────────
+const TONES: Tone[] = ['ink', 'accent', 'accent', 'credit', 'ink']
 
 type OnboardingCopy = Translations['onboarding']
 
@@ -91,34 +29,95 @@ function renderQuote(lines: readonly string[]) {
   ))
 }
 
-interface CardBodyProps {
-  index: number
-  copy: OnboardingCopy
-  tone: Tone
-  motif: ReactNode
+const PAPER = 'absolute overflow-hidden rounded-washi border border-hairline'
+const GRAIN = 'washi-grain pointer-events-none absolute inset-0'
+const RULE = 'border-t border-hairline'
+const SEAL = 'size-1.5 shrink-0 rounded-full bg-[var(--washi-seal)]'
+
+function LedgerIllustration({ index, copy }: { index: number; copy: OnboardingCopy }) {
+  switch (index) {
+    case 0:
+      return (
+        <>
+          <div className={`${PAPER} inset-x-8 bottom-0 top-[62%] bg-surface`}>
+            <div className={GRAIN} />
+          </div>
+          <PageFutariLantern size={112} className="absolute inset-x-0 bottom-[36%] mx-auto size-28 [@media(max-height:640px)]:size-20" />
+        </>
+      )
+    case 1:
+      return (
+        <>
+          <div className={`${PAPER} top-1/4 left-4 h-1/2 w-3/5 bg-surface-alt`}>
+            <div className={GRAIN} />
+          </div>
+          <div className={`${PAPER} top-[30%] right-4 h-1/2 w-3/5 bg-surface`}>
+            <div className={GRAIN} />
+          </div>
+          <div className={`${RULE} absolute inset-x-8 top-1/2`} />
+          <PageFutariLantern size={48} className="absolute inset-0 m-auto size-12" />
+        </>
+      )
+    case 2:
+      return (
+        <div className={`${PAPER} inset-x-5 inset-y-4 flex flex-col bg-surface p-4`}>
+          <div className={GRAIN} />
+          <div className="relative flex items-start justify-between gap-2">
+            <div className="min-w-0 bg-surface font-mono text-xs text-ink-2 wrap-anywhere">{copy.paydayMark}</div>
+            <PageFutariLantern size={48} className="size-12 shrink-0" />
+          </div>
+          <div className="relative mr-6 w-px flex-1 self-end bg-[var(--washi-seal)]" />
+          <div className={`${RULE} relative flex items-center gap-2 pb-2 pt-3`}>
+            <span className={SEAL} />
+            <span className={`${RULE} w-1/2`} />
+            <span className={`${RULE} ml-auto w-1/5`} />
+          </div>
+        </div>
+      )
+    case 3:
+      return (
+        <>
+          <div className={`${PAPER} inset-x-5 inset-y-4 bg-surface-alt`}>
+            <div className={GRAIN} />
+            <div className={`${PAPER} inset-x-4 top-3 bottom-3 bg-surface`} />
+            <div className="absolute inset-x-0 bottom-0 h-1/2 border-t border-hairline bg-surface-alt" />
+            <div className="absolute inset-x-0 bottom-0 h-1/2 bg-hairline [clip-path:polygon(0_0,50%_65%,100%_0,50%_67%)]" />
+          </div>
+          <PageFutariLantern size={40} className="absolute inset-0 m-auto size-10" />
+        </>
+      )
+    default:
+      return (
+        <>
+          <div className={`${PAPER} inset-x-0 top-1/2 bottom-0 grid grid-cols-2 bg-surface`}>
+            <div className={GRAIN} />
+            <div className="border-r border-hairline bg-surface-alt/50" />
+            <div className="relative mt-10 flex items-center gap-2 self-center px-3">
+              <span className={SEAL} />
+              <span className={`${RULE} flex-1`} />
+            </div>
+          </div>
+          <div className="absolute inset-x-0 top-0 mx-auto grid size-28 place-items-center rounded-full bg-[radial-gradient(circle,var(--washi-glow),transparent_70%)] opacity-20" />
+          <PageFutariLantern size={112} className="absolute inset-x-0 top-0 mx-auto size-28 [@media(max-height:640px)]:size-20" />
+        </>
+      )
+  }
 }
 
-/** One card's illustration and quote. The controls live outside it (see `Controls`). */
-function CardBody({ index, copy, tone, motif }: CardBodyProps) {
+function CardBody({ index, copy }: { index: number; copy: OnboardingCopy }) {
   const card = copy.cards[index]
+  const tone = TONES[index]
   const pad = (n: number) => String(n).padStart(2, '0')
 
   return (
-    // Scrolls on its own so large text or a short viewport never pushes the
-    // controls off screen (#1829).
-    <div className="absolute inset-0 flex flex-col overflow-y-auto overflow-x-hidden font-sans">
-      {/* Motif zone — pure illustration. Shrinks on short viewports (see the
-          `philosophy-motif` rules in PhilosophyCards). */}
-      <div aria-hidden="true" className="philosophy-motif relative flex shrink-0 items-center justify-center overflow-hidden">
-        <div className="philosophy-motif-inner">{motif}</div>
+    <div className="flex flex-col font-sans">
+      <div aria-hidden="true" className="relative mx-auto mb-4 h-60 w-[calc(100%-2rem)] max-w-70 shrink-0 [@media(max-height:640px)]:h-40">
+        <LedgerIllustration index={index} copy={copy} />
       </div>
-
-      {/* Quote zone */}
-      <div className="flex flex-col justify-start px-6 pb-4">
-        <p className={`mb-3.5 text-xs uppercase tracking-[2px] ${TEXT[tone]}`} style={MONO}>
+      <div className="flex min-w-0 flex-col px-6 pb-4 wrap-anywhere">
+        <p className={`mb-3.5 font-mono text-xs uppercase tracking-[2px] ${TEXT[tone]}`}>
           {pad(index + 1)} / {pad(TOTAL)} · {card.eyebrow}
         </p>
-        {/* Focus lands here when the card changes (see PhilosophyCards). */}
         <h2 tabIndex={-1} className="font-serif text-page font-medium leading-[1.45] tracking-[-0.3px] text-ink outline-none">
           {renderQuote(card.quote)}
         </h2>
@@ -130,12 +129,11 @@ function CardBody({ index, copy, tone, motif }: CardBodyProps) {
   )
 }
 
-const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--ink)]'
+const FOCUS_RING = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--focus-ring-color)]'
 
 interface ControlsProps {
   index: number
   copy: OnboardingCopy
-  tone: Tone
   onSkip: () => void
   onNext: () => void
 }
@@ -145,7 +143,7 @@ interface ControlsProps {
  * Rendered once, outside the keyed card, so the 0.28s slide never moves it and
  * a press right after 繼續 still lands on 直接開始使用 (#1829).
  */
-function Controls({ index, copy, tone, onSkip, onNext }: ControlsProps) {
+function Controls({ index, copy, onSkip, onNext }: ControlsProps) {
   const isLast = index === TOTAL - 1
 
   return (
@@ -155,8 +153,8 @@ function Controls({ index, copy, tone, onSkip, onNext }: ControlsProps) {
         {Array.from({ length: TOTAL }).map((_, i) => (
           <span
             key={i}
-            className={`block h-1.5 rounded-full transition-all duration-300 ease-[ease] ${
-              i === index ? `w-[22px] ${BG[tone]}` : 'w-1.5 bg-[var(--grabber)]'
+            className={`block h-1.5 rounded-full motion-safe:transition-[width] motion-safe:duration-300 ${
+              i === index ? 'w-5.5 bg-[var(--washi-seal)]' : 'w-1.5 bg-[var(--grabber)]'
             }`}
           />
         ))}
@@ -165,10 +163,10 @@ function Controls({ index, copy, tone, onSkip, onNext }: ControlsProps) {
         <button
           type="button"
           onClick={onNext}
-          className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full border-0 bg-[var(--btn-primary-bg)] px-6 py-3 text-sm font-medium tracking-label text-[var(--btn-primary-text)] ${FOCUS_RING}`}
+          className={`inline-flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 wrap-anywhere rounded-full border-0 bg-[var(--btn-primary-bg)] px-6 py-3 text-sm font-medium tracking-label text-[var(--btn-primary-text)] ${FOCUS_RING}`}
         >
           {isLast ? copy.start : copy.next}
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+          <svg className="shrink-0" width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true">
             <path d="M3 7h8m0 0L7.5 3.5M11 7l-3.5 3.5"
               stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -177,7 +175,7 @@ function Controls({ index, copy, tone, onSkip, onNext }: ControlsProps) {
           <button
             type="button"
             onClick={onSkip}
-            className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center whitespace-nowrap rounded-full border border-[var(--btn-secondary-border)] bg-transparent px-6 py-3 text-sm font-medium tracking-label text-[var(--btn-secondary-text)] ${FOCUS_RING}`}
+            className={`inline-flex min-h-11 w-full cursor-pointer items-center justify-center wrap-anywhere rounded-full border border-[var(--btn-secondary-border)] bg-transparent px-6 py-3 text-sm font-medium tracking-label text-[var(--btn-secondary-text)] ${FOCUS_RING}`}
           >
             {copy.skip}
           </button>
@@ -186,147 +184,6 @@ function Controls({ index, copy, tone, onSkip, onNext }: ControlsProps) {
     </div>
   )
 }
-
-// ─── The five cards ────────────────────────────────────────────
-
-type CardProps = { copy: OnboardingCopy }
-
-function Card01(props: CardProps) {
-  return (
-    <CardBody
-      {...props}
-      index={0} tone="ink"
-      motif={
-        <div className="relative">
-          <div style={{
-            position: 'absolute', left: -90, top: -20, width: 360, height: 360,
-            background: `radial-gradient(circle at 65% 35%, ${UNTOKENISED.dawn} 0%, transparent 65%)`,
-            filter: 'blur(8px)',
-          }} />
-          <div className="relative">
-            <Orbit size={240} ring="ink" ringOpacity={0.18} sun="ink" moon="ink" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <TwoLeaves size={86} left="ink" right="ink" />
-            </div>
-          </div>
-        </div>
-      }
-    />
-  )
-}
-
-// Two-tone split — ink and coral fields meet at a soft meridian. The coral
-// field is painted by the stage (see PhilosophyCards) so it sits behind the
-// controls too.
-function Card02(props: CardProps) {
-  return (
-    <CardBody
-      {...props}
-      index={1} tone="accent"
-      motif={
-        <div className="relative">
-          <div className="bg-[var(--hairline)]" style={{ position: 'absolute', left: -200, right: -200, top: 180, height: 1 }} />
-          <TwoLeaves size={180} left="ink" right="accent" />
-        </div>
-      }
-    />
-  )
-}
-
-// Sun rising — the orbit's sun marker scaled large
-function Card03(props: CardProps) {
-  return (
-    <CardBody
-      {...props}
-      index={2} tone="accent"
-      motif={
-        <div className="relative" style={{ width: 320, height: 320 }}>
-          <div
-            className="rounded-full"
-            style={{
-              position: 'absolute', top: 30, right: 40, width: 180, height: 180,
-              background: 'radial-gradient(circle, var(--accent) 0%, var(--accent) 38%, var(--accent-soft) 60%, transparent 78%)',
-            }}
-          />
-          <svg width="320" height="320" viewBox="0 0 320 320" className="absolute inset-0" aria-hidden="true">
-            <path d="M 30 220 A 130 130 0 0 1 290 220"
-              className="fill-none stroke-ink" strokeOpacity="0.22" strokeWidth="1.2" strokeDasharray="2 4" />
-          </svg>
-          <div style={{ position: 'absolute', left: 130, top: 188 }}>
-            <TwoLeaves size={64} left="ink" right="accent" />
-          </div>
-          <div
-            className="text-mini tracking-[1.5px] text-ink-2"
-            style={{ ...MONO, position: 'absolute', top: 38, right: 220 }}
-          >
-            {props.copy.paydayMark}
-          </div>
-        </div>
-      }
-    />
-  )
-}
-
-// Sage halo — insurance reframed as promise
-function Card04(props: CardProps) {
-  return (
-    <CardBody
-      {...props}
-      index={3} tone="credit"
-      motif={
-        <div className="relative">
-          <div
-            className="rounded-full opacity-65"
-            style={{ position: 'absolute', left: -30, top: -30, width: 280, height: 280, background: UNTOKENISED.sageSoft }}
-          />
-          <div
-            className="rounded-full opacity-85"
-            style={{ position: 'absolute', left: 10, top: 10, width: 200, height: 200, background: UNTOKENISED.sageSoft }}
-          />
-          <svg width="220" height="220" viewBox="0 0 220 220" className="relative" aria-hidden="true">
-            <circle cx="110" cy="110" r="98" className="fill-none stroke-credit" strokeWidth="0.8"
-              strokeDasharray="1.2 3" opacity="0.35" />
-            <circle cx="110" cy="110" r="78" className="fill-none stroke-credit" strokeWidth="0.8"
-              strokeDasharray="1.2 3" opacity="0.45" />
-          </svg>
-          <div className="absolute inset-0 flex items-center justify-center">
-            <TwoLeaves size={94} left="ink" right="accent" />
-          </div>
-        </div>
-      }
-    />
-  )
-}
-
-// Both colors meet — CTA
-function Card05(props: CardProps) {
-  return (
-    <CardBody
-      {...props}
-      index={4} tone="ink"
-      motif={
-        <div className="relative">
-          <div style={{
-            position: 'absolute', left: -120, top: -40, width: 360, height: 360,
-            background: `radial-gradient(circle at 30% 30%, ${UNTOKENISED.dawn} 0%, transparent 55%), radial-gradient(circle at 70% 70%, var(--accent-soft) 0%, transparent 55%)`,
-            filter: 'blur(4px)',
-          }} />
-          <div className="relative">
-            <Orbit size={240} ring="accent" ringOpacity={0.45} sun="accent" moon="ink" />
-            <div className="absolute inset-0 flex items-center justify-center">
-              <TwoLeaves size={94} left="ink" right="accent" />
-            </div>
-          </div>
-        </div>
-      }
-    />
-  )
-}
-
-const CARDS = [Card01, Card02, Card03, Card04, Card05]
-const TONES: Tone[] = ['ink', 'accent', 'accent', 'credit', 'ink']
-
-// ─── Main controller ───────────────────────────────────────────
 
 export default function PhilosophyCards({ copy }: { copy: OnboardingCopy }) {
   const router = useRouter()
@@ -344,8 +201,7 @@ export default function PhilosophyCards({ copy }: { copy: OnboardingCopy }) {
   }, [router])
 
   // Each card mounts under `key={index}` so the slide-in animation replays.
-  // The remount also throws away the button that was just pressed, which
-  // dropped focus back to <body> (#1165). Put it on the new card's heading so
+  // Move focus from the persistent controls to the new card's heading so
   // a screen reader reads the new quote, and the next Tab reaches 繼續.
   useEffect(() => {
     if (!advancedRef.current) return
@@ -371,60 +227,24 @@ export default function PhilosophyCards({ copy }: { copy: OnboardingCopy }) {
 
   if (index < 0) return null
 
-  const Card = CARDS[index]
   const progress = copy.progress
     .replace('{current}', String(index + 1))
     .replace('{total}', String(TOTAL))
 
   return (
-    <div className="fixed inset-0 overflow-hidden bg-bg">
-      {/* The card slide has to live in a stylesheet, not in an inline style:
-          an inline `animation` outranks every rule, so a
-          `prefers-reduced-motion` branch could never take it back. (#1022) */}
-      <style>{`
-        @keyframes cardIn {
-          from { opacity: 0; transform: translateX(20px); }
-          to   { opacity: 1; transform: translateX(0);    }
-        }
-        .philosophy-card-in { animation: cardIn 0.28s ease; }
-        @media (prefers-reduced-motion: reduce) {
-          .philosophy-card-in { animation: none; }
-        }
-        /* Illustration zone: 340px on a tall screen, 160–220px on a short one
-           (controls need the room). The art is drawn at 340px, so the inner
-           box is scaled to match rather than redrawn. */
-        .philosophy-motif { height: 340px; }
-        .philosophy-motif-inner { transform: scale(1); }
-        @media (max-height: 820px) {
-          .philosophy-motif { height: 220px; }
-          .philosophy-motif-inner { transform: scale(0.65); }
-        }
-        @media (max-height: 640px) {
-          .philosophy-motif { height: 160px; }
-          .philosophy-motif-inner { transform: scale(0.47); }
-        }
-      `}</style>
+    <div className="fixed inset-0 overflow-x-hidden overflow-y-auto bg-bg">
       <h1 className="sr-only">{copy.heading}</h1>
       {/* Lives outside the keyed subtree so it survives the card swap. */}
       <p className="sr-only" aria-live="polite">{progress}</p>
-      <div ref={stageRef} className="relative mx-auto flex h-full max-w-md flex-col overflow-hidden">
-        {index === 1 && (
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{ background: 'linear-gradient(180deg, var(--bg) 0%, var(--bg) 38%, var(--accent-soft) 38%, var(--accent-soft) 100%)' }}
-          />
-        )}
-        {/* Only the card slides; the controls below stay put and tappable. */}
-        <div className="relative min-h-0 flex-1">
-          <div key={index} className="philosophy-card-in absolute inset-0">
-            <Card copy={copy} />
+      <div ref={stageRef} className="mx-auto flex min-h-full max-w-md flex-col px-[max(env(safe-area-inset-left),env(safe-area-inset-right))] pt-[env(safe-area-inset-top)]">
+        <div className="flex-1">
+          <div key={index} className={index > 0 ? 'philosophy-card-in' : undefined}>
+            <CardBody index={index} copy={copy} />
           </div>
         </div>
         <Controls
           index={index}
           copy={copy}
-          tone={TONES[index]}
           onSkip={() => proceed('skip')}
           onNext={onNext}
         />

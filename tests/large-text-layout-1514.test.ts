@@ -25,10 +25,12 @@ describe('large-text layout (#1514)', () => {
   })
 
   it('loading skeletons use min-height like the real nav', () => {
-    for (const f of ['dashboard', 'records', 'assets', 'settings']) {
-      const src = read(`app/(dashboard)/${f}/loading.tsx`)
-      expect(src, f).toContain("minHeight: 'calc(64px + env(safe-area-inset-bottom))'")
-      expect(src, f).not.toMatch(/[^n]height: 'calc\(64px/)
+    const shared = read('app/(dashboard)/_components/RouteLoading.tsx')
+    expect(shared).toContain('min-h-[calc(64px+env(safe-area-inset-bottom))]')
+    expect(shared).toContain('pb-[env(safe-area-inset-bottom)]')
+    for (const route of ['dashboard', 'records', 'assets']) {
+      expect(read(`app/(dashboard)/${route}/loading.tsx`)).toContain('<RouteLoading>')
     }
+    expect(read('app/(dashboard)/settings/loading.tsx')).toContain('navigation={<BottomNavSkeleton />}')
   })
 })

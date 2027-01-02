@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { act, render, screen, waitFor, within } from '@testing-library/react'
 
 // #1318 — a signed-in user cold-starting the app saw the sign-in form for the
 // 3–5 s `getSession()` spent refreshing an expired token, and could tap Google
@@ -15,6 +15,7 @@ vi.mock('@/lib/supabase/client', () => ({
 vi.mock('@/lib/install-guide', () => ({ isStandalone: () => false }))
 
 import { hasStoredSessionCookie } from '@/lib/auth/storedSession'
+import { WaitingCurtain } from '@/app/[locale]/sign-in/WaitingCurtain'
 import { SignedInRedirect } from '@/app/[locale]/sign-in/SignedInRedirect'
 import { LandingStandaloneRedirect } from '@/app/[locale]/_landing/LandingStandaloneRedirect'
 import { SESSION_CHECK_TIMEOUT_MS } from '@/app/[locale]/sign-in/useSignedInRedirect'
@@ -43,6 +44,43 @@ describe('hasStoredSessionCookie (#1318)', () => {
     expect(hasStoredSessionCookie('sb-ref-auth-token=; lang=en')).toBe(false)
     expect(hasStoredSessionCookie('lang=ja')).toBe(false)
     expect(hasStoredSessionCookie('')).toBe(false)
+  })
+})
+
+describe('WaitingCurtain (#2025)', () => {
+  it('keeps a single status exposed and restores the OAuth trigger after abort', async () => {
+    function SignInForm({ waiting, trigger }: { waiting?: boolean; trigger?: HTMLButtonElement }) {
+      return (
+        <main>
+          <div>
+            <button disabled={waiting}>Google</button>
+            {waiting && <WaitingCurtain label="Signing in…" trigger={trigger} />}
+          </div>
+          <footer><a href="#terms">Terms</a></footer>
+          <div inert>Hidden panel</div>
+        </main>
+      )
+    }
+
+    const { rerender } = render(<SignInForm />)
+    const trigger = screen.getByRole<HTMLButtonElement>('button')
+    const footer = screen.getByText('Terms').closest('footer')
+    const hiddenPanel = screen.getByText('Hidden panel')
+    rerender(<SignInForm waiting trigger={trigger} />)
+
+    expect(trigger).toHaveAttribute('inert')
+    expect(footer).toHaveAttribute('inert')
+    const [status] = screen.getAllByRole('status')
+    expect(screen.getAllByRole('status')).toHaveLength(1)
+    await waitFor(() => expect(status).toHaveTextContent(/^Signing in…$/))
+    expect(status.closest('[inert]')).toBeNull()
+    expect(within(screen.getByRole('main')).queryByRole('img')).toBeNull()
+
+    rerender(<SignInForm />)
+    await waitFor(() => expect(trigger).toHaveFocus())
+    expect(footer).not.toHaveAttribute('inert')
+    expect(hiddenPanel).toHaveAttribute('inert')
+    expect(screen.queryByRole('status')).toBeNull()
   })
 })
 
@@ -91,7 +129,7 @@ describe('SignedInRedirect curtain (#1318)', () => {
     getSession.mockReturnValue(new Promise((r) => { resolve = r }))
     render(<SignedInRedirect checkingLabel="正在帶你進去" />)
 
-    expect(screen.getByRole('status')).toHaveTextContent('正在帶你進去')
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('正在帶你進去'))
     await act(async () => resolve({ data: { session: { user: { id: 'u1' } } } }))
     expect(replace).toHaveBeenCalledWith(`${originalLocation.origin}/dashboard`)
     expect(screen.getByRole('status')).toBeInTheDocument()

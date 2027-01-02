@@ -1,56 +1,50 @@
+import { FeedLoadingMonth, FeedLoadingRows } from '../_components/FeedLoadingRows'
+import { RouteLoading } from '../_components/RouteLoading'
+
 export default function Loading() {
   return (
-    <div className="relative max-w-md mx-auto min-h-dvh" style={{ background: 'var(--bg)' }}>
-      {/* L1: title + 定期 shortcut — mirrors RecordsList's L1Header so the real
-          page paints over the skeleton with no vertical shift. Both read
-          --safe-top: whatever the shell top stack is holding, it holds it for
-          the skeleton too, so the two agree without either of them knowing what
-          is up there. (#1021 / #1037) */}
-      <div className="px-5 pt-[max(var(--safe-top),24px)] pb-3 flex items-center justify-between">
-        <div className="h-7 w-20 rounded animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-        <div className="h-4 w-12 rounded animate-pulse" style={{ background: 'var(--surface)', opacity: 0.5 }} />
+    <RouteLoading>
+      <div className="sticky top-[var(--top-stack-h)] z-20 bg-bg pt-[max(var(--safe-top),24px)]">
+        <div className="flex items-center justify-between px-5 pb-3 text-page">
+          <div data-loading-title className="grid h-lh items-center"><span className="h-6 w-20 rounded bg-surface-alt" /></div>
+          <div className="h-4 w-12 rounded bg-surface-alt" />
+        </div>
+        <div className="px-5 pb-3">
+          <div className="h-10 w-40 rounded-full border border-hairline bg-surface" />
+        </div>
+        <div className="flex items-center gap-2 px-5 pb-3">
+          <div className="h-8 w-28 rounded-full border border-hairline bg-surface" />
+          <div className="h-8 w-20 rounded-full border border-hairline bg-surface" />
+        </div>
       </div>
 
-      {/* L2: 支出 / 收入 dual-toggle pill */}
-      <div className="px-5 pb-3">
-        <div className="h-[38px] w-40 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-      </div>
-
-      {/* L3: month/date chip + filter chip row */}
-      <div className="flex items-center gap-2 px-5 pb-3">
-        <div className="h-8 w-28 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-        <div className="h-8 w-20 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.5 }} />
-      </div>
-
-      {/* Stats bar skeleton */}
-      <div className="mx-4 mb-4 h-20 rounded-tile overflow-hidden" style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
-        <div className="h-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-      </div>
-
-      {/* Month section header */}
-      <div className="px-5 pb-2">
-        <div className="h-3 w-16 rounded animate-pulse" style={{ background: 'var(--surface)', opacity: 0.5 }} />
-      </div>
-
-      {/* Record rows */}
-      <div className="mx-4 rounded-tile overflow-hidden" style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
-        {Array.from({ length: 7 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-3 px-4 h-[68px]" style={{ borderBottom: i < 6 ? '1px solid var(--hairline)' : undefined }}>
-            <div className="h-9 w-9 rounded-full animate-pulse" style={{ background: 'var(--bg)', opacity: 0.8 }} />
-            <div className="flex-1 flex flex-col gap-1.5">
-              <div className="h-3 rounded animate-pulse" style={{ background: 'var(--bg)', opacity: 0.8, width: `${50 + (i % 4) * 12}%` }} />
-              <div className="h-2.5 w-16 rounded animate-pulse" style={{ background: 'var(--bg)', opacity: 0.6 }} />
-            </div>
-            <div className="h-4 w-14 rounded animate-pulse" style={{ background: 'var(--bg)', opacity: 0.8 }} />
+      <div className="relative overflow-hidden border-b border-hairline bg-surface px-5 py-4">
+        <div className="washi-grain pointer-events-none absolute inset-x-0 bottom-0 h-1/3 opacity-50" />
+        <div className="relative mb-3 flex h-7 items-center justify-between">
+          <div className="h-4 w-24 rounded bg-bg" />
+          <div className="size-7 rounded-full bg-bg" />
+        </div>
+        <div className="relative grid h-lh items-center text-xs">
+          <div className="h-3 w-44 rounded bg-bg" />
+        </div>
+        {/* The default all-records tab shows the daily trend plot. */}
+        <div className="relative mt-3 mb-3">
+          <div className="grid aspect-[320/152] place-items-center rounded-washi bg-bg">
+            <div className="w-full border-t border-hairline" />
           </div>
-        ))}
+          <div className="mt-1 flex h-lh items-center justify-between text-xs">
+            <div className="h-2 w-4 rounded bg-bg" />
+            <div className="h-2 w-4 rounded bg-bg" />
+            <div className="h-2 w-4 rounded bg-bg" />
+          </div>
+          <div className="mt-1 flex h-lh items-center justify-center text-xs">
+            <div className="h-3 w-32 rounded bg-bg" />
+          </div>
+        </div>
       </div>
 
-      {/* BottomNav placeholder */}
-      <div
-        className="fixed bottom-0 inset-x-0 max-w-md mx-auto"
-        style={{ minHeight: 'calc(64px + env(safe-area-inset-bottom))', background: 'var(--bg)', borderTop: '1px solid var(--hairline)' }}
-      />
-    </div>
+      <FeedLoadingMonth />
+      <FeedLoadingRows rows={7} />
+    </RouteLoading>
   )
 }

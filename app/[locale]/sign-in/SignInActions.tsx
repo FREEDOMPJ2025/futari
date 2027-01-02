@@ -35,7 +35,8 @@ export function SignInActions({
   /** Shown when the auth server could not be reached (#1845). */
   unreachableHint?: string
 }) {
-  const [pending, setPending] = useState(false)
+  const [trigger, setTrigger] = useState<HTMLButtonElement | null>(null)
+  const pending = trigger !== null
   const [abortReason, setAbortReason] = useState<SignInAbortReason | null>(null)
 
   // #1314 — fetch the native plugin chunks now, not on the tap.
@@ -44,12 +45,12 @@ export function SignInActions({
   }, [])
 
   // A new attempt clears the hint; only an abort that carries a reason sets one.
-  const start = () => {
+  const start = (button: HTMLButtonElement) => {
     setAbortReason(null)
-    setPending(true)
+    setTrigger(button)
   }
   const abort = (reason?: SignInAbortReason) => {
-    setPending(false)
+    setTrigger(null)
     setAbortReason(reason ?? null)
   }
   const hint =
@@ -62,7 +63,7 @@ export function SignInActions({
       {hint && <SignInNotice>{hint}</SignInNotice>}
       <SignInButton provider="google" label={googleLabel} pending={pending} onStart={start} onAbort={abort} />
       <SignInButton provider="apple" label={appleLabel} pending={pending} onStart={start} onAbort={abort} />
-      {pending && <WaitingCurtain label={pendingLabel} />}
+      {pending && <WaitingCurtain label={pendingLabel} trigger={trigger} />}
     </>
   )
 }

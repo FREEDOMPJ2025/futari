@@ -1,51 +1,66 @@
+'use client'
+
+import { PageFutariLantern } from '@/components/FutariLantern'
+import { FeedLoadingMonth, FeedLoadingRows } from '../_components/FeedLoadingRows'
+import { useMember, useViewedPartner } from '../_components/MemberContext'
+import { RouteLoading } from '../_components/RouteLoading'
+
 export default function Loading() {
+  const { isPast, isSolo } = useMember()
+  const { partner } = useViewedPartner()
+
   return (
-    <div className="relative max-w-md mx-auto min-h-dvh" style={{ background: 'var(--bg)' }}>
-      {/* BrandHeader skeleton: safe-area top + two avatar circles */}
-      <div
-        className="flex items-center justify-between px-5 pb-2"
-        style={{ paddingTop: 'max(var(--safe-top), 24px)' }}
-      >
-        <div className="h-8 w-8 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-        <div className="h-5 w-16 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-        <div className="h-8 w-8 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-      </div>
-
-      {/* BalanceHero skeleton: big number + subtitle */}
-      <div className="px-6 pt-6 pb-4 flex flex-col items-center gap-3">
-        <div className="h-4 w-24 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-        <div className="h-12 w-40 rounded-xl animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-        <div className="h-3 w-32 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.4 }} />
-      </div>
-
-      {/* Filter row skeleton: 2 toggle pill placeholders */}
-      <div className="flex gap-2 px-5 pb-3">
-        <div className="h-8 w-20 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-        <div className="h-8 w-24 rounded-full animate-pulse" style={{ background: 'var(--surface)', opacity: 0.6 }} />
-      </div>
-
-      {/* Feed skeleton: section header + 5 rows */}
-      <div className="px-6 pt-2 pb-1">
-        <div className="h-3 w-20 rounded animate-pulse" style={{ background: 'var(--surface)', opacity: 0.5 }} />
-      </div>
-      <div className="mx-4 rounded-tile overflow-hidden" style={{ background: 'var(--surface)', border: '1px solid var(--hairline)' }}>
-        {Array.from({ length: 5 }).map((_, i) => (
-          <div key={i} className="flex items-center gap-3 px-4 h-[68px]" style={{ borderBottom: i < 4 ? '1px solid var(--hairline)' : undefined }}>
-            <div className="h-9 w-9 rounded-full animate-pulse" style={{ background: 'var(--bg)', opacity: 0.8 }} />
-            <div className="flex-1 flex flex-col gap-1.5">
-              <div className="h-3 rounded animate-pulse" style={{ background: 'var(--bg)', opacity: 0.8, width: `${55 + (i % 3) * 15}%` }} />
-              <div className="h-2.5 w-16 rounded animate-pulse" style={{ background: 'var(--bg)', opacity: 0.6 }} />
-            </div>
-            <div className="h-4 w-14 rounded animate-pulse" style={{ background: 'var(--bg)', opacity: 0.8 }} />
+    <RouteLoading>
+      <div className="flex items-center justify-between gap-3 px-5 pt-[max(var(--safe-top),24px)] pb-2">
+        <div className="flex min-w-0 flex-1 items-center gap-[10px]">
+          {/* BrandHeader's 36px mark is 54px tall at its intrinsic aspect ratio. */}
+          <div className="grid h-[54px] w-9 shrink-0 place-items-center">
+            <PageFutariLantern size={24} className="size-6" />
           </div>
-        ))}
+          <div data-loading-title className="grid h-lh items-center text-title">
+            <span className="h-5 w-24 rounded bg-surface-alt" />
+          </div>
+        </div>
+        <div className="size-8 rounded-full bg-surface-alt" />
       </div>
 
-      {/* BottomNav placeholder */}
-      <div
-        className="fixed bottom-0 inset-x-0 max-w-md mx-auto"
-        style={{ minHeight: 'calc(64px + env(safe-area-inset-bottom))', background: 'var(--bg)', borderTop: '1px solid var(--hairline)' }}
-      />
-    </div>
+      <div className="px-5 pb-3">
+        <div className="h-[38px] w-36 rounded-full border border-hairline bg-surface" />
+      </div>
+
+      {!isPast && (
+        <>
+          <div className="px-5 pt-6 pb-5">
+            {isSolo ? (
+              <div className="grid h-lh place-items-center text-xs"><div className="h-3 w-24 rounded bg-surface-alt" /></div>
+            ) : (
+              <div className="flex h-11 items-center justify-between gap-3">
+                <div className="size-11 rounded-full bg-surface-alt" />
+                <div className="mr-auto h-4 w-24 rounded bg-surface-alt" />
+                <div className="size-8 rounded-full bg-surface-alt" />
+              </div>
+            )}
+            <div className="mt-1.5 flex h-lh items-center justify-center text-amount-fluid leading-[1.05]">
+              <div className="h-12 w-40 rounded-bubble bg-surface-alt" />
+            </div>
+            {isSolo && (
+              <div className="mt-2 grid h-lh place-items-center text-xs"><div className="h-3 w-16 rounded bg-surface-alt" /></div>
+            )}
+          </div>
+
+          <div className="flex h-9 items-center gap-5 px-5">
+            <div className="h-3 w-20 rounded bg-surface-alt" />
+            <div className="h-3 w-20 rounded bg-surface-alt" />
+          </div>
+        </>
+      )}
+
+      <div className="flex items-center justify-between px-6 pt-2 pb-1 text-xs">
+        <div className="grid h-lh items-center"><div className="h-3 w-20 rounded bg-surface-alt" /></div>
+        {partner && <div className="h-8 w-20 rounded-full border border-hairline bg-surface" />}
+      </div>
+      <FeedLoadingMonth dense />
+      <FeedLoadingRows grain />
+    </RouteLoading>
   )
 }

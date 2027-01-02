@@ -180,7 +180,7 @@ describe('component contrast wiring', () => {
   it('keeps the PhilosophyCards marks at full opacity with the proper text tokens', () => {
     const source = readFileSync('app/onboarding/PhilosophyCards.tsx', 'utf8')
     const eyebrow = source.match(/<p\b[^>]*>\s*\{pad\(index \+ 1\)\}[^<]*\{card\.eyebrow\}/)?.[0]
-    const payday = source.match(/<div\b[^>]*>\s*\{props\.copy\.paydayMark\}/)?.[0]
+    const payday = source.match(/<div\b[^>]*>\s*\{copy\.paydayMark\}/)?.[0]
     expect(eyebrow).toContain('${TEXT[tone]}')
     expect(payday).toContain('text-ink-2')
     expect(eyebrow).not.toMatch(/opacity-/)
@@ -188,7 +188,8 @@ describe('component contrast wiring', () => {
     expect(source).toMatch(/const TEXT:[^\n]*credit: 'text-credit-text'/)
     expect(source).toMatch(/const TEXT:[^\n]*accent: 'text-accent-text'/)
     expect(source).toMatch(/<em\b[^>]*className="italic text-accent-text"/)
-    expect(source).toMatch(/linear-gradient\(180deg, var\(--bg\) 0%, var\(--bg\) 38%, var\(--accent-soft\) 38%/)
+    expect(source).toContain('overflow-y-auto bg-bg')
+    expect(payday).toContain('bg-surface')
   })
 
   it('keeps the pending CompactRow fully opaque (#1864)', () => {

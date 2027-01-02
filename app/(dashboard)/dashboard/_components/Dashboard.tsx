@@ -465,7 +465,7 @@ export function Dashboard({
           )}
         </PendingSummary>
       )}
-      <Suspense fallback={<DashboardFeedSkeleton />}>
+      <Suspense fallback={<DashboardFeedSkeleton hasFilter={!viewedIsSolo && !!viewedPartner} />}>
         <DashboardFeed
           feedDataPromise={feedDataPromise}
           mode={mode}
